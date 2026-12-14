@@ -20,36 +20,14 @@ require_once __DIR__ . '/api/config.php';
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>ICONS 2025 Awards Hub - LILAC</title>
-    <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-    <link rel="stylesheet" href="assets/css/tailwind.css">
-    <script>
-        // Apply theme immediately to prevent flash
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-            if (shouldBeDark) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-    </script>
+    <title>ICONS 2025 Awards Hub · LILAC</title>
+<?php include __DIR__ . '/includes/app-head.php'; ?>
     <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        .material-symbols-outlined.filled {
-            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        
         /* Award card hover effects */
         .award-card:hover {
             box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
         }
-        
+
         /* Gradient backgrounds for award categories */
         .gradient-global { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
         .gradient-education { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); }
@@ -59,268 +37,61 @@ require_once __DIR__ . '/api/config.php';
         .gradient-leadership { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
         .gradient-regional { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
         .gradient-iro { background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%); }
-        
+
         /* Progress ring */
         .progress-ring {
             transform: rotate(-90deg);
         }
-        /* Sidebar styles */
-        .sidebar {
-            width: 16rem;
-            min-width: 16rem;
-            max-width: 16rem;
-        }
-        .sidebar-collapsed .sidebar {
-            width: 5rem;
-            min-width: 5rem;
-            max-width: 5rem;
-        }
-        .sidebar-collapsed .sidebar-text { display: none; }
-        .sidebar-collapsed .sidebar-logo-text { display: none; }
-        /* .sidebar-collapsed .sidebar-nav-link { justify-content: center; } - Removed to allow flex-start/center control */
-        .sidebar-collapsed .sidebar-profile-info { display: none; }
-        .sidebar-collapsed .sidebar-profile-picture { display: none; }
-        .sidebar-collapsed .sidebar-toggle-container { justify-content: center; }
-        .sidebar-collapsed .profile-container { justify-content: center; }
-        .sidebar-collapsed .sidebar-toggle-icon-open { display: none; }
-        .sidebar-collapsed .sidebar-toggle-icon-closed { display: block; }
-        .sidebar-toggle-icon-closed { display: none; }
-        
-        /* Ensure sidebar links are centered when collapsed */
-        .sidebar-collapsed .sidebar-nav-link {
-            justify-content: center;
-            padding-left: 0;
-            padding-right: 0;
-        }
-        
-        /* Tab styles */
+
+        /* Modal tab styles (brand violet) */
         .tab-btn.active {
-            border-bottom-color: #137fec;
-            color: #137fec;
+            border-bottom-color: #7c3aed;
+            color: #7c3aed;
+        }
+        .dark .tab-btn.active {
+            border-bottom-color: #a78bfa;
+            color: #a78bfa;
         }
         .tab-btn.active .material-symbols-outlined {
-            color: #137fec;
+            color: inherit;
         }
-        
+
+        /* Category filter pills */
+        .category-tab.active {
+            background: #7c3aed;
+            color: #fff;
+        }
+
         .ai-badge {
             box-shadow: 0 0 8px rgba(139, 92, 246, 0.6);
         }
-
-        .page-animate,
-        .page-animate-delay-1,
-        .page-animate-delay-2,
-        .page-animate-delay-3,
-        .header-animate,
-        .content-animate {
-            opacity: 1 !important;
-            animation: none !important;
-        }
-        .animate-fade-in {
-            opacity: 1 !important;
-            animation: none !important;
-        }
-
-        /* Custom scrollbar styling for all elements */
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-
-        /* Firefox scrollbar styling */
-        html {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-
-        /* Dark mode Firefox scrollbar */
-        .dark * {
-            scrollbar-color: #475569 #1e293b;
-        }
-
-        .dark html {
-            scrollbar-color: #475569 #1e293b;
-        }
-
-        /* WebKit scrollbar styling (Chrome, Safari, Edge) */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        ::-webkit-scrollbar-corner {
-            background: #f1f5f9;
-        }
-
-        /* Dark mode WebKit scrollbar styling */
-        .dark ::-webkit-scrollbar-track {
-            background: #1e293b;
-        }
-
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
-
-        .dark ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
-
-        .dark ::-webkit-scrollbar-corner {
-            background: #1e293b;
-        }
-
-        /* Fix for active sidebar link in dark mode - ensure dark gradient overrides light gradient */
-        .dark .sidebar-nav-link.bg-gradient-to-r {
-            background-image: linear-gradient(to right, rgba(88, 28, 135, 0.4), rgba(67, 56, 202, 0.4)) !important;
-        }
     </style>
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
-<div class="flex h-screen sidebar-collapsed" id="app-container">
-    <!-- Sidebar -->
-    <aside class="sidebar bg-card-light dark:bg-card-dark border-r border-border-light dark:border-border-dark flex flex-col fixed h-full z-40 transition-all duration-300">
-        <div class="flex items-center justify-start px-4 h-20 border-b border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center gap-3 overflow-hidden">
-                <img alt="CPU LILAC Logo" class="h-11 w-11 flex-shrink-0" src="./api/get-logo.php?v=1" width="44" height="44" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'; console.error('Logo failed to load:', this.src);"/>
-                <div class="h-11 w-11 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0" style="display: none;" id="logo-fallback">CPU</div>
-                <h1 class="text-xl font-bold text-text-light dark:text-text-dark sidebar-logo-text whitespace-nowrap">LILAC</h1>
-            </div>
-        </div>
-        <nav class="flex-1 px-4 py-6 space-y-2">
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="dashboard.php" title="Dashboard">
-                <span class="material-symbols-outlined flex-shrink-0">dashboard</span>
-                <span class="sidebar-text whitespace-nowrap">Dashboard</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/40 dark:to-indigo-900/40 text-purple-600 dark:text-purple-400 font-semibold sidebar-nav-link border border-purple-200 dark:border-purple-800 shadow-sm" href="awards-hub.php" title="ICONS 2025 Hub">
-                <span class="material-symbols-outlined filled flex-shrink-0">military_tech</span>
-                <span class="sidebar-text whitespace-nowrap">ICONS 2025</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards.php" title="Awards Progress">
-                <span class="material-symbols-outlined flex-shrink-0">emoji_events</span>
-                <span class="sidebar-text whitespace-nowrap">Awards Progress</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mobility-programs.php" title="Mobility Programs">
-                <span class="material-symbols-outlined flex-shrink-0">map</span>
-                <span class="sidebar-text whitespace-nowrap">Mobility Programs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="events-activities.php" title="Events & Activities">
-                <span class="material-symbols-outlined flex-shrink-0">event</span>
-                <span class="sidebar-text whitespace-nowrap">Events &amp; Activities</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="scheduler.php" title="Scheduler">
-                <span class="material-symbols-outlined flex-shrink-0">calendar_today</span>
-                <span class="sidebar-text whitespace-nowrap">Scheduler</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mou-moa.php" title="MOUs & MOAs">
-                <span class="material-symbols-outlined flex-shrink-0">handshake</span>
-                <span class="sidebar-text whitespace-nowrap">MOUs &amp; MOAs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="documents.php" title="Documents">
-                <span class="material-symbols-outlined flex-shrink-0">description</span>
-                <span class="sidebar-text whitespace-nowrap">Documents</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="forms.php" title="Forms">
-                <span class="material-symbols-outlined flex-shrink-0">edit_note</span>
-                <span class="sidebar-text whitespace-nowrap">Forms</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="trash.php" title="Trash">
-                <span class="material-symbols-outlined flex-shrink-0">delete</span>
-                <span class="sidebar-text whitespace-nowrap">Trash</span>
-            </a>
-        </nav>
-        <div class="px-4 py-4 border-t border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center justify-between profile-container overflow-hidden">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-10 h-10 rounded-full bg-cover bg-center sidebar-profile-picture flex-shrink-0" style='background-image: url("<?php echo !empty($user['profile_picture']) ? htmlspecialchars($user['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuC23fvgOSZIK6K5vguUgvVeU1XYFfp1LB3d4zICMvW6bispRl-eHHfnOtSsvRU3MgvmOpSYMCZhcSBIksvjlEHtkGMxuCFsQkuT0suo2-O9n3py7mlzFFETXCOIfvLVGGUj1aaG8ENOeDXXy_ifek2uG3R3--ghDflKvuAm9vrceoK8doav0lNYVbLz1bnWy6REWcrCPuPZZ8upfPqShoQpSDjICl16zMEcRuHzjt05z9cFITLKPdZTfMF-1dLK-klh8UhjeDeE4Q7p'; ?>");'></div>
-                    <div class="sidebar-profile-info overflow-hidden">
-                        <p class="font-semibold text-text-light dark:text-text-dark truncate"><?php echo htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] : $user['username']); ?></p>
-                        <div class="flex gap-3">
-                            <a class="text-sm text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap" href="profile.php">Profile</a>
-                            <span class="text-sm text-gray-400">|</span>
-                            <a class="text-sm text-red-600 dark:text-red-400 hover:underline whitespace-nowrap" href="logout.php">Logout</a>
-                        </div>
-                    </div>
-                </div>
-                <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-background-dark transition-colors flex-shrink-0" id="sidebar-toggle">
-                    <span class="material-symbols-outlined sidebar-toggle-icon-open">chevron_left</span>
-                    <span class="material-symbols-outlined sidebar-toggle-icon-closed hidden">chevron_right</span>
+<body class="lilac-app">
+<?php
+$pageTitle = 'ICONS 2025 Awards Hub';
+$pageSubtitle = 'Internationalization Awards Evidence Management';
+$pageIcon = 'military_tech';
+$pageIconBg = 'linear-gradient(135deg, #a855f7, #2563eb)';
+include __DIR__ . '/includes/app-shell-start.php';
+?>
+        <div class="p-6 lg:p-8">
+            <!-- Page actions -->
+            <div class="flex flex-wrap items-center justify-end gap-2 mb-6">
+                <button type="button" id="awardsHubRefreshBtn" onclick="refreshData()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" aria-label="Refresh data">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">refresh</span>
+                    Refresh
+                </button>
+                <button type="button" onclick="openReportModal()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-violet-600 hover:bg-violet-700 text-white transition-colors">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">description</span>
+                    Generate Awards Report
                 </button>
             </div>
-        </div>
-    </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 overflow-y-auto transition-all duration-300 ml-64" id="main-content">
-        <!-- Header -->
-        <header class="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm z-30 px-6 lg:px-8 py-4 border-b border-border-light dark:border-border-dark flex justify-between items-center h-20 overflow-visible header-animate">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center shadow-sm">
-                    <span class="material-symbols-outlined text-white">military_tech</span>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-text-light dark:text-text-dark">ICONS 2025 Awards Hub</h1>
-                    <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Internationalization Awards Evidence Management</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <div class="relative z-[9999]">
-                    <button id="notificationBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative">
-                        <span class="material-symbols-outlined text-slate-600 dark:text-slate-400">notifications</span>
-                        <span id="notificationBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-                    </button>
-                    <div id="notificationDropdown" class="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-background-dark rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-[9999] hidden flex flex-col max-h-96">
-                        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-                            <div class="flex items-center justify-between">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
-                                <a href="#" id="markAllReadBtn" class="text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">Mark all read</a>
-                            </div>
-                        </div>
-                        
-                        <!-- Scrollable list area -->
-                        <div id="notificationList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700">
-                            <!-- Notifications will be populated here -->
-                        </div>
-                        <div id="noNotifications" class="p-6 text-center text-gray-500 dark:text-gray-400 flex-shrink-0">
-                            <span class="material-symbols-outlined text-4xl mb-2 block">notifications_off</span>
-                            <p>No notifications</p>
-                        </div>
-                        
-                        <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
-                            <button type="button" id="viewAllNotifications" class="w-full text-center text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">View all notifications</button>
-                        </div>
-                    </div>
-                </div>
-                <button onclick="openReportModal()" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors" title="Generate Report">
-                    <span class="material-symbols-outlined">description</span>
-                </button>
-                <button onclick="refreshData()" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors" title="Refresh">
-                    <span class="material-symbols-outlined">refresh</span>
-                </button>
-                <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors" title="Toggle Theme">
-                    <span class="material-symbols-outlined dark:hidden">light_mode</span>
-                    <span class="material-symbols-outlined hidden dark:block">dark_mode</span>
-                </button>
-            </div>
-        </header>
-
-        <div class="px-6 lg:px-8 pt-4 pb-12 main-content content-animate">
             <!-- Overview Stats (compact) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 page-animate-delay-1">
                 <!-- Card 1 -->
-                <div class="bg-card-light dark:bg-card-dark rounded-lg p-4 border border-border-light dark:border-border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm p-4 border border-border-light dark:border-border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
                     <div class="relative z-10">
                         <p class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Awards Ready to Apply</p>
                         <p class="text-3xl font-bold text-text-light dark:text-text-dark mb-1" id="stat-ready-to-apply">0</p>
@@ -332,7 +103,7 @@ require_once __DIR__ . '/api/config.php';
                 </div>
 
                 <!-- Card 2 -->
-                <div class="bg-card-light dark:bg-card-dark rounded-lg p-4 border border-border-light dark:border-border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm p-4 border border-border-light dark:border-border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
                     <div class="relative z-10">
                         <p class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Awards In Progress</p>
                         <p class="text-3xl font-bold text-text-light dark:text-text-dark mb-1" id="stat-in-progress">0</p>
@@ -344,7 +115,7 @@ require_once __DIR__ . '/api/config.php';
                 </div>
 
                 <!-- Card 3 -->
-                <div class="bg-card-light dark:bg-card-dark rounded-lg p-4 border border-border-light dark:border-border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm p-4 border border-border-light dark:border-border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
                     <div class="relative z-10">
                         <p class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Total Awards</p>
                         <p class="text-3xl font-bold text-text-light dark:text-text-dark mb-1" id="stat-total-awards">0</p>
@@ -356,7 +127,7 @@ require_once __DIR__ . '/api/config.php';
                 </div>
 
                 <!-- Card 4 -->
-                <div class="bg-card-light dark:bg-card-dark rounded-lg p-4 border border-border-light dark:border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm p-4 border border-border-light dark:border-border-dark relative overflow-hidden group hover:shadow-md transition-shadow">
                     <div class="relative z-10">
                         <p class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Avg. Readiness</p>
                         <p class="text-3xl font-bold text-text-light dark:text-text-dark mb-1" id="stat-avg-readiness">0%</p>
@@ -373,10 +144,10 @@ require_once __DIR__ . '/api/config.php';
                 <div class="flex items-center justify-between mb-6">
                     <h2 class="text-xl font-bold text-text-light dark:text-text-dark">Award Categories</h2>
                     <div class="relative group">
-                        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-text-muted-light dark:text-text-muted-dark transition-colors" title="Award Categories Information">
+                        <button type="button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-text-muted-light dark:text-text-muted-dark transition-colors" title="Award Categories Information" aria-label="About award categories">
                             <span class="material-symbols-outlined text-lg">help</span>
                         </button>
-                        <div class="absolute right-full top-0 mr-2 w-64 p-3 bg-card-light dark:bg-card-dark rounded-lg shadow-lg border border-border-light dark:border-border-dark opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                        <div class="absolute right-full top-0 mr-2 w-64 p-3 bg-card-light dark:bg-card-dark rounded-lg shadow-lg border border-border-light dark:border-border-dark opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-10">
                             <p class="text-xs text-text-light dark:text-text-dark">
                                 Browse and explore available awards by category. Click on any award card to view detailed requirements and track your application progress.
                             </p>
@@ -418,14 +189,13 @@ require_once __DIR__ . '/api/config.php';
                 </div>
             </div>
         </div>
-    </main>
-</div>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
 
 <!-- Award Detail Modal -->
 <div id="award-detail-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
     <div class="bg-card-light dark:bg-card-dark rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
         <!-- Modal Header -->
-        <div id="modal-header" class="p-6 border-b border-border-light dark:border-border-dark">
+        <div id="modal-header" class="flex-shrink-0 p-6 border-b border-border-light dark:border-border-dark">
             <div class="flex items-start justify-between">
                 <div class="flex items-center gap-4">
                     <div id="modal-icon" class="w-14 h-14 rounded-xl gradient-global flex items-center justify-center">
@@ -436,7 +206,7 @@ require_once __DIR__ . '/api/config.php';
                         <p id="modal-subtitle" class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">Award description</p>
                     </div>
                 </div>
-                <button onclick="closeAwardModal()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-text-muted-light dark:text-text-muted-dark">
+                <button type="button" onclick="closeAwardModal()" aria-label="Close" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-text-muted-light dark:text-text-muted-dark">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
@@ -445,10 +215,10 @@ require_once __DIR__ . '/api/config.php';
             <div class="mt-4">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-sm font-medium text-text-light dark:text-text-dark">Application Readiness</span>
-                    <span id="modal-readiness-percent" class="text-sm font-bold text-primary">0%</span>
+                    <span id="modal-readiness-percent" class="text-sm font-bold text-violet-600 dark:text-violet-400">0%</span>
                 </div>
                 <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                    <div id="modal-readiness-bar" class="h-full bg-gradient-to-r from-primary to-blue-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div id="modal-readiness-bar" class="h-full bg-gradient-to-r from-violet-600 to-indigo-400 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
                 <div id="modal-missing-hint" class="text-xs text-amber-600 dark:text-amber-400 mt-2 hidden flex items-center gap-2">
                     <span class="material-symbols-outlined text-xs align-middle">warning</span>
@@ -461,7 +231,7 @@ require_once __DIR__ . '/api/config.php';
         </div>
         
         <!-- Modal Tabs -->
-        <div id="modal-tabs-container" class="border-b border-border-light dark:border-border-dark bg-gray-50 dark:bg-gray-800/50 hidden">
+        <div id="modal-tabs-container" class="flex-shrink-0 border-b border-border-light dark:border-border-dark bg-gray-50 dark:bg-gray-800/50 hidden">
             <div class="flex overflow-x-auto">
                 <button class="tab-btn active px-4 py-3 text-sm font-medium border-b-2 border-primary text-primary flex items-center gap-2 whitespace-nowrap" data-tab="requirements">
                     <span class="material-symbols-outlined text-sm">checklist</span>
@@ -500,13 +270,13 @@ require_once __DIR__ . '/api/config.php';
         </div>
         
         <!-- Modal Content -->
-        <div id="modal-content" class="flex-1 overflow-y-auto p-6">
+        <div id="modal-content" class="flex-1 min-h-0 overflow-y-auto p-6">
             <!-- Evidence list will be populated here -->
         </div>
         
         <!-- Modal Footer -->
-        <div class="p-4 border-t border-border-light dark:border-border-dark flex justify-end items-center bg-gray-50 dark:bg-gray-800/50">
-            <button onclick="closeAwardModal()" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-text-light dark:text-text-dark rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+        <div class="flex-shrink-0 p-4 border-t border-border-light dark:border-border-dark flex justify-end items-center bg-gray-50 dark:bg-gray-800/50">
+            <button type="button" onclick="closeAwardModal()" class="px-4 py-2 text-sm font-semibold bg-gray-200 dark:bg-gray-700 text-text-light dark:text-text-dark rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
                 Close
             </button>
         </div>
@@ -516,10 +286,10 @@ require_once __DIR__ . '/api/config.php';
 <!-- Report Selection Modal -->
 <div id="report-selection-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
     <div class="bg-card-light dark:bg-card-dark rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
-        <div class="p-6 border-b border-border-light dark:border-border-dark">
+        <div class="flex-shrink-0 p-6 border-b border-border-light dark:border-border-dark">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-lg bg-amber-500 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-lg bg-violet-600 flex items-center justify-center">
                         <span class="material-symbols-outlined text-white text-xl">description</span>
                     </div>
                     <div>
@@ -527,19 +297,19 @@ require_once __DIR__ . '/api/config.php';
                         <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Select awards to include in the report</p>
                     </div>
                 </div>
-                <button onclick="closeReportSelectionModal()" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark">
+                <button type="button" onclick="closeReportSelectionModal()" aria-label="Close" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
         </div>
         
-        <div class="p-6 overflow-y-auto flex-1">
-            <div class="mb-4 flex items-center justify-between">
+        <div class="p-6 overflow-y-auto flex-1 min-h-0">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                    <button onclick="selectAllAwards()" class="px-3 py-1.5 text-sm bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                    <button type="button" onclick="selectAllAwards()" class="px-3 py-1.5 text-sm font-medium bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 rounded-lg hover:bg-violet-200 transition-colors">
                         Select All
                     </button>
-                    <button onclick="deselectAllAwards()" class="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-text-light dark:text-text-dark rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                    <button type="button" onclick="deselectAllAwards()" class="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-text-light dark:text-text-dark rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
                         Deselect All
                     </button>
                 </div>
@@ -553,11 +323,11 @@ require_once __DIR__ . '/api/config.php';
             </div>
         </div>
         
-        <div class="p-6 border-t border-border-light dark:border-border-dark flex items-center justify-end gap-3">
-            <button onclick="closeReportSelectionModal()" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-text-light dark:text-text-dark rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+        <div class="flex-shrink-0 p-6 border-t border-border-light dark:border-border-dark flex items-center justify-end gap-3">
+            <button type="button" onclick="closeReportSelectionModal()" class="px-4 py-2 text-sm font-semibold bg-gray-200 dark:bg-gray-700 text-text-light dark:text-text-dark rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
                 Cancel
             </button>
-            <button onclick="generateReport()" class="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors flex items-center gap-2">
+            <button type="button" onclick="generateReport()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-lg transition-colors flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm">print</span>
                 Generate Report
             </button>
@@ -580,7 +350,7 @@ require_once __DIR__ . '/api/config.php';
             </div>
         </div>
         <div class="px-6 pb-6">
-            <button onclick="closeNotificationModal()" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors font-medium">
+            <button type="button" onclick="closeNotificationModal()" class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors font-medium">
                 OK
             </button>
         </div>
@@ -912,7 +682,7 @@ const AWARDS_REQUIREMENTS = {
 };
 
 // Inject token from PHP session
-const authToken = '<?php echo $token; ?>';
+const authToken = <?php echo json_encode((string)$token, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
 let currentAwardId = null;
 let allEvidence = {
@@ -943,116 +713,11 @@ function getAwardStatsById(awardId) {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async function() {
-    initSidebar();
-    initTheme();
     initCategoryTabs();
     initModalTabs();
-    initNotifications();
     await loadAllData();
     renderAwardsGrid('all');
 });
-
-// Sidebar toggle
-function initSidebar() {
-    const sidebarToggle = document.getElementById('sidebar-toggle');
-    const appContainer = document.getElementById('app-container');
-    const sidebar = document.querySelector('.sidebar');
-    const mainContent = document.getElementById('main-content');
-    const sidebarLogoText = document.querySelector('.sidebar-logo-text');
-    const sidebarTexts = document.querySelectorAll('.sidebar-text');
-    const sidebarProfileInfo = document.querySelector('.sidebar-profile-info');
-    const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-    const profileContainer = document.querySelector('.profile-container');
-    const toggleContainer = document.querySelector('.sidebar-toggle-container');
-    const openIcon = document.querySelector('.sidebar-toggle-icon-open');
-    const closedIcon = document.querySelector('.sidebar-toggle-icon-closed');
-    const navLinks = document.querySelectorAll('.sidebar-nav-link');
-
-    const initSidebarState = () => {
-        const savedState = localStorage.getItem('sidebarCollapsed');
-        if (savedState === 'false') {
-            appContainer.classList.remove('sidebar-collapsed');
-            mainContent.classList.remove('ml-20');
-            mainContent.classList.add('ml-64');
-            
-            sidebarLogoText.classList.remove('hidden');
-            sidebarTexts.forEach(text => text.classList.remove('hidden'));
-            sidebarProfileInfo.classList.remove('hidden');
-            sidebarProfilePicture.classList.remove('hidden');
-            openIcon.classList.remove('hidden');
-            openIcon.classList.add('block');
-            closedIcon.classList.add('hidden');
-            closedIcon.classList.remove('block');
-            navLinks.forEach(link => link.classList.remove('justify-center'));
-            if (profileContainer) profileContainer.classList.remove('justify-center');
-            if (toggleContainer) toggleContainer.classList.remove('justify-center');
-        } else {
-            // Default or true - ensure collapsed state matches
-            appContainer.classList.add('sidebar-collapsed');
-            mainContent.classList.remove('ml-64');
-            mainContent.classList.add('ml-20');
-        }
-    };
-    initSidebarState();
-
-    // Function to toggle sidebar
-    const toggleSidebar = () => {
-        const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
-        
-        if (isCollapsed) {
-            // Expand sidebar
-            appContainer.classList.remove('sidebar-collapsed');
-            mainContent.classList.remove('ml-20');
-            mainContent.classList.add('ml-64');
-            
-            sidebarLogoText.classList.remove('hidden');
-            sidebarTexts.forEach(text => text.classList.remove('hidden'));
-            sidebarProfileInfo.classList.remove('hidden');
-            sidebarProfilePicture.classList.remove('hidden');
-            openIcon.classList.remove('hidden');
-            openIcon.classList.add('block');
-            closedIcon.classList.add('hidden');
-            closedIcon.classList.remove('block');
-            navLinks.forEach(link => link.classList.remove('justify-center'));
-            if (profileContainer) profileContainer.classList.remove('justify-center');
-            if (toggleContainer) toggleContainer.classList.remove('justify-center');
-            
-            localStorage.setItem('sidebarCollapsed', 'false');
-        } else {
-            // Collapse sidebar
-            appContainer.classList.add('sidebar-collapsed');
-            mainContent.classList.remove('ml-64');
-            mainContent.classList.add('ml-20');
-            
-            sidebarLogoText.classList.add('hidden');
-            sidebarTexts.forEach(text => text.classList.add('hidden'));
-            sidebarProfileInfo.classList.add('hidden');
-            sidebarProfilePicture.classList.add('hidden');
-            openIcon.classList.add('hidden');
-            openIcon.classList.remove('block');
-            closedIcon.classList.remove('hidden');
-            closedIcon.classList.add('block');
-            navLinks.forEach(link => link.classList.add('justify-center'));
-            if (profileContainer) profileContainer.classList.add('justify-center');
-            if (toggleContainer) toggleContainer.classList.add('justify-center');
-            
-            localStorage.setItem('sidebarCollapsed', 'true');
-        }
-        
-        // Force a reflow to ensure layout updates properly
-        void appContainer.offsetHeight;
-    };
-    sidebarToggle.addEventListener('click', toggleSidebar);
-}
-
-// Theme toggle
-function initTheme() {
-    const themeToggle = document.getElementById('theme-toggle');
-    themeToggle?.addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    });
-}
 
 // Category tabs
 function initCategoryTabs() {
@@ -1097,10 +762,6 @@ async function loadAllData() {
                 const hubDocsData = await hubDocsRes.json();
                 if (Array.isArray(hubDocsData)) {
                     allEvidence.certificates = hubDocsData;
-                    console.log('Loaded 100% awards for Hub from hub-supporting-docs:', {
-                        count: allEvidence.certificates.length,
-                        certificates: allEvidence.certificates
-                    });
                 } else {
                     console.error('Hub supporting docs API returned non-array data:', hubDocsData);
                     allEvidence.certificates = [];
@@ -1193,13 +854,6 @@ function calculateAwardStats() {
         
         // Process certificates - from awards page
         // Use match_percentage from database if available (from awards page analysis), otherwise calculate
-        // Debug: Log all certificates for Global Citizenship Award
-        if (award.id === 'global-citizenship') {
-            console.log('Processing certificates for Global Citizenship:', {
-                totalCerts: allEvidence.certificates.length,
-                certificates: allEvidence.certificates
-            });
-        }
         
         allEvidence.certificates.forEach(cert => {
             // Only consider certificates whose predicted category matches this award
@@ -1259,18 +913,6 @@ function calculateAwardStats() {
             // Store the match score on the cert object for later use
             cert.match_percentage = matchScore;
             
-            // Debug logging for Global Citizenship Award - log ALL certificates
-            if (award.id === 'global-citizenship') {
-                console.log('Checking certificate:', {
-                    title: cert.title,
-                    matchScore,
-                    match_percentage: cert.match_percentage,
-                    analysis: cert.analysis,
-                    analysis_status: cert.analysis_status,
-                    all_matches: cert.analysis?.all_matches,
-                    willInclude: (matchScore === 100 || matchScore >= 100)
-                });
-            }
             
             // If match_percentage is 100 from database, include it regardless of award keywords
             // This ensures files with 100% match from awards page are detected
@@ -1280,10 +922,6 @@ function calculateAwardStats() {
                 stats.aiDetected++;
                 stats.eligible++;
                 
-                // Debug logging
-                if (award.id === 'global-citizenship') {
-                    console.log('✅ Included certificate with 100% match:', cert.title);
-                }
             } else {
                 // If no match_percentage from database or it's not 100%, calculate it
                 const text = `${cert.title || ''} ${cert.description || ''}`.toLowerCase();
@@ -1301,14 +939,6 @@ function calculateAwardStats() {
                 if (matchScore >= 30) stats.aiDetected++;
                 if (matchScore >= 70) stats.eligible++;
                 
-                // Debug logging
-                if (award.id === 'global-citizenship') {
-                    console.log('📋 Included certificate with match score:', {
-                        title: cert.title,
-                        matchScore: matchScore,
-                        eligible: matchScore >= 70
-                    });
-                }
             }
         });
         
@@ -1939,13 +1569,6 @@ function renderRequirementsTab(requirements, stats) {
                                 const totalEligible = eligibleCerts.length + eligibleDocs.length;
                                 docCount = Math.min(totalEligible, req.maxCount || 10);
                                 
-                                // Debug logging
-                                console.log('Supporting Docs (Eligible Only):', {
-                                    eligibleCerts: eligibleCerts.length,
-                                    eligibleDocs: eligibleDocs.length,
-                                    totalEligible,
-                                    docCount
-                                });
                             } else if (manualState === true) {
                                 // For other document types, use all documents when manually checked
                                 const allDocsCount = (allEvidence.documents || []).length + (allEvidence.certificates || []).length;
@@ -2009,32 +1632,6 @@ function renderRequirementsTab(requirements, stats) {
                                 const total100Percent = hundredPercentCerts.length + statsSafe.documents.length;
                                 docCount = Math.min(total100Percent, req.maxCount || 10);
                                 
-                                // Debug logging
-                                if (req.id === 'supporting-docs') {
-                                    console.log('Supporting Docs (Auto) - Global Citizenship:', {
-                                        currentAwardId,
-                                        awardTitle: AWARDS_CONFIG[currentAwardId]?.title,
-                                        hundredPercentCerts: hundredPercentCerts.length,
-                                        statsDocs: statsSafe.documents.length,
-                                        total100Percent,
-                                        docCount,
-                                        allCerts: allCerts.length,
-                                        certsWith100: hundredPercentCerts.map(c => ({ 
-                                            title: c.title, 
-                                            match: c.match_percentage || c.analysis?.match_percentage,
-                                            status: c.analysis_status,
-                                            category: c.predicted_category || c.analysis?.predicted_category
-                                        })),
-                                        allCertDetails: allCerts.map(c => ({
-                                            title: c.title,
-                                            match_percentage: c.match_percentage,
-                                            analysis_match: c.analysis?.match_percentage,
-                                            analysis_status: c.analysis_status,
-                                            predicted_category: c.predicted_category || c.analysis?.predicted_category,
-                                            all_matches: c.analysis?.all_matches
-                                        }))
-                                    });
-                                }
                             }
                         }
                         
@@ -2568,9 +2165,6 @@ function refreshData() {
     window.location.reload();
 }
 
-function exportEvidence() {
-    alert('Export functionality coming soon! This will package all evidence for the selected award.');
-}
 
 // ==========================================
 // CHECKLIST STATE MANAGEMENT
@@ -2680,7 +2274,6 @@ function toggleCriteria(criteriaId, element, isAutoMatched) {
 function toggleRequirement(reqId, element, isAutoChecked) {
     // Prevent manual toggling of supporting-docs - it should only be auto-checked based on eligible documents
     if (reqId === 'supporting-docs') {
-        console.log('Supporting Documents cannot be manually toggled - it is automatically updated based on eligible documents');
         return;
     }
     
@@ -2932,37 +2525,22 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// Show toast notification
+// Short confirmation toast for checklist changes (uses the shared UI kit)
 function showChecklistToast(message) {
-    // Remove existing toast if any
-    const existingToast = document.getElementById('checklist-toast');
-    if (existingToast) {
-        existingToast.remove();
-    }
-    
-    // Create toast
-    const toast = document.createElement('div');
-    toast.id = 'checklist-toast';
-    toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-4 py-2 rounded-lg shadow-lg z-[100] flex items-center gap-2 animate-fade-in';
-    toast.innerHTML = `
-        <span class="material-symbols-outlined text-green-400 text-sm">check_circle</span>
-        <span class="text-sm">${message}</span>
-    `;
-    
-    document.body.appendChild(toast);
-    
-    // Remove after 2 seconds
-    setTimeout(() => {
-        toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
-        setTimeout(() => toast.remove(), 300);
-    }, 2000);
+    if (typeof window.showToast === 'function') window.showToast(message, 'success', 2000);
 }
 
-// Close modal on escape key
+// Close modals on escape key
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        closeAwardModal();
+    if (e.key !== 'Escape') return;
+    const notifModal = document.getElementById('notification-modal');
+    if (notifModal && !notifModal.classList.contains('hidden')) return; // handled by its own listener
+    const reportModal = document.getElementById('report-selection-modal');
+    if (reportModal && !reportModal.classList.contains('hidden')) {
+        closeReportSelectionModal();
+        return;
     }
+    closeAwardModal();
 });
 
 // Close modal on backdrop click
@@ -3181,7 +2759,7 @@ function generateReport() {
                                         ${reqDocuments.map(doc => {
                                             const docTitle = doc.title || doc.file_name || 'Untitled Document';
                                             const docType = doc.file_name ? (doc.file_name.split('.').pop() || '').toUpperCase() : '';
-                                            return `<li>${docTitle}${docType ? ` (${docType})` : ''}</li>`;
+                                            return `<li>${escapeHtml(docTitle)}${docType ? ` (${escapeHtml(docType)})` : ''}</li>`;
                                         }).join('')}
                                     </ul>
                                 ` : `
@@ -3272,6 +2850,8 @@ function closeReportView() {
     const reportView = document.getElementById('report-view');
     reportView.classList.add('hidden');
 }
+// The printable report is only needed while the print dialog is open
+window.addEventListener('afterprint', closeReportView);
 
 // Add CSS for page breaks and remove colors from print
 const style = document.createElement('style');
@@ -3338,620 +2918,6 @@ document.getElementById('report-selection-modal')?.addEventListener('click', (e)
     }
 });
 
-// Notification handling
-function initNotifications() {
-    const notificationBtn = document.getElementById('notificationBtn');
-    const notificationDropdown = document.getElementById('notificationDropdown');
-    const notificationBadge = document.getElementById('notificationBadge');
-    const notificationList = document.getElementById('notificationList');
-    const noNotifications = document.getElementById('noNotifications');
-    const markAllReadBtn = document.getElementById('markAllReadBtn');
-    const viewAllNotifications = document.getElementById('viewAllNotifications');
-    
-    if (!notificationBtn || !notificationDropdown) return;
-    
-    let notifications = [];
-    
-    // Toggle dropdown
-    notificationBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        notificationDropdown.classList.toggle('hidden');
-        if (!notificationDropdown.classList.contains('hidden')) {
-            loadNotifications();
-        }
-    });
-    
-    // Close dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-        if (!notificationBtn.contains(e.target) && !notificationDropdown.contains(e.target)) {
-            notificationDropdown.classList.add('hidden');
-        }
-    });
-    
-    // Mark all notifications as read
-    if (markAllReadBtn) {
-        markAllReadBtn.addEventListener('click', async function() {
-            try {
-                const response = await fetch('api/notifications.php', {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        action: 'mark_all_read'
-                    })
-                });
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.success) {
-                        await loadNotifications();
-                        await updateNotificationBadge();
-                    }
-                } else {
-                    const errorData = await response.json().catch(() => ({}));
-                    console.error('Error marking all notifications as read:', errorData.error || 'Unknown error');
-                }
-            } catch (error) {
-                console.error('Error marking all notifications as read:', error);
-            }
-        });
-    }
-    
-    // Helper function for time ago
-    function getTimeAgo(dateString) {
-        const date = new Date(dateString);
-        const now = new Date();
-        const diffInSeconds = Math.floor((now - date) / 1000);
-        if (diffInSeconds < 60) return 'Just now';
-        if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-        if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-        if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-        return date.toLocaleDateString();
-    }
-    
-    function getNotificationUrl(notif) {
-        if (!notif || !notif.related_type || !notif.related_id) {
-            return '';
-        }
-        const encodedId = encodeURIComponent(notif.related_id);
-        if (notif.related_type === 'mou_moa') {
-            return `mou-moa.php?entry=${encodedId}`;
-        }
-        if (notif.related_type === 'event') {
-            return `events-activities.php?event=${encodedId}`;
-        }
-        if (notif.related_type === 'schedule') {
-            return `scheduler.php`;
-        }
-        return '';
-    }
-    
-    function decodeUrlAttribute(value) {
-        if (!value) return '';
-        try {
-            return decodeURIComponent(value);
-        } catch (error) {
-            console.warn('Unable to decode notification URL attribute:', error);
-            return value;
-        }
-    }
-    
-    async function markNotificationAsRead(id) {
-        try {
-            const response = await fetch(`api/notifications.php?id=${id}`, {
-                method: 'PUT'
-            });
-            const data = await response.json();
-            return data.success;
-        } catch (error) {
-            console.error('Error marking notification as read:', error);
-            return false;
-        }
-    }
-    
-    // Create all notifications modal if it doesn't exist
-    function createAllNotificationsModal() {
-        if (document.getElementById('allNotificationsModal')) {
-            return;
-        }
-        
-        const modalHTML = `
-            <div id="allNotificationsModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm hidden">
-                <div class="w-full max-w-4xl bg-card-light dark:bg-card-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh] border border-border-light dark:border-border-dark">
-                    <!-- Modal Header -->
-                    <div class="p-6 border-b border-border-light dark:border-border-dark flex-shrink-0">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-xl font-semibold text-text-light dark:text-text-dark">All Notifications</h3>
-                                <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">Manage your MOU/MOA notifications</p>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <button id="markAllReadModalBtn" class="px-4 py-2 text-sm font-medium text-primary bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30">
-                                    Mark All Read
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Filter Tabs -->
-                    <div class="px-6 py-4 border-b border-border-light dark:border-border-dark flex-shrink-0">
-                        <div class="flex space-x-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-                            <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm" data-filter="all">
-                                All
-                            </button>
-                            <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 dark:text-gray-400" data-filter="critical">
-                                Critical
-                            </button>
-                            <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 dark:text-gray-400" data-filter="unread">
-                                Unread
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- Notifications List -->
-                    <div id="allNotificationsList" class="flex-1 overflow-y-auto p-6">
-                        <div class="text-center py-12">
-                            <span class="material-symbols-outlined text-6xl text-text-muted-light dark:text-text-muted-dark mb-4 block">notifications_off</span>
-                            <p class="text-text-muted-light dark:text-text-muted-dark text-lg">Loading notifications...</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Modal Footer -->
-                    <div class="p-6 border-t border-border-light dark:border-border-dark flex-shrink-0">
-                        <div class="flex items-center justify-between">
-                            <div class="text-sm text-text-muted-light dark:text-text-muted-dark">
-                                <span id="notificationsCount">0</span> notifications
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <button id="clearOldNotifications" class="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">
-                                    Clear All
-                                </button>
-                                <button id="closeAllNotificationsModalBtn2" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800">
-                                    Close
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        document.body.insertAdjacentHTML('beforeend', modalHTML);
-        setupAllNotificationsModalEvents();
-    }
-    
-    function setupAllNotificationsModalEvents() {
-        const modal = document.getElementById('allNotificationsModal');
-        if (!modal) return;
-        
-        const closeBtn2 = document.getElementById('closeAllNotificationsModalBtn2');
-        const markAllReadBtn = document.getElementById('markAllReadModalBtn');
-        const clearOldBtn = document.getElementById('clearOldNotifications');
-        const tabs = document.querySelectorAll('.notification-tab');
-        
-        if (closeBtn2) {
-            closeBtn2.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                closeAllNotificationsModal();
-            });
-        }
-        
-        modal.addEventListener('click', function(e) {
-            if (e.target === modal) {
-                closeAllNotificationsModal();
-            }
-        });
-        
-        const escapeHandler = function(e) {
-            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-                closeAllNotificationsModal();
-            }
-        };
-        document.addEventListener('keydown', escapeHandler);
-        
-        if (markAllReadBtn) {
-            markAllReadBtn.addEventListener('click', async function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                try {
-                    const response = await fetch('api/notifications.php', {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'mark_all_read' })
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        await loadAllNotificationsIntoModal();
-                        if (typeof updateNotificationBadge === 'function') {
-                            await updateNotificationBadge();
-                        }
-                    }
-                } catch (error) {
-                    console.error('Error marking all as read:', error);
-                }
-            });
-        }
-        
-        // Clear all notifications
-        let isClearingAll = false;
-        if (clearOldBtn) {
-            clearOldBtn.addEventListener('click', async function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                if (isClearingAll) return;
-                isClearingAll = true;
-                
-                try {
-                    const response = await fetch('api/notifications.php', {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'mark_all_read' })
-                    });
-                    if (response.ok) {
-                        await loadAllNotificationsIntoModal();
-                        if (typeof updateNotificationBadge === 'function') {
-                            await updateNotificationBadge();
-                        }
-                    }
-                } catch (error) {
-                    console.error('Error clearing notifications:', error);
-                } finally {
-                    isClearingAll = false;
-                }
-            });
-        }
-        
-        // Tab filtering
-        if (tabs && tabs.length > 0) {
-            tabs.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    tabs.forEach(t => {
-                        t.classList.remove('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                        t.classList.add('text-gray-600', 'dark:text-gray-400');
-                    });
-                    this.classList.remove('text-gray-600', 'dark:text-gray-400');
-                    this.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                    const filter = this.dataset.filter;
-                    filterAllNotifications(filter);
-                });
-            });
-        }
-    }
-    
-    // Store notifications for filtering
-    let allNotificationsData = [];
-    
-    // Filter notifications
-    function filterAllNotifications(filter) {
-        const modalList = document.getElementById('allNotificationsList');
-        if (!modalList) return;
-        let filteredNotifications = allNotificationsData;
-        if (filter === 'unread') {
-            filteredNotifications = allNotificationsData.filter(n => !n.is_read);
-        } else if (filter === 'critical') {
-            filteredNotifications = allNotificationsData.filter(n => 
-                n.type === 'mou_expired' || 
-                (n.type === 'mou_expiring_soon' && n.mou_days_until_expiry !== undefined && n.mou_days_until_expiry <= 3)
-            );
-        }
-        renderNotificationsInModal(filteredNotifications);
-    }
-    
-    // Render notifications in modal
-    function renderNotificationsInModal(notifications) {
-        const modalList = document.getElementById('allNotificationsList');
-        const countElement = document.getElementById('notificationsCount');
-        if (!modalList) return;
-        if (countElement) countElement.textContent = notifications.length;
-        if (notifications.length === 0) {
-            modalList.innerHTML = `<div class="text-center py-12"><span class="material-symbols-outlined text-6xl text-gray-400 dark:text-gray-600 mb-4 block">notifications_off</span><p class="text-gray-500 dark:text-gray-400 text-lg">No notifications</p></div>`;
-            return;
-        }
-        // Use existing rendering logic from loadAllNotificationsIntoModal
-    }
-    
-    function showAllNotificationsModal() {
-        createAllNotificationsModal();
-        const modal = document.getElementById('allNotificationsModal');
-        if (modal) {
-            modal.classList.remove('hidden');
-            loadAllNotificationsIntoModal();
-        }
-    }
-    
-    function closeAllNotificationsModal() {
-        const modal = document.getElementById('allNotificationsModal');
-        if (modal) {
-            modal.classList.add('hidden');
-        }
-    }
-    
-    async function loadAllNotificationsIntoModal() {
-        const modalList = document.getElementById('allNotificationsList');
-        const countElement = document.getElementById('notificationsCount');
-        
-        if (!modalList) return;
-        
-        try {
-            const response = await fetch('api/notifications.php');
-            const data = await response.json();
-            
-            if (data.notifications && Array.isArray(data.notifications)) {
-                let allNotifications = data.notifications;
-                allNotifications.sort((a, b) => {
-                    const dateA = new Date(a.created_at);
-                    const dateB = new Date(b.created_at);
-                    return dateB - dateA;
-                });
-                
-                if (countElement) {
-                    countElement.textContent = allNotifications.length;
-                }
-                
-                if (allNotifications.length === 0) {
-                    modalList.innerHTML = `
-                        <div class="text-center py-12">
-                            <span class="material-symbols-outlined text-6xl text-text-muted-light dark:text-text-muted-dark mb-4 block">notifications_off</span>
-                            <p class="text-text-muted-light dark:text-text-muted-dark text-lg">No notifications</p>
-                        </div>
-                    `;
-                } else {
-                    modalList.innerHTML = allNotifications.map(notif => {
-                        const timeAgo = getTimeAgo(notif.created_at);
-                        const icon = getNotificationIcon(notif.type);
-                        const bgColor = getNotificationBgColor(notif.type);
-                        const targetUrl = getNotificationUrl(notif);
-                        const urlAttribute = targetUrl ? ` data-url="${encodeURIComponent(targetUrl)}"` : '';
-                        
-                        const actionHint = targetUrl ? '<p class="text-xs text-primary mt-2 font-semibold flex items-center gap-1">Open related record<span class="material-symbols-outlined text-sm">arrow_outward</span></p>' : '';
-                        
-                        return `
-                            <div class="p-4 border-b border-border-light dark:border-border-dark hover:bg-background-light dark:hover:bg-background-dark cursor-pointer transition-colors ${notif.is_read ? 'opacity-60' : ''}" 
-                                 data-notification-id="${notif.id}"${urlAttribute}>
-                                <div class="flex items-start gap-3">
-                                    <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-sm font-medium text-text-light dark:text-text-dark">${escapeHtml(notif.title)}</p>
-                                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">${escapeHtml(notif.message)}</p>
-                                        <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">${timeAgo}</p>
-                                        ${actionHint}
-                                    </div>
-                                    ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                    
-                    modalList.querySelectorAll('[data-notification-id]').forEach(item => {
-                        item.addEventListener('click', async function(e) {
-                            if (e.target.closest('button')) return;
-                            const notificationId = Number(item.dataset.notificationId);
-                            if (notificationId) {
-                                await markNotificationAsRead(notificationId);
-                                const targetUrl = decodeUrlAttribute(item.dataset.url);
-                                if (targetUrl) {
-                                    closeAllNotificationsModal();
-                                    window.location.href = targetUrl;
-                                }
-                            }
-                        });
-                    });
-                }
-            }
-        } catch (error) {
-            console.error('Error loading notifications into modal:', error);
-            modalList.innerHTML = `
-                <div class="text-center py-12">
-                    <span class="material-symbols-outlined text-6xl text-red-500 mb-4 block">error</span>
-                    <p class="text-text-light dark:text-text-dark text-lg">Error loading notifications</p>
-                </div>
-            `;
-        }
-    }
-    
-    // View all notifications - open modal
-    if (viewAllNotifications) {
-        viewAllNotifications.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            if (notificationDropdown) {
-                notificationDropdown.classList.add('hidden');
-            }
-            showAllNotificationsModal();
-        }, true);
-    }
-    
-    // Load notifications from API
-    async function loadNotifications() {
-        try {
-            const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-            if (!enabled) {
-                notifications = [];
-                updateNotificationDisplay();
-                if (notificationBadge) {
-                    notificationBadge.classList.add('hidden');
-                }
-                return;
-            }
-
-            const response = await fetch('api/notifications.php');
-            const data = await response.json();
-            if (data.notifications) {
-                notifications = data.notifications;
-                updateNotificationDisplay();
-                updateNotificationBadge();
-            }
-        } catch (error) {
-            console.error('Error loading notifications:', error);
-        }
-    }
-    
-    // Get unread count
-    async function updateNotificationBadge() {
-        try {
-            const badge = document.getElementById('notificationBadge');
-            
-            const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-            if (!enabled) {
-                if (badge) {
-                    badge.classList.add('hidden');
-                }
-                return;
-            }
-
-            const response = await fetch('api/notifications.php?action=count');
-            if (!response.ok) {
-                console.error('Failed to get notification count:', response.status, response.statusText);
-                return;
-            }
-            const data = await response.json();
-            const count = data.count || 0;
-            
-            if (badge) {
-                if (count > 0) {
-                    badge.textContent = count > 99 ? '99+' : count;
-                    badge.classList.remove('hidden');
-                } else {
-                    badge.classList.add('hidden');
-                }
-            }
-        } catch (error) {
-            console.error('Error updating notification badge:', error);
-        }
-    }
-    
-    // Update notification display
-    function updateNotificationDisplay() {
-        if (!notificationList) return;
-        
-        if (notifications.length === 0) {
-            if (noNotifications) {
-                noNotifications.classList.remove('hidden');
-            }
-            notificationList.innerHTML = '';
-            return;
-        }
-        
-        if (noNotifications) {
-            noNotifications.classList.add('hidden');
-        }
-        
-        notificationList.innerHTML = notifications.slice(0, 5).map(notif => {
-            const timeAgo = formatTimeAgo(notif.created_at);
-            const icon = getNotificationIcon(notif.type);
-            const bgColor = getNotificationBgColor(notif.type);
-            const targetUrl = getNotificationUrl(notif);
-            const urlAttribute = targetUrl ? ` data-url="${encodeURIComponent(targetUrl)}"` : '';
-            const isMouNotification = notif.related_type === 'mou_moa';
-            const isConfirmed = notif.is_confirmed || false;
-            
-            // Show confirmation buttons for MOU notifications that haven't been confirmed
-            let confirmationButtons = '';
-            if (isMouNotification && !isConfirmed) {
-                confirmationButtons = `
-                    <div class="mt-3 flex gap-2">
-                        <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'renewed', ${notif.related_id})" 
-                                class="px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">check_circle</span>
-                            Renewed
-                        </button>
-                        <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'not_renewed', ${notif.related_id})" 
-                                class="px-3 py-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">cancel</span>
-                            Not Renewed
-                        </button>
-                    </div>
-                `;
-            } else if (isMouNotification && isConfirmed) {
-                const statusText = notif.mou_renewal_status === 'renewed' ? 'Renewed' : 'Not Renewed';
-                const statusColor = notif.mou_renewal_status === 'renewed' ? 'text-green-500' : 'text-red-500';
-                confirmationButtons = `
-                    <div class="mt-2">
-                        <p class="text-xs ${statusColor} font-medium flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">${notif.mou_renewal_status === 'renewed' ? 'check_circle' : 'cancel'}</span>
-                            Status: ${statusText}
-                        </p>
-                    </div>
-                `;
-            }
-            
-            const actionHint = targetUrl && !isMouNotification ? '<p class="text-xs text-primary mt-2 font-semibold flex items-center gap-1">Open related record<span class="material-symbols-outlined text-sm">arrow_outward</span></p>' : '';
-            
-            return `
-                <div class="p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer ${notif.is_read ? 'opacity-60' : ''}" 
-                     role="button" tabindex="0" data-id="${notif.id}" data-notification-id="${notif.id}"${urlAttribute}>
-                    <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                            <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium text-gray-900 dark:text-white">${escapeHtml(notif.title)}</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
-                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">${timeAgo}</p>
-                            ${actionHint}
-                            ${confirmationButtons}
-                        </div>
-                        ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-    
-    function formatTimeAgo(datetime) {
-        if (!datetime) return 'Just now';
-        // Check if datetime is a numeric string or number (JavaScript equivalent of is_numeric)
-        const isNumeric = (value) => !isNaN(value) && !isNaN(parseFloat(value));
-        const timestamp = isNumeric(datetime) ? parseInt(datetime) : new Date(datetime).getTime();
-        if (isNaN(timestamp)) return 'Just now';
-        const diff = Date.now() - timestamp;
-        if (diff < 60000) return 'Just now';
-        const minutes = Math.floor(diff / 60000);
-        if (minutes < 60) return `${minutes}m ago`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ago`;
-        const days = Math.floor(hours / 24);
-        return `${days}d ago`;
-    }
-    
-    function getNotificationIcon(type) {
-        const icons = {
-            'award_submitted': 'emoji_events',
-            'award_analyzed': 'analytics',
-            'mou_expired': 'warning',
-            'event_created': 'event',
-            'default': 'notifications'
-        };
-        return icons[type] || icons.default;
-    }
-    
-    function getNotificationBgColor(type) {
-        const colors = {
-            'award_submitted': 'bg-purple-500',
-            'award_analyzed': 'bg-blue-500',
-            'mou_expired': 'bg-red-500',
-            'event_created': 'bg-green-500',
-            'default': 'bg-gray-500'
-        };
-        return colors[type] || colors.default;
-    }
-    
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-    
-    // Initial load
-    updateNotificationBadge();
-    // Update badge every 30 seconds
-    setInterval(updateNotificationBadge, 30000);
-}
 </script>
 </body>
 </html>

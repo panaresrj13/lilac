@@ -1,0 +1,20 @@
+# Uploaded files are data, never code.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht .phps .cgi .pl .py .shtml
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht .phps
+<FilesMatch "\.(php[0-9]?|phtml|phar|pht|phps|cgi|pl|py|shtml|sh|asp|aspx|jsp)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    # Any HTML/SVG in uploads runs in an opaque origin (no access to LILAC cookies/DOM)
+    <FilesMatch "\.(html?|svg|xml|xhtml)$">
+        Header set Content-Security-Policy "sandbox"
+    </FilesMatch>
+</IfModule>

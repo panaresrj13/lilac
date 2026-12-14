@@ -189,6 +189,7 @@ $AWARDS_CONFIG = [
 ];
 
 if (basename($_SERVER['SCRIPT_FILENAME']) === basename(__FILE__)) {
+    lilac_require_login();
     $action = $_GET['action'] ?? $_POST['action'] ?? '';
 
     try {

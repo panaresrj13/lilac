@@ -1169,7 +1169,9 @@ function storeAnalysisResults($awardName, $description, $extractedText, $analysi
             // If so, we don't need to move it, but we might want to copy it or symlink it
             // But usually $uploadedFile['tmp_name'] is a temp file or absolute path
             
-            $fileName = uniqid() . '_' . time() . '_' . basename($uploadedFile['name']);
+            $safeBase = preg_replace('/[^A-Za-z0-9._-]+/', '_', basename((string) $uploadedFile['name']));
+            $safeBase = preg_replace('/\.(?=.*\.)/', '_', $safeBase); // only one dot (no "x.php.png")
+            $fileName = uniqid() . '_' . time() . '_' . $safeBase;
             $filePath = $uploadDir . $fileName;
             
             // If source is other_documents, we might want to copy instead of move if we want physical separation

@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 }
             }
         } catch (Exception $e) {
-            $error = 'Registration failed: ' . $e->getMessage();
+            $error = 'Registration failed due to a server error. Please try again later.';
             error_log('Registration error: ' . $e->getMessage());
         }
     }

@@ -2,23 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Steady UI — mirror in assets/css/motion-none.css for runtime-Tailwind award pages */
-/* :root * beats single-class rules (e.g. .page-animate) when both use !important */
-:root *,
-:root *::before,
-:root *::after {
-  -webkit-transition: none !important;
-  transition: none !important;
-  transition-property: none !important;
-  transition-duration: 0s !important;
-  transition-delay: 0s !important;
-  -webkit-animation: none !important;
+/*
+ * Motion: the old "Steady UI" block disabled every transition/animation app-wide,
+ * which made hovers, menus and modals snap. Short UI transitions are back;
+ * long decorative entrance animations stay off, and users who ask the OS for
+ * reduced motion get none (see css/app-shell.css).
+ */
+.page-animate, .page-animate-delay-1, .page-animate-delay-2, .page-animate-delay-3,
+.header-animate, .content-animate, .card-animate {
   animation: none !important;
-  animation-name: none !important;
-  animation-duration: 0s !important;
-  animation-delay: 0s !important;
-}
-
-html {
-  scroll-behavior: auto !important;
+  opacity: 1 !important;
+  transform: none !important;
 }

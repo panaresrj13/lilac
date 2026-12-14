@@ -4,101 +4,44 @@ require_once 'api/config.php';
 
 // Check authentication
 if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
+    header('Location: index.php');
     exit();
 }
 
-$isAdmin = (($_SESSION['user'] ?? [])['role'] ?? 'user') === 'admin';
+// Role comes from the DB so a demoted admin loses access immediately.
+$isAdmin = lilac_is_admin();
 
 // Get award category from URL
 $awardCategory = $_GET['category'] ?? null;
 
 if (!$awardCategory) {
-    header('Location: awards.php#award-list');
+    header('Location: user-awards.php#award-list');
     exit();
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($awardCategory); ?> - Applicants | LILAC</title>
-
-    <!-- Tailwind CSS -->
-    <link rel="stylesheet" href="assets/css/tailwind.css">
-
-    <!-- Material Symbols -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-
-    <!-- Custom Styles -->
+    <meta charset="utf-8">
+    <title><?php echo htmlspecialchars($awardCategory); ?> · Applicants · LILAC</title>
+<?php include __DIR__ . '/includes/app-head.php'; ?>
     <style>
-        .material-symbols-outlined {
-            font-family: 'Material Symbols Outlined';
-            font-weight: normal;
-            font-style: normal;
-            font-size: 24px;
-            line-height: 1;
-            letter-spacing: normal;
-            text-transform: none;
-            display: inline-block;
-            white-space: nowrap;
-            word-wrap: normal;
-            direction: ltr;
-            -webkit-font-feature-settings: 'liga';
-            -webkit-font-smoothing: antialiased;
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-
-        .animate-slide-in {
-            opacity: 1 !important;
-            animation: none !important;
-        }
+        .animate-slide-in { opacity: 1 !important; animation: none !important; }
     </style>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-
-    <!-- Header -->
-    <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
-        <div class="container mx-auto px-6 py-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-4">
-                    <a href="awards.php#award-list" class="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-primary transition-colors">
-                        <span class="material-symbols-outlined">arrow_back</span>
-                        <span>Back to Award List</span>
-                    </a>
-                </div>
-                <div class="flex items-center gap-4">
-                    <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-gray-600 dark:text-gray-400 transition-colors duration-200" id="theme-toggle" title="Toggle dark mode">
-                        <span class="material-symbols-outlined dark:hidden">light_mode</span>
-                        <span class="material-symbols-outlined hidden dark:inline">dark_mode</span>
-                    </button>
-                    <span class="text-sm text-gray-600 dark:text-gray-400">
-                        <?php echo htmlspecialchars($_SESSION['username']); ?>
-                    </span>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="container mx-auto px-6 py-8">
-
-        <!-- Page Title -->
-        <div class="mb-4">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="h-1 w-8 bg-gradient-to-r from-primary to-purple-600 rounded-full"></div>
-                <h1 class="text-lg font-bold text-gray-900 dark:text-white" id="page-title">
-                    Loading...
-                </h1>
-            </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 ml-11">
-                All applicants for this award category
-            </p>
-        </div>
-
+<body class="lilac-app">
+<?php
+$pageTitle = $awardCategory;
+$pageSubtitle = 'All applicants for this award category';
+$pageIcon = 'groups';
+$pageIconBg = 'linear-gradient(135deg, #f59e0b, #f97316)';
+$pageBackLink = ['href' => 'user-awards.php#award-list', 'label' => 'Back to Award List'];
+include __DIR__ . '/includes/app-shell-start.php';
+?>
+    <div class="p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto">
         <!-- Statistics Cards -->
-        <div id="stats-container" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
+        <div id="stats-container" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
             <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-800 rounded-lg p-2.5 animate-slide-in stagger-1 opacity-0 hover:shadow-md transition-shadow">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-1.5">
@@ -149,9 +92,9 @@ if (!$awardCategory) {
         </div>
 
         <!-- Filter and Search -->
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 mb-4">
+        <div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm p-4 mb-4">
             <!-- Bulk Actions Bar -->
-            <div id="bulk-actions-bar" class="hidden mb-3 pb-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <div id="bulk-actions-bar" class="hidden mb-3 pb-3 border-b border-border-light dark:border-border-dark flex items-center justify-between gap-3">
                 <div class="flex items-center gap-4">
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
                         <span id="selected-count">0</span> selected
@@ -171,28 +114,28 @@ if (!$awardCategory) {
                 </label>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 <div class="relative">
                     <span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
                     <input type="text" id="search-input" placeholder="Search by username or email..."
-                        class="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                        class="w-full pl-8 pr-3 py-1.5 text-sm h-9 bg-white dark:bg-background-dark text-text-light dark:text-text-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none transition-all">
                 </div>
 
-                <select id="status-filter" class="px-3 py-1.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                <select id="status-filter" class="px-3 py-1.5 text-sm h-9 bg-white dark:bg-background-dark text-text-light dark:text-text-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none transition-all">
                     <option value="">All Statuses</option>
                     <option value="pending">Pending</option>
                     <option value="approved">Recognized</option>
                     <option value="analyzed">Processed</option>
                 </select>
 
-                <select id="eligibility-filter" class="px-3 py-1.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                <select id="eligibility-filter" class="px-3 py-1.5 text-sm h-9 bg-white dark:bg-background-dark text-text-light dark:text-text-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none transition-all">
                     <option value="">All Eligibility</option>
                     <option value="eligible">✅ Eligible (≥90%)</option>
                     <option value="almost">🟡 Almost Eligible (70-89%)</option>
                     <option value="not-eligible">❌ Not Eligible (<70%)</option>
                 </select>
 
-                <select id="sort-select" class="px-3 py-1.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                <select id="sort-select" class="px-3 py-1.5 text-sm h-9 bg-white dark:bg-background-dark text-text-light dark:text-text-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none transition-all">
                     <option value="similarity-desc">Similarity (High to Low)</option>
                     <option value="similarity-asc">Similarity (Low to High)</option>
                     <option value="date-desc">Date (Newest First)</option>
@@ -214,26 +157,22 @@ if (!$awardCategory) {
                 </div>
             </div>
         </div>
-
-    </main>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
-        <span id="toast-message"></span>
     </div>
+    </div>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
 
     <!-- File Viewer Modal -->
-    <div id="fileViewerModal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center p-4">
-        <div class="relative max-w-6xl w-full max-h-[90vh] bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
+    <div id="fileViewerModal" class="fixed inset-0 bg-black bg-opacity-90 z-[70] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="fileViewerTitle">
+        <div class="relative max-w-6xl w-full max-h-[90vh] flex flex-col bg-card-light dark:bg-card-dark rounded-xl overflow-hidden">
             <!-- Modal Header -->
-            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white" id="fileViewerTitle">View File</h3>
-                <button onclick="closeFileViewer()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            <div class="flex items-center justify-between gap-3 p-4 border-b border-border-light dark:border-border-dark flex-shrink-0">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white truncate min-w-0" id="fileViewerTitle">View File</h3>
+                <button type="button" aria-label="Close" onclick="closeFileViewer()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">close</span>
                 </button>
             </div>
             <!-- Modal Content -->
-            <div class="p-4 overflow-auto max-h-[calc(90vh-80px)] flex items-center justify-center">
+            <div class="p-4 overflow-auto flex-1 min-h-0 flex items-center justify-center">
                 <img id="fileViewerImage" src="" alt="File Preview" class="max-w-full max-h-[80vh] object-contain rounded-lg hidden">
                 <iframe id="fileViewerIframe" src="" class="w-full h-[80vh] border-0 hidden"></iframe>
             </div>
@@ -241,7 +180,7 @@ if (!$awardCategory) {
     </div>
 
     <!-- Office Document Warning Modal -->
-    <div id="officeDocWarningModal" class="fixed inset-0 bg-black bg-opacity-50 z-[60] hidden flex items-center justify-center p-4">
+    <div id="officeDocWarningModal" class="fixed inset-0 bg-black bg-opacity-50 z-[80] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full overflow-hidden animate-scale-in">
             <div class="p-6">
                 <div class="flex items-center gap-3 mb-4 text-yellow-600 dark:text-yellow-500">
@@ -260,7 +199,7 @@ if (!$awardCategory) {
                         Cancel
                     </button>
                     <button id="confirmDownloadBtn" 
-                        class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium transition-colors flex items-center gap-2 text-sm shadow-md">
+                        class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2 text-sm shadow-md">
                         <span class="material-symbols-outlined text-sm">download</span>
                         Download File
                     </button>
@@ -270,18 +209,18 @@ if (!$awardCategory) {
     </div>
 
     <!-- Evidence Context Modal -->
-    <div id="evidenceModal" class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden flex items-center justify-center p-4">
+    <div id="evidenceModal" class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] flex flex-col animate-scale-in">
-            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-green-600 dark:text-green-400">find_in_page</span>
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white">Evidence Context</h3>
                 </div>
-                <button onclick="document.getElementById('evidenceModal').classList.add('hidden')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors">
+                <button type="button" aria-label="Close" onclick="document.getElementById('evidenceModal').classList.add('hidden')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors">
                     <span class="material-symbols-outlined text-gray-500">close</span>
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto">
+            <div class="p-6 overflow-y-auto flex-1 min-h-0">
                 <div class="mb-4">
                     <span class="text-sm text-gray-500 dark:text-gray-400">Found keyword:</span>
                     <span id="evidenceKeyword" class="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 rounded text-sm font-bold"></span>
@@ -294,7 +233,7 @@ if (!$awardCategory) {
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="deleteModalContent">
             <div class="p-6">
                 <!-- Modal Header -->
@@ -329,7 +268,7 @@ if (!$awardCategory) {
     </div>
 
     <!-- Bulk Delete Confirmation Modal -->
-    <div id="bulkDeleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+    <div id="bulkDeleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="bulkDeleteModalContent">
             <div class="p-6">
                 <!-- Modal Header -->
@@ -362,10 +301,9 @@ if (!$awardCategory) {
             </div>
         </div>
     </div>
-
     <script>
-        const AUTH_TOKEN = '<?php echo $_SESSION['token'] ?? ''; ?>';
-        const AWARD_CATEGORY = '<?php echo addslashes($awardCategory); ?>';
+        const AUTH_TOKEN = <?php echo json_encode((string) ($_SESSION['token'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        const AWARD_CATEGORY = <?php echo json_encode((string) $awardCategory, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         const IS_ADMIN = <?php echo $isAdmin ? 'true' : 'false'; ?>;
         const CHED_GUIDANCE_URL = 'https://sites.google.com/ched.gov.ph/icons-awards-2024/home?authuser=0';
         const ELIGIBILITY_GUIDANCE_THRESHOLD = 70;
@@ -431,7 +369,7 @@ if (!$awardCategory) {
                     <li class="flex items-start gap-2">
                         <span class="material-symbols-outlined text-sm text-red-500 mt-0.5">priority_high</span>
                         <div>
-                            <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">${label}</p>
+                            <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">${escapeHtml(label)}</p>
                             <p class="text-xs text-gray-600 dark:text-gray-400">${description}</p>
                         </div>
                     </li>
@@ -441,6 +379,7 @@ if (!$awardCategory) {
 
             if (!items.length) return '';
 
+            id = String(id || '').replace(/[^A-Za-z0-9_-]/g, '');
             const sectionId = `guidance-body-${id || Math.random().toString(36).slice(2)}`;
             const triggerId = `guidance-trigger-${id || Math.random().toString(36).slice(2)}`;
             const iconId = `guidance-icon-${id || Math.random().toString(36).slice(2)}`;
@@ -454,7 +393,7 @@ if (!$awardCategory) {
                                 <span class="material-symbols-outlined text-base">campaign</span>
                                 <span>Action needed to reach eligibility</span>
                             </div>
-                            <p class="text-[11px] text-red-700/80 dark:text-red-200 mt-1">${summaryText}</p>
+                            <p class="text-[11px] text-red-700/80 dark:text-red-200 mt-1">${escapeHtml(summaryText)}</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-semibold text-red-600 dark:text-red-200">${similarityScore.toFixed(1)}% match</span>
@@ -503,9 +442,6 @@ if (!$awardCategory) {
                 // Clear selections when reloading (optional: could preserve selections)
                 selectedApplicantIds.clear();
 
-                // Update page title
-                document.getElementById('page-title').textContent = AWARD_CATEGORY;
-
                 // Update statistics
                 updateStatistics(result.stats);
 
@@ -518,6 +454,14 @@ if (!$awardCategory) {
             } catch (error) {
                 console.error('Error loading applicants:', error);
                 showToast('Failed to load applicants: ' + error.message, 'error');
+                const loading = document.getElementById('loading-indicator');
+                if (loading) {
+                    loading.innerHTML = `<div class="text-center text-text-muted-light dark:text-text-muted-dark">
+                        <span class="material-symbols-outlined text-4xl text-red-500">error</span>
+                        <p class="mt-2">Couldn't load applicants.</p>
+                        <button type="button" onclick="location.reload()" class="mt-3 px-4 py-2 text-sm font-semibold rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-100 dark:hover:bg-gray-700">Try again</button>
+                    </div>`;
+                }
             }
         }
 
@@ -540,9 +484,9 @@ if (!$awardCategory) {
 
             if (filteredApplicants.length === 0) {
                 container.innerHTML = `
-                    <div class="col-span-full text-center py-12">
-                        <span class="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4">inbox</span>
-                        <p class="text-gray-500 dark:text-gray-400">No applicants found</p>
+                    <div class="col-span-full text-center py-12 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl">
+                        <span class="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600 mb-2">inbox</span>
+                        <p class="text-text-muted-light dark:text-text-muted-dark">${allApplicants.length ? 'No applicants match these filters.' : 'No applicants for this award yet.'}</p>
                     </div>
                 `;
                 return;
@@ -595,13 +539,13 @@ if (!$awardCategory) {
                 const guidanceCard = buildGuidanceTips(unmatchedList, similarity, AWARD_CATEGORY, app.award_id);
 
                 return `
-                    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/50 rounded-xl py-2.5 px-4 hover:shadow-lg hover:-translate-y-0.5 hover:border-primary/30 transition-all duration-200 animate-slide-in opacity-0 group" style="animation-delay: ${index * 0.05}s" data-award-id="${app.award_id}">
+                    <div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl py-2.5 px-4 shadow-sm hover:shadow-md transition-shadow duration-200 group" data-award-id="${escapeHtml(app.award_id)}">
                         <!-- Collapsed Summary View -->
                         <div class="collapsed-view">
                             <div class="flex items-center gap-3">
                                 <!-- Checkbox -->
                                 <div class="flex-shrink-0">
-                                    <input type="checkbox" class="applicant-checkbox w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary" data-award-id="${app.award_id}" value="${app.award_id}" ${selectedApplicantIds.has(app.award_id) ? 'checked' : ''}>
+                                    <input type="checkbox" class="applicant-checkbox w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary" data-award-id="${escapeHtml(app.award_id)}" value="${escapeHtml(app.award_id)}" aria-label="Select applicant" ${selectedApplicantIds.has(app.award_id) ? 'checked' : ''}>
                                 </div>
                                 <!-- Avatar Section -->
                                 <div class="flex-shrink-0">
@@ -611,7 +555,7 @@ if (!$awardCategory) {
                                 </div>
                                 
                                 <!-- Main Content - Single Line -->
-                                <div class="flex-1 min-w-0 flex items-center gap-3">
+                                <div class="flex-1 min-w-0 flex flex-wrap items-center gap-x-3 gap-y-1">
                                     ${app.submission_title ? `
                                         <div class="flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white truncate max-w-[200px]">
                                             <span class="truncate">${escapeHtml(app.submission_title)}</span>
@@ -645,8 +589,8 @@ if (!$awardCategory) {
                                             <div class="h-full ${progressColorClass} ${similarity >= 90 ? 'bg-gradient-to-r from-green-500 to-green-600' : similarity >= 70 ? 'bg-gradient-to-r from-yellow-500 to-yellow-600' : 'bg-gradient-to-r from-red-500 to-red-600'} rounded-full transition-all duration-500" style="width: ${similarity}%"></div>
                                         </div>
                                     </div>
-                                    <button onclick="toggleAwardDetails('${app.award_id}')" class="w-8 h-8 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-all group-hover:bg-primary/10 group-hover:text-primary">
-                                        <span class="material-symbols-outlined text-gray-600 dark:text-gray-400 group-hover:text-primary transition-transform duration-200" id="icon-${app.award_id}">expand_more</span>
+                                    <button type="button" aria-label="Show details" data-toggle-details="${escapeHtml(app.award_id)}" class="w-8 h-8 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-all group-hover:bg-primary/10 group-hover:text-primary">
+                                        <span class="material-symbols-outlined text-gray-600 dark:text-gray-400 group-hover:text-primary transition-transform duration-200" id="icon-${escapeHtml(app.award_id)}">expand_more</span>
                                     </button>
                                 </div>
                             </div>
@@ -665,7 +609,7 @@ if (!$awardCategory) {
                                         <p class="text-xs text-gray-500 dark:text-gray-400">${escapeHtml(app.email || 'No email')}</p>
                                     </div>
                                 </div>
-                                <button onclick="toggleAwardDetails('${app.award_id}')" class="px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
+                                <button type="button" data-toggle-details="${escapeHtml(app.award_id)}" class="px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
                                     <span class="material-symbols-outlined text-sm">expand_less</span>
                                     <span>Hide Details</span>
                                 </button>
@@ -725,14 +669,14 @@ if (!$awardCategory) {
                                                     <span class="material-symbols-outlined text-base">check_circle</span>
                                                     Matched Criteria
                                                 </h4>
-                                                <span class="text-xs font-medium text-green-600 dark:text-green-400">${app.criteria_met || matchedList.length}/${app.criteria_total || matchedList.length + unmatchedList.length}</span>
+                                                <span class="text-xs font-medium text-green-600 dark:text-green-400">${Number(app.criteria_met) || matchedList.length}/${Number(app.criteria_total) || matchedList.length + unmatchedList.length}</span>
                                             </div>
                                             <div class="flex flex-wrap gap-2">
                                                 ${matchedList.map(c => {
                                                     return `
                                                     <span class="px-3 py-1.5 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 rounded-full text-xs font-medium flex items-center gap-1.5">
-                                                        <span class="cursor-pointer text-green-600 dark:text-green-400 toggle-criteria-btn" data-award-id="${app.award_id}" data-criteria="${escapeHtml(c)}" data-move-to-matched="false" title="Click to toggle to unmatched">✅</span>
-                                                        <span class="cursor-pointer hover:text-blue-600 hover:underline" onclick="showEvidence('${app.award_id}', ${JSON.stringify(c)})" title="Click to see evidence context">${escapeHtml(c)}</span>
+                                                        <span class="cursor-pointer text-green-600 dark:text-green-400 toggle-criteria-btn" data-award-id="${escapeHtml(app.award_id)}" data-criteria="${escapeHtml(c)}" data-move-to-matched="false" title="Click to toggle to unmatched">✅</span>
+                                                        <span class="cursor-pointer hover:text-blue-600 hover:underline" role="button" tabindex="0" data-evidence-award="${escapeHtml(app.award_id)}" data-evidence-keyword="${escapeHtml(c)}" title="Click to see evidence context">${escapeHtml(c)}</span>
                                                     </span>
                                                 `;
                                                 }).join('')}
@@ -751,7 +695,7 @@ if (!$awardCategory) {
                                                 ${unmatchedList.map(c => {
                                                     return `
                                                     <span class="px-3 py-1.5 bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 rounded-full text-xs font-medium flex items-center gap-1.5">
-                                                        <span class="cursor-pointer text-gray-400 dark:text-gray-500 toggle-criteria-btn" data-award-id="${app.award_id}" data-criteria="${escapeHtml(c)}" data-move-to-matched="true" title="Click to toggle to matched">⚪</span>
+                                                        <span class="cursor-pointer text-gray-400 dark:text-gray-500 toggle-criteria-btn" data-award-id="${escapeHtml(app.award_id)}" data-criteria="${escapeHtml(c)}" data-move-to-matched="true" title="Click to toggle to matched">⚪</span>
                                                         <span>${escapeHtml(c)} (missing)</span>
                                                     </span>
                                                 `;
@@ -777,7 +721,7 @@ if (!$awardCategory) {
                                             <p class="text-xs text-gray-500 dark:text-gray-400">Event-based Evidence</p>
                                         </div>
                                         <div class="flex gap-2 flex-shrink-0">
-                                            <a href="events-activities.php?highlight=${app.event_id}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-full transition-all hover:scale-105 flex items-center gap-1.5 shadow-sm">
+                                            <a href="events-activities.php?highlight=${encodeURIComponent(app.event_id)}" target="_blank" rel="noopener" class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-medium rounded-full transition-all hover:scale-105 flex items-center gap-1.5 shadow-sm">
                                                 <span class="material-symbols-outlined text-sm">open_in_new</span>
                                                 <span>View Event</span>
                                             </a>
@@ -788,7 +732,7 @@ if (!$awardCategory) {
                                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                                                 <span class="material-symbols-outlined text-sm">attachment</span>
                                                 <span>Includes attachment:</span>
-                                                <a href="${escapeHtml(app.file_path)}" target="_blank" class="font-medium text-blue-600 hover:underline truncate max-w-[200px]">${escapeHtml(app.file_name)}</a>
+                                                <a href="${escapeHtml(safeFileUrl(app.file_path))}" target="_blank" rel="noopener" class="font-medium text-blue-600 hover:underline truncate max-w-[200px]">${escapeHtml(app.file_name)}</a>
                                             </div>
                                         </div>
                                     ` : ''}
@@ -808,23 +752,23 @@ if (!$awardCategory) {
                                                 </span>
                                                 <div class="flex-1 min-w-0">
                                                     <p class="text-sm font-medium text-gray-900 dark:text-white truncate">${escapeHtml(fileName)}</p>
-                                                    <p class="text-xs text-gray-500 dark:text-gray-400">${app.file_type || fileExt.toUpperCase() || 'File'}</p>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">${escapeHtml(app.file_type || fileExt.toUpperCase() || 'File')}</p>
                                                 </div>
                                                 <div class="flex gap-2 flex-shrink-0">
                                                     ${isImage ? `
-                                                        <button onclick="viewFile('${escapeHtml(app.file_path)}', '${escapeHtml(fileName)}', 'image')"
-                                                            class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-white text-xs font-medium rounded-full transition-all hover:scale-105 flex items-center gap-1.5">
+                                                        <button type="button" data-view-file="${escapeHtml(safeFileUrl(app.file_path))}" data-file-name="${escapeHtml(fileName)}" data-file-kind="image"
+                                                            class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-medium rounded-full transition-all hover:scale-105 flex items-center gap-1.5">
                                                             <span class="material-symbols-outlined text-sm">visibility</span>
                                                             <span>View</span>
                                                         </button>
                                                     ` : isDocument ? `
-                                                        <button onclick="viewFile('${escapeHtml(app.file_path)}', '${escapeHtml(fileName)}', 'document')"
-                                                            class="px-3 py-1.5 bg-primary hover:bg-primary/90 text-white text-xs font-medium rounded-full transition-all hover:scale-105 flex items-center gap-1.5">
+                                                        <button type="button" data-view-file="${escapeHtml(safeFileUrl(app.file_path))}" data-file-name="${escapeHtml(fileName)}" data-file-kind="document"
+                                                            class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-medium rounded-full transition-all hover:scale-105 flex items-center gap-1.5">
                                                             <span class="material-symbols-outlined text-sm">visibility</span>
                                                             <span>View</span>
                                                         </button>
                                                     ` : ''}
-                                                    <a href="${escapeHtml(app.file_path)}" target="_blank" download="${escapeHtml(fileName)}"
+                                                    <a href="${escapeHtml(safeFileUrl(app.file_path))}" target="_blank" rel="noopener" download="${escapeHtml(fileName)}"
                                                         class="px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white text-xs font-medium rounded-full transition-all hover:scale-105 flex items-center gap-1.5">
                                                         <span class="material-symbols-outlined text-sm">download</span>
                                                         <span>Download</span>
@@ -839,26 +783,26 @@ if (!$awardCategory) {
                         <!-- Status Update Buttons (Admin Only) -->
                         ${IS_ADMIN ? `
                             <div class="border-t border-gray-200 dark:border-gray-700 pt-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-1.5 flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5 flex-1">
                                         <span class="text-[10px] font-medium text-gray-600 dark:text-gray-400 mr-1">Status:</span>
-                                        <button onclick="updateStatus('${app.award_id}', 'pending')"
+                                        <button type="button" data-set-status="pending" data-award="${escapeHtml(app.award_id)}"
                                             class="px-2.5 py-1 ${currentStatus === 'pending' ? 'bg-yellow-600 text-white border-yellow-600' : 'bg-transparent border border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-400'} rounded-full text-[10px] font-medium hover:opacity-80 transition-all hover:scale-105 flex items-center gap-1">
                                             <span class="material-symbols-outlined text-xs">schedule</span>
                                             <span>Pending</span>
                                         </button>
-                                        <button onclick="updateStatus('${app.award_id}', 'recognized')"
+                                        <button type="button" data-set-status="recognized" data-award="${escapeHtml(app.award_id)}"
                                             class="px-2.5 py-1 ${currentStatus === 'approved' ? 'bg-green-600 text-white border-green-600' : 'bg-transparent border border-green-300 dark:border-green-700 text-green-700 dark:text-green-400'} rounded-full text-[10px] font-medium hover:opacity-80 transition-all hover:scale-105 flex items-center gap-1">
                                             <span class="material-symbols-outlined text-xs">emoji_events</span>
                                             <span>Recognized</span>
                                         </button>
-                                        <button onclick="updateStatus('${app.award_id}', 'processed')"
+                                        <button type="button" data-set-status="processed" data-award="${escapeHtml(app.award_id)}"
                                             class="px-2.5 py-1 ${currentStatus === 'analyzed' ? 'bg-purple-600 text-white border-purple-600' : 'bg-transparent border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-400'} rounded-full text-[10px] font-medium hover:opacity-80 transition-all hover:scale-105 flex items-center gap-1">
                                             <span class="material-symbols-outlined text-xs">settings</span>
                                             <span>Processed</span>
                                         </button>
                                     </div>
-                                    <button onclick="deleteAward('${app.award_id}')"
+                                    <button type="button" data-delete-award="${escapeHtml(app.award_id)}"
                                         class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-medium hover:opacity-90 transition-all hover:scale-105 flex items-center gap-1 shadow-sm">
                                         <span class="material-symbols-outlined text-xs">delete</span>
                                         <span>Move to Trash</span>
@@ -875,7 +819,7 @@ if (!$awardCategory) {
         // Update status
         async function updateStatus(awardId, newStatus) {
             try {
-                const response = await fetch(`api/award-applicants.php?award_id=${awardId}`, {
+                const response = await fetch(`api/award-applicants.php?award_id=${encodeURIComponent(awardId)}`, {
                     method: 'POST',
                     headers: {
                         'Authorization': 'Bearer ' + AUTH_TOKEN,
@@ -941,19 +885,16 @@ if (!$awardCategory) {
             try {
                 // Use the award ID directly (database ID)
                 const deleteUrl = `api/delete-award.php?id=${encodeURIComponent(awardId)}`;
-                console.log('Deleting award with ID:', awardId, 'URL:', deleteUrl);
                 
                 const response = await fetch(deleteUrl, {
                     method: 'DELETE'
                 });
 
-                console.log('Delete response status:', response.status);
                 
                 const result = await response.json().catch(() => {
                     throw new Error('Invalid response from server');
                 });
                 
-                console.log('Delete response:', result);
 
                 if (response.ok && result.success) {
                     showToast('Award moved to trash successfully!', 'success');
@@ -972,12 +913,13 @@ if (!$awardCategory) {
 
         // Toggle award details (expand/collapse)
         function toggleAwardDetails(awardId) {
-            const card = document.querySelector(`[data-award-id="${awardId}"]`);
+            const card = document.querySelector(`#applicants-container > [data-award-id="${CSS.escape(String(awardId))}"]`);
             if (!card) return;
 
             const collapsedView = card.querySelector('.collapsed-view');
             const expandedView = card.querySelector('.expanded-view');
             const icon = document.getElementById(`icon-${awardId}`);
+            const iconBtn = icon ? icon.closest('button') : null;
 
             if (!collapsedView || !expandedView || !icon) return;
 
@@ -987,14 +929,14 @@ if (!$awardCategory) {
                 // Collapse
                 expandedView.classList.add('hidden');
                 collapsedView.classList.remove('hidden');
-                icon.style.transform = 'rotate(0deg)';
                 icon.textContent = 'expand_more';
+                if (iconBtn) iconBtn.setAttribute('aria-label', 'Show details');
             } else {
                 // Expand
                 collapsedView.classList.add('hidden');
                 expandedView.classList.remove('hidden');
-                icon.style.transform = 'rotate(180deg)';
                 icon.textContent = 'expand_less';
+                if (iconBtn) iconBtn.setAttribute('aria-label', 'Hide details');
             }
         }
 
@@ -1070,7 +1012,7 @@ if (!$awardCategory) {
             modal.classList.remove('hidden');
             
             try {
-                const response = await fetch(`api/award-applicants.php?action=get_details&award_id=${awardId}`, {
+                const response = await fetch(`api/award-applicants.php?action=get_details&award_id=${encodeURIComponent(awardId)}`, {
                     headers: { 'Authorization': 'Bearer ' + AUTH_TOKEN }
                 });
                 const result = await response.json();
@@ -1086,11 +1028,12 @@ if (!$awardCategory) {
                         const snippets = matches.slice(0, 5).map(match => {
                             const start = Math.max(0, match.index - 100);
                             const end = Math.min(text.length, match.index + keyword.length + 100);
-                            let snippet = text.substring(start, end);
-                            
-                            // Highlight
-                            snippet = snippet.replace(regex, '<mark class="bg-yellow-200 dark:bg-yellow-900/50 text-gray-900 dark:text-white rounded px-1 font-bold">$1</mark>');
-                            return `...${snippet}...`;
+                            const snippet = text.substring(start, end);
+                            // Escape the document text, then highlight the keyword (split keeps the matches at odd indexes)
+                            const highlighted = snippet.split(regex).map((part, i) => i % 2
+                                ? `<mark class="bg-yellow-200 dark:bg-yellow-900/50 text-gray-900 dark:text-white rounded px-1 font-bold">${escapeHtml(part)}</mark>`
+                                : escapeHtml(part)).join('');
+                            return `...${highlighted}...`;
                         });
                         
                         textEl.innerHTML = snippets.join('<hr class="my-4 border-gray-200 dark:border-gray-700 border-dashed">');
@@ -1111,7 +1054,7 @@ if (!$awardCategory) {
             }
 
             // Preserve expanded state
-            const cardElement = document.querySelector(`[data-award-id="${awardId}"]`);
+            const cardElement = document.querySelector(`#applicants-container > [data-award-id="${CSS.escape(String(awardId))}"]`);
             const isExpanded = cardElement?.querySelector('.expanded-view')?.classList.contains('hidden') === false;
 
             // Find the applicant in local data (like docs page does)
@@ -1161,7 +1104,7 @@ if (!$awardCategory) {
             // Restore expanded state if it was expanded
             if (isExpanded) {
                 setTimeout(() => {
-                    const newCard = document.querySelector(`[data-award-id="${awardId}"]`);
+                    const newCard = document.querySelector(`#applicants-container > [data-award-id="${CSS.escape(String(awardId))}"]`);
                     if (newCard) {
                         toggleAwardDetails(awardId);
                     }
@@ -1218,35 +1161,6 @@ if (!$awardCategory) {
             }
         });
 
-        // Setup delete modal event listeners
-        // Dark mode toggle functionality
-        const themeToggle = document.getElementById('theme-toggle');
-        if (themeToggle) {
-            // Function to toggle dark mode
-            const toggleDarkMode = (enable) => {
-                if (enable) {
-                    document.documentElement.classList.add('dark');
-                    localStorage.setItem('theme', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    localStorage.setItem('theme', 'light');
-                }
-            };
-
-            // Check for saved theme in localStorage or system preference
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                toggleDarkMode(true);
-            } else {
-                toggleDarkMode(false);
-            }
-
-            // Event listener for theme toggle button
-            themeToggle.addEventListener('click', () => {
-                const isCurrentlyDark = document.documentElement.classList.contains('dark');
-                toggleDarkMode(!isCurrentlyDark);
-            });
-        }
-
         document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('deleteCancelBtn')?.addEventListener('click', hideDeleteModal);
             document.getElementById('deleteConfirmBtn')?.addEventListener('click', confirmDelete);
@@ -1268,17 +1182,47 @@ if (!$awardCategory) {
                 }
             });
 
-            // Close modal on Escape key
+            // Escape / backdrop close the evidence + office-doc dialogs too
+            ['evidenceModal', 'officeDocWarningModal'].forEach((id) => {
+                document.getElementById(id)?.addEventListener('click', function(e) {
+                    if (e.target === this) this.classList.add('hidden');
+                });
+            });
+
+            // Close the top-most open modal on Escape
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') {
-                    if (!document.getElementById('deleteModal').classList.contains('hidden')) {
-                        hideDeleteModal();
-                    }
-                    if (!document.getElementById('bulkDeleteModal').classList.contains('hidden')) {
-                        hideBulkDeleteModal();
-                    }
+                if (e.key !== 'Escape') return;
+                const isOpen = (id) => !document.getElementById(id)?.classList.contains('hidden');
+                if (isOpen('officeDocWarningModal')) {
+                    document.getElementById('officeDocWarningModal').classList.add('hidden');
+                } else if (isOpen('evidenceModal')) {
+                    document.getElementById('evidenceModal').classList.add('hidden');
+                } else if (isOpen('deleteModal')) {
+                    hideDeleteModal();
+                } else if (isOpen('bulkDeleteModal')) {
+                    hideBulkDeleteModal();
                 }
             });
+        });
+
+        // Card actions (delegated, so no user data is put into inline handlers)
+        document.getElementById('applicants-container').addEventListener('click', function(e) {
+            const toggle = e.target.closest('[data-toggle-details]');
+            if (toggle) { toggleAwardDetails(toggle.dataset.toggleDetails); return; }
+            const evidence = e.target.closest('[data-evidence-keyword]');
+            if (evidence) { showEvidence(evidence.dataset.evidenceAward, evidence.dataset.evidenceKeyword); return; }
+            const viewBtn = e.target.closest('[data-view-file]');
+            if (viewBtn) { viewFile(viewBtn.dataset.viewFile, viewBtn.dataset.fileName, viewBtn.dataset.fileKind); return; }
+            const statusBtn = e.target.closest('[data-set-status]');
+            if (statusBtn) { updateStatus(statusBtn.dataset.award, statusBtn.dataset.setStatus); return; }
+            const delBtn = e.target.closest('[data-delete-award]');
+            if (delBtn) { deleteAward(delBtn.dataset.deleteAward); }
+        });
+        document.getElementById('applicants-container').addEventListener('keydown', function(e) {
+            if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-evidence-keyword]')) {
+                e.preventDefault();
+                showEvidence(e.target.dataset.evidenceAward, e.target.dataset.evidenceKeyword);
+            }
         });
 
         // Event delegation for toggle criteria buttons (works after re-rendering)
@@ -1350,36 +1294,12 @@ if (!$awardCategory) {
             updateBulkActionsBar();
         }
 
-        // Show toast notification
-        function showToast(message, type = 'info') {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toast-message');
-
-            const colors = {
-                success: 'bg-green-600 text-white',
-                error: 'bg-red-600 text-white',
-                info: 'bg-blue-600 text-white'
-            };
-
-            toast.className = `fixed bottom-6 right-6 px-6 py-3 rounded-lg shadow-lg transition-all duration-300 z-50 ${colors[type]}`;
-            toastMessage.textContent = message;
-
-            setTimeout(() => {
-                toast.style.transform = 'translateY(0)';
-                toast.style.opacity = '1';
-            }, 10);
-
-            setTimeout(() => {
-                toast.style.transform = 'translateY(20px)';
-                toast.style.opacity = '0';
-            }, 3000);
-        }
-
-        // Escape HTML
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text || '';
-            return div.innerHTML;
+        // Only allow relative upload paths or http(s) links as file URLs (blocks javascript: URLs).
+        function safeFileUrl(path) {
+            const value = String(path || '').trim();
+            if (/^https?:\/\//i.test(value)) return value;
+            if (/^[A-Za-z0-9_./ -]+$/.test(value) && !value.includes('..')) return value;
+            return '#';
         }
 
         // Bulk selection functions

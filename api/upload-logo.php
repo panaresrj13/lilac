@@ -3,16 +3,10 @@
  * Upload/Update CPU Logo in Database
  * This script allows admins to upload and update the logo stored in the database
  */
-session_start();
-
-// Check authentication and admin role
-if (!isset($_SESSION['user_id']) || (($_SESSION['user'] ?? [])['role'] ?? '') !== 'admin') {
-    http_response_code(403);
-    echo json_encode(['error' => 'Unauthorized. Admin access required.']);
-    exit;
-}
-
 require_once __DIR__ . '/config.php';
+
+// Check authentication and admin role (role re-read from DB)
+lilac_require_admin();
 
 header('Content-Type: application/json');
 
@@ -96,7 +90,7 @@ try {
 } catch (Exception $e) {
     error_log('Error uploading logo: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => 'Failed to upload logo: ' . $e->getMessage()]);
+    echo json_encode(['error' => 'Failed to upload logo']);
 }
 ?>
 

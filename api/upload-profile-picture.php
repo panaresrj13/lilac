@@ -111,7 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $oldPicturePath = $oldProfile ? $oldProfile['profile_picture'] : null;
 
         // Generate unique filename
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+        // Extension derived from the sniffed MIME type, not the client file name (".php" etc.)
+        $extension = ['image/jpeg' => 'jpg', 'image/jpg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'][$mimeType];
         $fileName = 'profile_' . $userId . '_' . time() . '.' . $extension;
         $filePath = $uploadDir . $fileName;
         $relativePath = 'uploads/profile_pictures/' . $fileName;
@@ -234,8 +235,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->commit();
             
             // Delete old profile picture if it exists (only after successful database update)
-            if ($oldPicturePath && file_exists(__DIR__ . '/../' . $oldPicturePath)) {
-                @unlink(__DIR__ . '/../' . $oldPicturePath);
+            $oldReal = $oldPicturePath ? lilac_safe_path((string) $oldPicturePath, [dirname(__DIR__) . '/uploads/profile_pictures']) : null;
+            if ($oldReal !== null) {
+                @unlink($oldReal);
             }
 
             // Update session only after successful database save

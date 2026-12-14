@@ -88,26 +88,8 @@ try {
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>LILAC MOUs & MOAs</title>
-<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-<link rel="stylesheet" href="assets/css/tailwind.css">
-<script>
-        // Apply theme immediately to prevent flash
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-            if (shouldBeDark) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-</script>
-<script src="js/notifications.js"></script>
-<script src="js/notification-sound.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>MOUs &amp; MOAs · LILAC</title>
+<?php include __DIR__ . '/includes/app-head.php'; ?>
 <script>
     // Check for entry parameter immediately and store it for later use
     (function() {
@@ -139,18 +121,16 @@ try {
         }
 
         if (entryId) {
-            console.log('Entry parameter detected:', entryId);
             // Store entry ID for later use when page is fully loaded
             window.pendingEntryId = entryId;
             // Don't clear URL parameter yet - we'll do it after modal opens
         }
     })();
 </script>
-<!-- Add these libraries for file to image conversion -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<!-- Tailwind runtime config removed; using compiled CSS in assets/css/tailwind.css -->
+<!-- File-to-image conversion / OCR helpers -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <style>
     /* Notification bar styles */
     #mouNotificationBarsContainer {
@@ -190,201 +170,15 @@ try {
     
 </style>
     <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        .material-symbols-outlined.filled {
-            font-variation-settings: 'FILL' 1;
-        }
-        /* Ensure the table never overflows horizontally (removes need for scrollbar) */
-        .table-fixed-layout {
-            table-layout: fixed;
-            width: 100%;
-        }
-        .table-fixed-layout th,
-        .table-fixed-layout td {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        /* Don't apply ellipsis to buttons */
-        .table-fixed-layout td button {
-            white-space: normal;
-            overflow: visible;
-        }
-        
-        /* Hide table scrollbar */
-        .overflow-x-hidden {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        .overflow-x-hidden::-webkit-scrollbar {
-            display: none;
-        }
-        
-        /* Custom scrollbar styling for main content */
-        #main-content {
-            scrollbar-width: thin;
-            scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
-        }
-        
-        #main-content::-webkit-scrollbar {
-            width: 8px;
-        }
-        
-        #main-content::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        
-        #main-content::-webkit-scrollbar-thumb {
-            background-color: rgba(156, 163, 175, 0.5);
-            border-radius: 4px;
-        }
-        
-        #main-content::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(156, 163, 175, 0.7);
-        }
-        
-        /* Dark mode scrollbar */
-        .dark #main-content {
-            scrollbar-color: rgba(75, 85, 99, 0.5) transparent;
-        }
-        
-        .dark #main-content::-webkit-scrollbar-thumb {
-            background-color: rgba(75, 85, 99, 0.5);
-        }
-        
-        .dark #main-content::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(75, 85, 99, 0.7);
-        }
-        
-        /* Scrollbar for notification dropdown */
-        #notificationList {
-            scrollbar-width: thin;
-            scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
-        }
-        
-        #notificationList::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        #notificationList::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        
-        #notificationList::-webkit-scrollbar-thumb {
-            background-color: rgba(156, 163, 175, 0.5);
-            border-radius: 3px;
-        }
-        
-        #notificationList::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(156, 163, 175, 0.7);
-        }
-        
-        .dark #notificationList {
-            scrollbar-color: rgba(75, 85, 99, 0.5) transparent;
-        }
-        
-        .dark #notificationList::-webkit-scrollbar-thumb {
-            background-color: rgba(75, 85, 99, 0.5);
-        }
-        
-        .dark #notificationList::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(75, 85, 99, 0.7);
-        }
-        
-        /* Scrollbar for sidebar navigation */
-        .sidebar nav {
-            scrollbar-width: thin;
-            scrollbar-color: rgba(156, 163, 175, 0.3) transparent;
-        }
-        
-        .sidebar nav::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        .sidebar nav::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        
-        .sidebar nav::-webkit-scrollbar-thumb {
-            background-color: rgba(156, 163, 175, 0.3);
-            border-radius: 3px;
-        }
-        
-        .sidebar nav::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(156, 163, 175, 0.5);
-        }
-        
-        .dark .sidebar nav {
-            scrollbar-color: rgba(75, 85, 99, 0.3) transparent;
-        }
-        
-        .dark .sidebar nav::-webkit-scrollbar-thumb {
-            background-color: rgba(75, 85, 99, 0.3);
-        }
-        
-        .dark .sidebar nav::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(75, 85, 99, 0.5);
-        }
-        
-        /* Scrollbar for filter dropdown */
-        #filterDropdown {
-            scrollbar-width: thin;
-            scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
-        }
-        
-        #filterDropdown::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        #filterDropdown::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        
-        #filterDropdown::-webkit-scrollbar-thumb {
-            background-color: rgba(156, 163, 175, 0.5);
-            border-radius: 3px;
-        }
-        
-        #filterDropdown::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(156, 163, 175, 0.7);
-        }
-        
-        .dark #filterDropdown {
-            scrollbar-color: rgba(75, 85, 99, 0.5) transparent;
-        }
-        
-        .dark #filterDropdown::-webkit-scrollbar-thumb {
-            background-color: rgba(75, 85, 99, 0.5);
-        }
-        
-        .dark #filterDropdown::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(75, 85, 99, 0.7);
-        }
-        .dark .chartjs-grid-color {
-            color: theme('colors.border-dark');
-        }
-        .chartjs-grid-color {
-            color: theme('colors.border-light');
-        }
-        .dark .chartjs-tick-color {
-            color: theme('colors.text-muted-dark');
-        }
-        .chartjs-tick-color {
-            color: theme('colors.text-muted-light');
-        }
-        .dark .chartjs-legend-color {
-            color: theme('colors.text-dark');
-        }
-        .chartjs-legend-color {
-            color: theme('colors.text-light');
-        }
-        
+        /* MOU table: rows open the details modal */
+        #mouTable tbody tr { cursor: pointer; transition: background-color .15s ease; }
+        #mouTable tbody tr:hover { background-color: rgba(124, 58, 237, 0.05); }
+        .dark #mouTable tbody tr:hover { background-color: rgba(167, 139, 250, 0.08); }
+        #mouTable td { white-space: nowrap; }
+        #mouTable td.mou-institution-cell { white-space: normal; min-width: 14rem; }
+
         /* Date inputs: keep native date picker, but align click-target with the right-side icon */
-        input[type="date"] {
-            position: relative;
-        }
+        input[type="date"] { position: relative; }
         input[type="date"]::-webkit-calendar-picker-indicator {
             opacity: 0;
             cursor: pointer;
@@ -394,237 +188,54 @@ try {
             width: 2.75rem; /* matches the icon padding area */
             height: 100%;
         }
-        .sidebar-collapsed .sidebar-text {
-            display: none;
-        }
-        .sidebar-collapsed .sidebar-logo-text {
-            display: none;
-        }
-        .sidebar {
-            width: 16rem;
-            min-width: 16rem;
-            max-width: 16rem;
-            flex-shrink: 0;
-        }
-        .sidebar-collapsed .sidebar {
-            width: 5rem;
-            min-width: 5rem;
-            max-width: 5rem;
-        }
-        .sidebar-collapsed .sidebar-text { display: none; }
-        .sidebar-collapsed .sidebar-logo-text { display: none; }
-        /* Ensure sidebar links are centered when collapsed */
-        .sidebar-collapsed .sidebar-nav-link {
-            justify-content: center;
-            padding-left: 0;
-            padding-right: 0;
-        }
-        .sidebar-collapsed .sidebar-profile-info { display: none; }
-        .sidebar-collapsed .sidebar-profile-picture { display: none; }
-        .sidebar-collapsed .sidebar-toggle-container { justify-content: center; }
-        .sidebar-collapsed .profile-container { justify-content: center; }
-        .sidebar-collapsed .sidebar-toggle-icon-open { display: none; }
-        .sidebar-collapsed .sidebar-toggle-icon-closed { display: block; }
-        .sidebar-toggle-icon-closed { display: none; }
-        /* Clickable table rows */
-        tbody tr {
-            cursor: pointer;
-        }
-
-        tbody tr:hover {
-            background-color: rgba(19, 127, 236, 0.05) !important;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .dark tbody tr:hover {
-            background-color: rgba(19, 127, 236, 0.1) !important;
-        }
-
-        /* Prevent hover effects on buttons and checkboxes */
-        tbody tr:hover td button,
-        tbody tr:hover td input[type="checkbox"] {
-            pointer-events: auto;
-        }
-
-        .page-animate,
-        .page-animate-delay-1,
-        .page-animate-delay-2,
-        .header-animate,
-        .content-animate {
-            opacity: 1 !important;
-            animation: none !important;
-        }
-
-        /* Fix for active sidebar link in dark mode - ensure dark gradient overrides light gradient */
-        .dark .sidebar-nav-link.bg-gradient-to-r {
-            background-image: linear-gradient(to right, rgba(88, 28, 135, 0.4), rgba(67, 56, 202, 0.4)) !important;
-        }
     </style>
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
-<div class="flex h-screen sidebar-collapsed" id="app-container">
-    <aside class="sidebar bg-card-light dark:bg-card-dark border-r border-border-light dark:border-border-dark flex flex-col fixed h-full z-40 transition-all duration-300">
-        <div class="flex items-center justify-start px-4 h-20 border-b border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center gap-3 overflow-hidden">
-                <img alt="CPU LILAC Logo" class="h-11 w-11 flex-shrink-0" src="./api/get-logo.php?v=1" width="44" height="44" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'; console.error('Logo failed to load:', this.src);"/>
-                <div class="h-11 w-11 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0" style="display: none;" id="logo-fallback">CPU</div>
-                <h1 class="text-xl font-bold text-text-light dark:text-text-dark sidebar-logo-text whitespace-nowrap">LILAC</h1>
-            </div>
-        </div>
-        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="dashboard.php" title="Dashboard">
-                <span class="material-symbols-outlined flex-shrink-0">dashboard</span>
-                <span class="sidebar-text whitespace-nowrap">Dashboard</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards-hub.php" title="ICONS 2025 Hub">
-                <span class="material-symbols-outlined flex-shrink-0">military_tech</span>
-                <span class="sidebar-text whitespace-nowrap">ICONS 2025</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards.php" title="Awards Progress">
-                <span class="material-symbols-outlined flex-shrink-0">emoji_events</span>
-                <span class="sidebar-text whitespace-nowrap">Awards Progress</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mobility-programs.php" title="Mobility Programs">
-                <span class="material-symbols-outlined flex-shrink-0">map</span>
-                <span class="sidebar-text whitespace-nowrap">Mobility Programs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="events-activities.php" title="Events & Activities">
-                <span class="material-symbols-outlined flex-shrink-0">event</span>
-                <span class="sidebar-text whitespace-nowrap">Events &amp; Activities</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="scheduler.php" title="Scheduler">
-                <span class="material-symbols-outlined flex-shrink-0">calendar_today</span>
-                <span class="sidebar-text whitespace-nowrap">Scheduler</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/40 dark:to-indigo-900/40 text-purple-600 dark:text-purple-400 font-semibold sidebar-nav-link border border-purple-200 dark:border-purple-800 shadow-sm" href="mou-moa.php" title="MOUs & MOAs">
-                <span class="material-symbols-outlined filled flex-shrink-0">handshake</span>
-                <span class="sidebar-text whitespace-nowrap">MOUs &amp; MOAs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="documents.php" title="Documents">
-                <span class="material-symbols-outlined flex-shrink-0">description</span>
-                <span class="sidebar-text whitespace-nowrap">Documents</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="forms.php" title="Forms">
-                <span class="material-symbols-outlined flex-shrink-0">edit_note</span>
-                <span class="sidebar-text whitespace-nowrap">Forms</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="trash.php" title="Trash">
-                <span class="material-symbols-outlined flex-shrink-0">delete</span>
-                <span class="sidebar-text whitespace-nowrap">Trash</span>
-            </a>
-        </nav>
-        <div class="px-4 py-4 border-t border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center justify-between profile-container overflow-hidden">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-10 h-10 rounded-full bg-cover bg-center sidebar-profile-picture flex-shrink-0" style='background-image: url("<?php echo !empty($user['profile_picture']) ? htmlspecialchars($user['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuC23fvgOSZIK6K5vguUgvVeU1XYFfp1LB3d4zICMvW6bispRl-eHHfnOtSsvRU3MgvmOpSYMCZhcSBIksvjlEHtkGMxuCFsQkuT0suo2-O9n3py7mlzFFETXCOIfvLVGGUj1aaG8ENOeDXXy_ifek2uG3R3--ghDflKvuAm9vrceoK8doav0lNYVbLz1bnWy6REWcrCPuPZZ8upfPqShoQpSDjICl16zMEcRuHzjt05z9cFITLKPdZTfMF-1dLK-klh8UhjeDeE4Q7p'; ?>");'></div>
-                    <div class="sidebar-profile-info overflow-hidden">
-                        <p class="font-semibold text-text-light dark:text-text-dark truncate"><?php echo htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] : $user['username']); ?></p>
-                        <div class="flex gap-3">
-                            <a class="text-sm text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap" href="profile.php">Profile</a>
-                            <span class="text-sm text-gray-400">|</span>
-                            <a class="text-sm text-red-600 dark:text-red-400 hover:underline whitespace-nowrap" href="logout.php">Logout</a>
-                        </div>
-                    </div>
-                </div>
-                <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-background-dark transition-colors flex-shrink-0" id="sidebar-toggle">
-                    <span class="material-symbols-outlined sidebar-toggle-icon-open">chevron_left</span>
-                    <span class="material-symbols-outlined sidebar-toggle-icon-closed hidden">chevron_right</span>
-                </button>
-            </div>
-        </div>
-    </aside>
-    <main class="flex-1 overflow-y-auto transition-all duration-300 ml-64" id="main-content">
-<header class="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm z-30 px-6 lg:px-8 py-4 border-b border-border-light dark:border-border-dark flex justify-between items-center h-20 overflow-visible header-animate">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
-<span class="material-symbols-outlined text-white">handshake</span>
-</div>
-<div>
-<h1 class="text-2xl font-bold text-text-light dark:text-text-dark">MOUs &amp; MOAs</h1>
-<p class="text-sm text-text-muted-light dark:text-text-muted-dark">Manage international partnership and collaboration agreements</p>
-</div>
-</div>
-<div class="flex items-center gap-2">
-						<div class="relative z-[9999]">
-    <button id="notificationBtn" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200 relative">
-<span class="material-symbols-outlined">notifications</span>
-        <!-- Notification Badge -->
-        <span id="notificationBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-</button>
-    
-    <!-- Notification Dropdown -->
-    <!-- Make header and footer fixed, inner list scrollable (single inner scrollbar) -->
-    <div id="notificationDropdown" class="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-background-dark rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-[9999] hidden flex flex-col max-h-96">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
-                <a href="#" id="markAllReadBtn" class="text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                    Mark all read
-                </a>
-            </div>
-        </div>
-        
-        <!-- Scrollable list area -->
-        <div id="notificationList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700">
-            <!-- Notifications will be populated here -->
-        </div>
-        <div id="noNotifications" class="p-6 text-center text-gray-500 dark:text-gray-400 flex-shrink-0">
-            <span class="material-symbols-outlined text-4xl mb-2 block">notifications_off</span>
-            <p>No notifications</p>
-        </div>
-        
-        <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
-            <button type="button" id="viewAllNotifications" class="w-full text-center text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                View all notifications
-            </button>
-        </div>
-    </div>
-</div>
-<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200" id="theme-toggle">
-<span class="material-symbols-outlined dark:hidden">light_mode</span>
-<span class="material-symbols-outlined hidden dark:inline">dark_mode</span>
-</button>
-</div>
-</header>
-<div class="pt-1 pr-2 pb-1 lg:pt-2 lg:pr-4 lg:pb-2 main-content content-animate">
-<div class="p-3">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+<body class="lilac-app">
+<?php
+$pageTitle = 'MOUs & MOAs';
+$pageSubtitle = 'Manage international partnership and collaboration agreements';
+$pageIcon = 'handshake';
+$pageIconBg = 'linear-gradient(135deg, #10b981, #14b8a6)';
+include __DIR__ . '/includes/app-shell-start.php';
+?>
+<div class="p-6 lg:p-8" id="mouContent">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
                     <!-- Search Input -->
                     <div class="flex-1 max-w-md">
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted-light dark:text-text-muted-dark text-lg">search</span>
-                            <input type="text" id="searchInput" placeholder="Search by university or institution name..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" class="w-full pl-10 pr-4 py-2 text-sm text-text-light dark:text-text-dark bg-card-light dark:bg-background-dark/50 border border-border-light dark:border-border-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                            <input type="text" id="searchInput" placeholder="Search by university or institution name..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search MOUs and MOAs" class="w-full h-10 pl-10 pr-4 py-2 text-sm text-text-light dark:text-text-dark bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent">
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <div class="relative">
-                            <button id="filterBtn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-text-light bg-card-light border border-border-light rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-text-muted-dark dark:border-border-dark dark:hover:bg-card-dark">
+                            <button type="button" id="filterBtn" aria-haspopup="true" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-text-light dark:text-text-dark bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
                             <span class="material-symbols-outlined text-base">filter_list</span>
                                 <span id="filterText">Filter</span>
                         </button>
                             
                             <!-- Advanced Filter Dropdown Menu -->
-                            <div id="filterDropdown" class="absolute right-0 mt-2 w-80 bg-white dark:bg-background-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50 hidden max-h-96 overflow-y-auto">
+                            <div id="filterDropdown" class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-card-light dark:bg-card-dark rounded-xl shadow-lg border border-border-light dark:border-border-dark z-50 hidden max-h-96 overflow-y-auto">
                                 <div class="py-2">
                                     <!-- Status Filter -->
                                     <div class="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Filter by Status</div>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="status" data-value="all">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="status" data-value="all">
                                         <span>All Status</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="status" data-value="Active">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="status" data-value="Active">
                                         <span>Active</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="status" data-value="Expires Soon">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="status" data-value="Expires Soon">
                                         <span>Expires Soon</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="status" data-value="Expired">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="status" data-value="Expired">
                                         <span>Expired</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
@@ -636,7 +247,7 @@ try {
                                     
                                     <div class="px-4 py-2">
                                         <label class="sr-only" for="institutionFilter">Search institution</label>
-                                        <input type="text" id="institutionFilter" placeholder="Search institution..." class="w-full px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
+                                        <input type="text" id="institutionFilter" placeholder="Search institution..." class="w-full px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
                                     </div>
                                     
                                     <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
@@ -647,19 +258,19 @@ try {
                                     <div class="px-4 py-2 space-y-2">
                                         <div>
                                             <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1" for="signDateFrom">Sign Date From</label>
-                                            <input type="date" id="signDateFrom" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary">
+                                            <input type="date" id="signDateFrom" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-violet-500">
                                         </div>
                                         <div>
                                             <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1" for="signDateTo">Sign Date To</label>
-                                            <input type="date" id="signDateTo" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary">
+                                            <input type="date" id="signDateTo" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-violet-500">
                                         </div>
                                         <div>
                                             <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1" for="endDateFrom">End Date From</label>
-                                            <input type="date" id="endDateFrom" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary">
+                                            <input type="date" id="endDateFrom" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-violet-500">
                                         </div>
                                         <div>
                                             <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1" for="endDateTo">End Date To</label>
-                                            <input type="date" id="endDateTo" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary">
+                                            <input type="date" id="endDateTo" class="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-background-dark text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-violet-500">
                                         </div>
                                     </div>
                                     
@@ -668,95 +279,95 @@ try {
                                     <!-- Term Duration Filter -->
                                     <div class="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Filter by Term Duration</div>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="term" data-value="all">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="term" data-value="all">
                                         <span>All Terms</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="term" data-value="short">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="term" data-value="short">
                                         <span>Short Term (≤ 1 year)</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="term" data-value="medium">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="term" data-value="medium">
                                         <span>Medium Term (1-3 years)</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
                                     
-                                    <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-filter="term" data-value="long">
+                                    <button type="button" class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-filter="term" data-value="long">
                                         <span>Long Term (> 3 years)</span>
                                         <span class="filter-indicator hidden">✓</span>
                                     </button>
                                     
                                     <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
                                     
-                                    <button id="clearFilter" class="w-full text-left px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <button type="button" id="clearFilter" class="w-full text-left px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5">
                                         Clear All Filters
                                     </button>
                                 </div>
                             </div>
                         </div>
                         <div class="relative">
-    <button id="sortBtn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-text-light bg-card-light border border-border-light rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-text-muted-dark dark:border-border-dark dark:hover:bg-card-dark">
+    <button type="button" id="sortBtn" aria-haspopup="true" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-text-light dark:text-text-dark bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
         <span class="material-symbols-outlined text-base">swap_vert</span>
         <span id="sortText">Sort</span>
     </button>
     
     <!-- Sort Dropdown Menu -->
-    <div id="sortDropdown" class="absolute right-0 mt-2 w-56 bg-white dark:bg-background-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50 hidden">
+    <div id="sortDropdown" class="absolute right-0 mt-2 w-56 bg-card-light dark:bg-card-dark rounded-xl shadow-lg border border-border-light dark:border-border-dark z-50 hidden">
         <div class="py-2">
             <div class="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sort by</div>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="institution" data-direction="asc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="institution" data-direction="asc">
                 <span>Institution (A-Z)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="institution" data-direction="desc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="institution" data-direction="desc">
                 <span>Institution (Z-A)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="location" data-direction="asc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="location" data-direction="asc">
                 <span>Location (A-Z)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="signDate" data-direction="desc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="signDate" data-direction="desc">
                 <span>Sign Date (Newest)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="signDate" data-direction="asc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="signDate" data-direction="asc">
                 <span>Sign Date (Oldest)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="endDate" data-direction="asc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="endDate" data-direction="asc">
                 <span>End Date (Soonest)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="endDate" data-direction="desc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="endDate" data-direction="desc">
                 <span>End Date (Latest)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
-            <button class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between" data-sort="status" data-direction="asc">
+            <button type="button" class="sort-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 flex items-center justify-between" data-sort="status" data-direction="asc">
                 <span>Status (A-Z)</span>
                 <span class="sort-indicator hidden">✓</span>
             </button>
             
             <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
             
-            <button id="clearSort" class="w-full text-left px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">
+            <button type="button" id="clearSort" class="w-full text-left px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5">
                 Clear Sort
             </button>
         </div>
     </div>
 </div>
                         <!-- Add File button - available to all authenticated users -->
-                        <button id="addFileBtn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90">
+                        <button type="button" id="addFileBtn" class="bg-violet-600 hover:bg-violet-700 text-white rounded-lg px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 flex items-center gap-2">
                             <span class="material-symbols-outlined text-base">add</span>
                             Add File
                         </button>
@@ -764,35 +375,36 @@ try {
                 </div>
 
                 <!-- Bulk Operations Toolbar - available to all authenticated users -->
-                <div id="bulkOperationsToolbar" class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4 hidden">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <span class="text-sm font-medium text-blue-700 dark:text-blue-300">
+                <div id="bulkOperationsToolbar" class="bg-violet-50 dark:bg-violet-900/30 border border-border-light dark:border-border-dark rounded-xl px-4 py-3 mb-4 hidden">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-sm font-medium text-violet-700 dark:text-violet-300">
                                 <span id="selectedCount">0</span> item(s) selected
                             </span>
                             <div class="flex items-center gap-2">
-                                <button id="selectAllBtn" class="text-xs px-3 py-1 bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-200 dark:hover:bg-blue-700">
+                                <button type="button" id="selectAllBtn" class="text-xs px-3 py-1.5 bg-white dark:bg-card-dark border border-border-light dark:border-border-dark text-text-light dark:text-text-dark rounded-lg hover:bg-gray-50 dark:hover:bg-white/5">
                                     Select All
                                 </button>
-                                <button id="selectNoneBtn" class="text-xs px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-700">
-                                    &nbsp;
+                                <button type="button" id="selectNoneBtn" class="text-xs px-3 py-1.5 bg-white dark:bg-card-dark border border-border-light dark:border-border-dark text-text-light dark:text-text-dark rounded-lg hover:bg-gray-50 dark:hover:bg-white/5">
+                                    Clear selection
                                 </button>
                             </div>
                         </div>
-                        <button id="bulkDeleteBtn" class="disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-                            <img src="assets/images/delete.png" alt="Delete" class="w-6 h-6">
+                        <button type="button" id="bulkDeleteBtn" class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            <span class="material-symbols-outlined text-base">delete</span>
+                            Delete
                         </button>
                     </div>
                 </div>
 
-                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-soft overflow-hidden border border-border-light dark:border-border-dark">
-                    <div class="overflow-x-hidden">
-                        <table class="table-fixed-layout divide-y divide-border-light dark:divide-border-dark">
+                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm overflow-hidden border border-border-light dark:border-border-dark">
+                    <div class="overflow-x-auto">
+                        <table id="mouTable" class="w-full min-w-[720px] divide-y divide-border-light dark:divide-border-dark">
                             <thead class="bg-gray-50 dark:bg-white/5">
                                 <tr>
                                     <!-- Checkbox column for bulk operations -->
                                     <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-text-muted-light dark:text-text-muted-dark uppercase tracking-wider">
-                                        <input type="checkbox" id="selectAllCheckbox" class="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" title="Select All">
+                                        <input type="checkbox" id="selectAllCheckbox" class="w-4 h-4 rounded border-gray-300 dark:border-gray-600" title="Select all" aria-label="Select all">
                                     </th>
                                     <!-- Institution column -->
                                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-text-muted-light dark:text-text-muted-dark uppercase tracking-wider">Institution</th>
@@ -813,10 +425,10 @@ try {
                             </tbody>
                         </table>
                     </div>
-                    <div class="px-4 py-3 flex items-center justify-between border-t border-border-light dark:border-border-dark sm:px-6">
+                    <div class="px-4 py-3 flex items-center justify-between gap-3 border-t border-border-light dark:border-border-dark sm:px-6">
                         <div class="flex-1 flex justify-between sm:hidden">
-                            <button id="prevBtnMobile" class="relative inline-flex items-center px-4 py-2 border border-border-light text-sm font-medium rounded-md text-text-light bg-card-light hover:bg-gray-50 dark:text-text-muted-dark dark:border-border-dark dark:bg-background-dark/50 dark:hover:bg-card-dark disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
-                            <button id="nextBtnMobile" class="ml-3 relative inline-flex items-center px-4 py-2 border border-border-light text-sm font-medium rounded-md text-text-light bg-card-light hover:bg-gray-50 dark:text-text-muted-dark dark:border-border-dark dark:bg-background-dark/50 dark:hover:bg-card-dark disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+                            <button type="button" id="prevBtnMobile" class="relative inline-flex items-center px-4 py-2 border border-border-light text-sm font-medium rounded-md text-text-light bg-card-light hover:bg-gray-50 dark:text-text-muted-dark dark:border-border-dark dark:bg-background-dark/50 dark:hover:bg-card-dark disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                            <button type="button" id="nextBtnMobile" class="ml-3 relative inline-flex items-center px-4 py-2 border border-border-light text-sm font-medium rounded-md text-text-light bg-card-light hover:bg-gray-50 dark:text-text-muted-dark dark:border-border-dark dark:bg-background-dark/50 dark:hover:bg-card-dark disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
                         </div>
                         <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                             <div>
@@ -830,50 +442,49 @@ try {
                         </div>
                     </div>
                 </div>
-            </div>
 </div>
 <!-- Modal Overlay and Container -->
-<div id="addFileModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-    <div class="w-full max-w-lg bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh]">
+<div id="addFileModal" class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
         <!-- Modal Header -->
-        <div class="p-6 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+        <div class="p-6 border-b border-border-light dark:border-border-dark flex-shrink-0">
             <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Add MOU/MOA File</h3>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Fill in the details below to add a new memorandum.</p>
         </div>
         
         <!-- Modal Body -->
-        <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="institution">Institution</label>
-                    <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary" id="institution" placeholder="e.g., Central Philippine University" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
+                    <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" id="institution" placeholder="e.g., Central Philippine University" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="autoInstitutionText">Will auto-detect from document</p>
                     <div id="institutionOptions" class="mt-2 flex flex-wrap gap-2 hidden" aria-label="Alternative institution options"></div>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="location">Location</label>
-                    <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary" id="location" placeholder="e.g., Iloilo City" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
+                    <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" id="location" placeholder="e.g., Iloilo City" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="autoLocationText"></p>
                 </div>
             </div>
             
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="contact">Contact Details <span class="text-gray-500 dark:text-gray-400 text-xs">(Optional)</span></label>
-                <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary" id="contact" placeholder="e.g., email@example.com" type="text"/>
+                <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" id="contact" placeholder="e.g., email@example.com" type="text"/>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="sign-date">Sign Date</label>
                     <div class="relative">
-                        <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer pr-10" id="sign-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
+                        <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer pr-10" id="sign-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 pointer-events-none">calendar_today</span>
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="end-date">End Date <span class="text-gray-500 dark:text-gray-400 text-xs">(Optional)</span></label>
                     <div class="relative">
-                        <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer pr-10" id="end-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
+                        <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer pr-10" id="end-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 pointer-events-none">calendar_today</span>
                     </div>
                 </div>
@@ -882,7 +493,7 @@ try {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="term">Term <span class="text-gray-500 dark:text-gray-400 text-xs">(Optional)</span></label>
-                    <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary" id="term" placeholder="e.g., 3 Years" type="text"/>
+                    <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" id="term" placeholder="e.g., 3 Years" type="text"/>
                 </div>
                 <div aria-live="polite">
                     <p class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status <span class="text-gray-500 dark:text-gray-400 text-xs">(Optional)</span></p>
@@ -895,7 +506,7 @@ try {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="category">Document Type</label>
-                    <select id="category" name="category" class="w-full bg-card-light dark:bg-background-dark/50 border border-border-light dark:border-border-dark rounded-lg px-3 py-2 text-sm text-text-light dark:text-text-dark focus:ring-2 focus:ring-primary focus:border-primary">
+                    <select id="category" name="category" class="w-full bg-card-light dark:bg-background-dark/50 border border-border-light dark:border-border-dark rounded-lg px-3 py-2 text-sm text-text-light dark:text-text-dark focus:outline-none focus:ring-2 focus:ring-violet-500">
                         <option value="">Select Type</option>
                         <option value="MOU (Memorandum of Understanding)">MOU (Memorandum of Understanding)</option>
                         <option value="MOA (Memorandum of Agreement)">MOA (Memorandum of Agreement)</option>
@@ -906,7 +517,7 @@ try {
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Add More Files</label>
-                    <button type="button" id="addMoreFilesBtn" class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-background-dark/70 focus:outline-none focus:ring-2 focus:ring-primary transition-colors flex items-center justify-center gap-2">
+                    <button type="button" id="addMoreFilesBtn" class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-background-dark/70 focus:outline-none focus:ring-2 focus:ring-primary transition-colors flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined text-sm">add</span>
                         <span>Add More Files</span>
                     </button>
@@ -919,7 +530,7 @@ try {
                     <div class="text-center">
                         <span class="material-symbols-outlined text-4xl text-gray-400 dark:text-gray-600">cloud_upload</span>
                         <div class="mt-2 flex text-sm leading-6 text-gray-600 dark:text-gray-400">
-                            <label class="relative cursor-pointer rounded-md font-semibold text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 dark:focus-within:ring-offset-background-dark hover:text-primary/80" for="file-upload">
+                            <label class="relative cursor-pointer rounded-md font-semibold text-violet-600 dark:text-violet-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 dark:focus-within:ring-offset-background-dark hover:underline" for="file-upload">
                                 <span>Upload file(s)</span>
                                 <input class="sr-only" id="file-upload" name="file-upload" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"/>
                             </label>
@@ -941,29 +552,29 @@ try {
         </div>
         
         <!-- Modal Footer -->
-        <div class="p-4 bg-gray-50 dark:bg-background-dark/30 rounded-b-xl flex justify-end gap-3 flex-shrink-0">
-            <button id="cancelBtn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800">Cancel</button>
-            <button id="saveBtn" class="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90">Save</button>
+        <div class="px-6 py-4 border-t border-border-light dark:border-border-dark rounded-b-xl flex justify-end gap-3 flex-shrink-0">
+            <button type="button" id="cancelBtn" class="px-4 py-2 text-sm font-medium rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark bg-card-light dark:bg-card-dark hover:bg-gray-50 dark:hover:bg-white/5">Cancel</button>
+            <button type="button" id="saveBtn" class="bg-violet-600 hover:bg-violet-700 text-white rounded-lg px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:opacity-60">Save</button>
         </div>
     </div>
 </div>
 <!-- File Viewer Modal -->
-<div id="fileViewerModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-    <div class="w-full max-w-4xl bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh]">
+<div id="fileViewerModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-4" role="dialog" aria-modal="true" aria-labelledby="fileViewerTitle">
+    <div class="w-full max-w-4xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
         <!-- Modal Header -->
-        <div class="p-6 border-b border-gray-200 dark:border-gray-800 flex-shrink-0 flex items-center justify-between">
+        <div class="p-6 border-b border-border-light dark:border-border-dark flex-shrink-0 flex items-center justify-between">
             <div>
                 <h3 class="text-xl font-semibold text-gray-900 dark:text-white" id="fileViewerTitle">View File</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1" id="fileViewerSubtitle">Document preview</p>
             </div>
-            <button id="closeFileViewer" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400">
+            <button type="button" id="closeFileViewer" aria-label="Close" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400">
                 <span class="material-symbols-outlined">close</span>
             </button>
         </div>
         
         <!-- Modal Body -->
-        <div class="p-6 flex-1 overflow-auto" style="min-height: 400px;">
-            <div class="w-full h-full bg-gray-50 dark:bg-gray-900 rounded-lg">
+        <div class="p-6 flex-1 min-h-0 overflow-auto">
+            <div class="w-full h-full bg-gray-50 dark:bg-background-dark rounded-lg">
                 <div id="fileViewerContent" class="w-full h-full">
                     <!-- File content will be displayed here -->
                     <div class="text-center flex items-center justify-center h-full">
@@ -977,9 +588,9 @@ try {
         </div>
         
         <!-- Modal Footer -->
-        <div class="p-4 bg-gray-50 dark:bg-background-dark/30 rounded-b-xl flex justify-between items-center flex-shrink-0">
+        <div class="px-6 py-4 border-t border-border-light dark:border-border-dark rounded-b-xl flex justify-between items-center flex-shrink-0">
             <div class="flex items-center gap-2">
-                <button id="downloadFile" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20">
+                <button type="button" id="downloadFile" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/30 rounded-lg hover:bg-violet-100">
                     <span class="material-symbols-outlined text-sm">download</span>
                     Download
                 </button>
@@ -990,10 +601,10 @@ try {
 </div>
 
 <!-- Renew MOU/MOA Modal -->
-<div id="renewMouModal" class="fixed inset-0 z-[10010] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-    <div class="w-full max-w-lg bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh]">
+<div id="renewMouModal" class="fixed inset-0 z-[10010] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
         <!-- Modal Header -->
-        <div class="p-6 border-b border-gray-200 dark:border-gray-800 flex-shrink-0 flex items-center justify-between">
+        <div class="p-6 border-b border-border-light dark:border-border-dark flex-shrink-0 flex items-center justify-between">
             <div>
                 <h3 class="text-xl font-semibold text-gray-900 dark:text-white" id="renewMouTitle">Renew MOU/MOA</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1" id="renewMouSubtitle">Update dates and term for this agreement.</p>
@@ -1004,19 +615,19 @@ try {
         </div>
         
         <!-- Modal Body -->
-        <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="renew-sign-date">Sign Date</label>
                     <div class="relative">
-                        <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer pr-10" id="renew-sign-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
+                        <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer pr-10" id="renew-sign-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 pointer-events-none">calendar_today</span>
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="renew-end-date">End Date</label>
                     <div class="relative">
-                        <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer pr-10" id="renew-end-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
+                        <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer pr-10" id="renew-end-date" type="date" autocomplete="off" placeholder="mm/dd/yyyy"/>
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 pointer-events-none">calendar_today</span>
                     </div>
                 </div>
@@ -1025,7 +636,7 @@ try {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="renew-term">Term</label>
-                    <input class="w-full bg-gray-50 dark:bg-background-dark/50 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary" id="renew-term" placeholder="e.g., 3 Years" type="text"/>
+                    <input class="w-full bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" id="renew-term" placeholder="e.g., 3 Years" type="text"/>
                 </div>
                 <div aria-live="polite">
                     <p class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</p>
@@ -1037,18 +648,18 @@ try {
         </div>
         
         <!-- Modal Footer -->
-        <div class="p-4 bg-gray-50 dark:bg-background-dark/30 rounded-b-xl flex justify-end gap-3 flex-shrink-0">
-            <button id="renewCancelBtn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800" type="button">Cancel</button>
-            <button id="renewConfirmBtn" class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700" type="button">Renew</button>
+        <div class="px-6 py-4 border-t border-border-light dark:border-border-dark rounded-b-xl flex justify-end gap-3 flex-shrink-0">
+            <button type="button" id="renewCancelBtn" class="px-4 py-2 text-sm font-medium rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark bg-card-light dark:bg-card-dark hover:bg-gray-50 dark:hover:bg-white/5">Cancel</button>
+            <button type="button" id="renewConfirmBtn" class="px-4 py-2 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-60">Renew</button>
         </div>
     </div>
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div id="deleteConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-    <div class="w-full max-w-md bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4">
+<div id="deleteConfirmModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-2xl">
         <!-- Modal Header -->
-        <div class="p-6 border-b border-gray-200 dark:border-gray-800">
+        <div class="p-6 border-b border-border-light dark:border-border-dark">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
                     <span class="material-symbols-outlined text-red-600 dark:text-red-400 text-xl">warning</span>
@@ -1068,11 +679,11 @@ try {
         </div>
         
         <!-- Modal Footer -->
-        <div class="p-6 bg-gray-50 dark:bg-background-dark/30 rounded-b-xl flex justify-end gap-3">
-            <button id="cancelDelete" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800">
+        <div class="px-6 py-4 border-t border-border-light dark:border-border-dark rounded-b-xl flex justify-end gap-3">
+            <button type="button" id="cancelDelete" class="px-4 py-2 text-sm font-medium rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark bg-card-light dark:bg-card-dark hover:bg-gray-50 dark:hover:bg-white/5">
                 Cancel
             </button>
-            <button id="confirmDelete" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+            <button type="button" id="confirmDelete" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                 Delete
             </button>
         </div>
@@ -1080,10 +691,10 @@ try {
 </div>
 
 <!-- Bulk Delete Confirmation Modal -->
-<div id="bulkDeleteConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-    <div class="w-full max-w-md bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4">
+<div id="bulkDeleteConfirmModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-2xl">
         <!-- Modal Header -->
-        <div class="p-6 border-b border-gray-200 dark:border-gray-800">
+        <div class="p-6 border-b border-border-light dark:border-border-dark">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
                     <span class="material-symbols-outlined text-red-600 dark:text-red-400 text-xl">warning</span>
@@ -1103,11 +714,11 @@ try {
         </div>
         
         <!-- Modal Footer -->
-        <div class="p-6 bg-gray-50 dark:bg-background-dark/30 rounded-b-xl flex justify-end gap-3">
-            <button id="cancelBulkDelete" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800">
+        <div class="px-6 py-4 border-t border-border-light dark:border-border-dark rounded-b-xl flex justify-end gap-3">
+            <button type="button" id="cancelBulkDelete" class="px-4 py-2 text-sm font-medium rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark bg-card-light dark:bg-card-dark hover:bg-gray-50 dark:hover:bg-white/5">
                 Cancel
             </button>
-            <button id="confirmBulkDelete" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+            <button type="button" id="confirmBulkDelete" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                 Delete
             </button>
         </div>
@@ -1144,7 +755,6 @@ try {
 
         // Only proceed if bulk operations elements exist
         if (!bulkToolbar || !selectedCount || !selectAllBtn || !selectNoneBtn || !bulkDeleteBtn || !selectAllCheckbox) {
-            console.log('Bulk operations elements not found. Bulk functionality disabled.');
             return;
         }
 
@@ -1290,17 +900,7 @@ try {
             } catch (error) {
                 console.error('Error during bulk delete:', error);
                 
-                // Show error message (self-contained)
-                const errorToast = document.createElement('div');
-                errorToast.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-                errorToast.textContent = 'Failed to delete selected entries: ' + error.message;
-                document.body.appendChild(errorToast);
-                
-                setTimeout(() => {
-                    if (document.body.contains(errorToast)) {
-                        document.body.removeChild(errorToast);
-                    }
-                }, 5000);
+                showToast('Failed to delete selected entries: ' + error.message, 'error');
             }
         });
 
@@ -1332,253 +932,7 @@ try {
 </script>
 
 
-</main>
-</div>
-<script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const themeToggle = document.getElementById('theme-toggle');
-            const sidebarToggle = document.getElementById('sidebar-toggle');
-            const appContainer = document.getElementById('app-container');
-            const sidebar = document.querySelector('.sidebar');
-            const mainContent = document.querySelector('main');
-            const sidebarLogoText = document.querySelector('.sidebar-logo-text');
-            const sidebarTexts = document.querySelectorAll('.sidebar-text');
-            const sidebarProfileInfo = document.querySelector('.sidebar-profile-info');
-            const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-            const openIcon = document.querySelector('.sidebar-toggle-icon-open');
-            const closedIcon = document.querySelector('.sidebar-toggle-icon-closed');
-            const navLinks = document.querySelectorAll('.sidebar-nav-link');
-            const profileContainer = document.querySelector('.profile-container');
-            const toggleContainer = document.querySelector('.sidebar-toggle-container');
-            
-            // Initialize sidebar state
-            const initSidebarState = () => {
-                const savedState = localStorage.getItem('sidebarCollapsed');
-                const mainContent = document.getElementById('main-content');
-                if (savedState === 'false') {
-                    appContainer.classList.remove('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    
-                    sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    sidebarProfileInfo.classList.remove('hidden');
-                    sidebarProfilePicture.classList.remove('hidden');
-                    openIcon.classList.remove('hidden');
-                    openIcon.classList.add('block');
-                    closedIcon.classList.add('hidden');
-                    closedIcon.classList.remove('block');
-                    navLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (toggleContainer) toggleContainer.classList.remove('justify-center');
-                } else {
-                    // Default or true
-                    appContainer.classList.add('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    }
-                }
-            };
-            initSidebarState();
-            
-            // Prevent navigating when clicking the current page link
-            const currentPath = window.location.pathname.split('/').pop();
-            navLinks.forEach(link => {
-                const href = link.getAttribute('href');
-                if (href === currentPath) {
-                    link.addEventListener('click', (e) => {
-                        e.preventDefault();
-                    });
-                }
-            });
-            
-            // Function to toggle sidebar
-            const toggleSidebar = () => {
-                const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
-                const mainContent = document.getElementById('main-content');
-                
-                if (isCollapsed) {
-                    // Expand sidebar
-                    appContainer.classList.remove('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    
-                    sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    sidebarProfileInfo.classList.remove('hidden');
-                    sidebarProfilePicture.classList.remove('hidden');
-                    openIcon.classList.remove('hidden');
-                    openIcon.classList.add('block');
-                    closedIcon.classList.add('hidden');
-                    closedIcon.classList.remove('block');
-                    navLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (toggleContainer) toggleContainer.classList.remove('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'false');
-                } else {
-                    // Collapse sidebar
-                    appContainer.classList.add('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    }
-                    
-                    sidebarLogoText.classList.add('hidden');
-                    sidebarTexts.forEach(text => text.classList.add('hidden'));
-                    sidebarProfileInfo.classList.add('hidden');
-                    sidebarProfilePicture.classList.add('hidden');
-                    openIcon.classList.add('hidden');
-                    openIcon.classList.remove('block');
-                    closedIcon.classList.remove('hidden');
-                    closedIcon.classList.add('block');
-                    navLinks.forEach(link => link.classList.add('justify-center'));
-                    if (profileContainer) profileContainer.classList.add('justify-center');
-                    if (toggleContainer) toggleContainer.classList.add('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'true');
-                }
-                
-                // Force a reflow to ensure layout updates properly
-                void appContainer.offsetHeight;
-                
-                setTimeout(() => {
-                    if (window.awardsProgressChartInstance) {
-                        window.awardsProgressChartInstance.resize();
-                    }
-                }, 350);
-            };
-            sidebarToggle.addEventListener('click', toggleSidebar);
-            // Function to toggle dark mode
-            const toggleDarkMode = (enable) => {
-                if (enable) {
-                    document.documentElement.classList.add('dark');
-                    localStorage.setItem('theme', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    localStorage.setItem('theme', 'light');
-                }
-                // Force a re-render to ensure all elements update
-                document.body.offsetHeight;
-            };
-            // Check for saved theme in localStorage
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                toggleDarkMode(true);
-            } else {
-                toggleDarkMode(false);
-            }
-            // Event listener for theme toggle button
-            themeToggle.addEventListener('click', () => {
-                const isCurrentlyDark = document.documentElement.classList.contains('dark');
-                toggleDarkMode(!isCurrentlyDark);
-                // Re-render chart on theme change
-                if (window.awardsProgressChartInstance) {
-                    window.awardsProgressChartInstance.destroy();
-                }
-                renderChart();
-                // Reinitialize date pickers with new theme
-                // No-op for native date inputs (styling updates automatically)
-            });
-            // Chart.js rendering
-            const renderChart = () => {
-                const canvas = document.getElementById('awardsProgressChart');
-                if (!canvas) {
-                    console.log('Chart canvas not found, skipping chart rendering');
-                    return;
-                }
-                
-                const ctx = canvas.getContext('2d');
-                const isDarkMode = document.documentElement.classList.contains('dark');
-                const gridColor = isDarkMode ? tailwind.theme.extend.colors.border-dark : tailwind.theme.extend.colors.border-light;
-                const tickColor = isDarkMode ? tailwind.theme.extend.colors['text-muted-dark'] : tailwind.theme.extend.colors['text-muted-light'];
-                const legendColor = isDarkMode ? tailwind.theme.extend.colors['text-dark'] : tailwind.theme.extend.colors['text-light'];
-                const data = {
-                    labels: ['Teaching', 'Research', 'Extension', 'Support', 'Admin'],
-                    datasets: [{
-                        label: 'Award Progress',
-                        data: [75, 60, 90, 45, 82],
-                        backgroundColor: [
-                            'rgba(19, 127, 236, 0.2)', // primary
-                            'rgba(34, 197, 94, 0.2)', // green
-                            'rgba(234, 179, 8, 0.2)', // yellow
-                            'rgba(239, 68, 68, 0.2)', // red
-                            'rgba(99, 102, 241, 0.2)', // indigo
-                        ],
-                        borderColor: [
-                            'rgb(19, 127, 236)', // primary
-                            'rgb(34, 197, 94)', // green
-                            'rgb(234, 179, 8)', // yellow
-                            'rgb(239, 68, 68)', // red
-                            'rgb(99, 102, 241)', // indigo
-                        ],
-                        borderWidth: 2,
-                        borderRadius: 8,
-                        borderSkipped: false,
-                    }]
-                };
-                const options = {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: {
-                            display: false,
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed.y !== null) {
-                                        label += context.parsed.y + '%';
-                                    }
-                                    return label;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            grid: {
-                                color: gridColor,
-                                drawBorder: false,
-                            },
-                            ticks: {
-                                color: tickColor,
-                                padding: 10,
-                                callback: function(value) {
-                                    return value + '%';
-                                }
-                            }
-                        },
-                        x: {
-                            grid: {
-                                display: false,
-                            },
-                            ticks: {
-                                color: tickColor,
-                                padding: 10,
-                            }
-                        }
-                    }
-                };
-                window.awardsProgressChartInstance = new Chart(ctx, {
-                    type: 'bar',
-                    data: data,
-                    options: options
-                });
-            };
-            renderChart();
-        });
-    </script>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
 
     <!-- Modal functionality -->
     <script>
@@ -1776,7 +1130,6 @@ try {
                     if (isDetailsModalOpen) {
                         // Keep details modal open behind the add modal
                         detailsModal.style.zIndex = '50';
-                        console.log('Add modal opened on top of details modal');
                     }
                     
                     // Clear selected file display when opening modal
@@ -2361,7 +1714,7 @@ try {
                         optionsEl.innerHTML = candidates.map(c => {
                             const s = String(c).trim();
                             const isPending = s === pendingSuggestion && pendingSuggestion ? ' (pending approval)' : '';
-                            return `<button type="button" class="px-3 py-1.5 text-xs rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-800/60 border border-purple-200 dark:border-purple-700 transition-colors" data-institution="${s.replace(/"/g, '&quot;')}">${s}${isPending}</button>`;
+                            return `<button type="button" class="px-3 py-1.5 text-xs rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-800/60 border border-purple-200 dark:border-purple-700 transition-colors" data-institution="${window.escapeHtml(s)}">${window.escapeHtml(s)}${isPending}</button>`;
                         }).join('');
                         optionsEl.classList.remove('hidden');
                         optionsEl.querySelectorAll('button').forEach(btn => {
@@ -2431,7 +1784,6 @@ try {
                             termInput.value = detectedTerm;
                         } else if (currentTerm && termConfidence >= confidenceThreshold) {
                             // Term detected but field already has value - could show hint if needed
-                            console.log(`Detected term: ${detectedTerm} (confidence: ${Math.round(termConfidence * 100)}%, method: ${termMethod}) - not applied`);
                         }
                     }
                 } catch (e) {
@@ -2680,7 +2032,7 @@ try {
                 }
 
                 if (!isValidMouUpload(file)) {
-                    alert('Please select a PDF, DOC/DOCX, or an image (PNG, JPG, WEBP) up to 10MB.');
+                    showToast('Please select a PDF, DOC/DOCX, or an image (PNG, JPG, WEBP) up to 10MB.', 'warning');
                     if (fileUploadInput) fileUploadInput.value = '';
                     selectedMouFiles = [];
                     primaryFileIndex = 0;
@@ -2717,7 +2069,7 @@ try {
                     // Validate new files
                     for (const f of newFiles) {
                         if (!isValidMouUpload(f)) {
-                            alert('Please select PDF, DOC/DOCX, or image files (PNG, JPG, WEBP) up to 10MB each.');
+                            showToast('Please select PDF, DOC/DOCX, or image files (PNG, JPG, WEBP) up to 10MB each.', 'warning');
                             if (fileUploadInput) fileUploadInput.value = '';
                             syncFileInputFromState();
                             return;
@@ -2729,7 +2081,7 @@ try {
                     const uniqueNewFiles = newFiles.filter(f => !existingNames.has(f.name));
                     
                     if (uniqueNewFiles.length === 0 && newFiles.length > 0) {
-                        alert('Some files are already selected. Please select different files.');
+                        showToast('Some files are already selected. Please select different files.', 'warning');
                         if (fileUploadInput) fileUploadInput.value = '';
                         syncFileInputFromState();
                         return;
@@ -2788,7 +2140,7 @@ try {
                     // Validate new files
                     for (const f of newFiles) {
                         if (!isValidMouUpload(f)) {
-                            alert('Please drop PDF, DOC/DOCX, or image files (PNG, JPG, WEBP) up to 10MB each.');
+                            showToast('Please drop PDF, DOC/DOCX, or image files (PNG, JPG, WEBP) up to 10MB each.', 'warning');
                             return;
                         }
                     }
@@ -2798,7 +2150,7 @@ try {
                     const uniqueNewFiles = newFiles.filter(f => !existingNames.has(f.name));
                     
                     if (uniqueNewFiles.length === 0 && newFiles.length > 0) {
-                        alert('Some files are already selected. Please drop different files.');
+                        showToast('Some files are already selected. Please drop different files.', 'warning');
                         return;
                     }
 
@@ -2846,7 +2198,7 @@ try {
                 // Validate new files
                 for (const f of newFiles) {
                     if (!isValidMouUpload(f)) {
-                        alert('Please drop PDF, DOC/DOCX, or image files (PNG, JPG, WEBP) up to 10MB each.');
+                        showToast('Please drop PDF, DOC/DOCX, or image files (PNG, JPG, WEBP) up to 10MB each.', 'warning');
                         return;
                     }
                 }
@@ -2856,7 +2208,7 @@ try {
                 const uniqueNewFiles = newFiles.filter(f => !existingNames.has(f.name));
                 
                 if (uniqueNewFiles.length === 0 && newFiles.length > 0) {
-                    alert('Some files are already selected. Please drop different files.');
+                    showToast('Some files are already selected. Please drop different files.', 'warning');
                     return;
                 }
 
@@ -3078,17 +2430,7 @@ try {
             
             // Function to show temporary messages
             function showTemporaryMessage(message, type = 'info') {
-                const messageDiv = document.createElement('div');
-                const bgColor = type === 'success' ? 'bg-green-500' : 'bg-blue-500';
-                messageDiv.className = `fixed top-4 right-4 ${bgColor} text-white px-4 py-2 rounded-lg shadow-lg z-50 text-sm`;
-                messageDiv.textContent = message;
-                document.body.appendChild(messageDiv);
-                
-                setTimeout(() => {
-                    if (document.body.contains(messageDiv)) {
-                        document.body.removeChild(messageDiv);
-                    }
-                }, 2000);
+                showToast(message, type === 'success' ? 'success' : 'info', 2000);
             }
             
             // Add event listeners for auto-calculation
@@ -3124,7 +2466,7 @@ try {
                     // Validate required fields (contact details is now optional)
                     // Term, End Date, and Status are optional. Require only Institution, Location, and Sign Date.
                     if (!institution || !location || !signDate) {
-                        alert('Please fill in all required fields (Institution, Location, and Sign Date).');
+                        showToast('Please fill in all required fields (Institution, Location, and Sign Date).', 'warning');
                         return;
                     }
                     
@@ -3153,7 +2495,6 @@ try {
                                 calculatedStatus = 'Active';
                             }
                         }
-                        console.log('Status calculated:', calculatedStatus);
                     } catch (error) {
                         console.error('Error calculating status:', error);
                         calculatedStatus = 'Active'; // Fallback
@@ -3172,7 +2513,6 @@ try {
                         file_path: fileUpload ? `/uploads/${fileUpload.name}` : null
                     };
                     
-                    console.log('New Entry:', newEntry);
                     
                     try {
                         // Show loading state
@@ -3189,10 +2529,8 @@ try {
                             // Reload all data from database
                             await loadFromDatabase();
                             
-                            // Check for notifications after updating (especially if status changed to expired)
-                            if (typeof checkNotifications === 'function') {
-                                await checkNotifications();
-                            }
+                            // Re-check notifications (status may have changed to expired)
+                            refreshMouNotifications();
 
                             // Reset editing state
                             window.editingEntryId = undefined;
@@ -3205,24 +2543,7 @@ try {
                             
                             // Check for notifications after saving (especially for expired MOU)
                             // Add a small delay to ensure database is updated
-                            setTimeout(async () => {
-                                if (typeof checkNotifications === 'function') {
-                                    console.log('Checking notifications after saving new MOU...');
-                                    await checkNotifications();
-                                }
-                                // Also reload notifications to display them immediately
-                                if (typeof loadNotifications === 'function') {
-                                    await loadNotifications();
-                                } else if (window.loadNotifications) {
-                                    await window.loadNotifications();
-                                }
-                                // Update badge
-                                if (typeof updateNotificationBadge === 'function') {
-                                    await updateNotificationBadge();
-                                } else if (window.updateNotificationBadge) {
-                                    await window.updateNotificationBadge();
-                                }
-                            }, 500);
+                            setTimeout(refreshMouNotifications, 500);
                         }
                         
                         // Reset form
@@ -3289,18 +2610,8 @@ try {
                     // Reload all data from database
                     await loadFromDatabase();
 
-                    // Remove related notifications (localStorage cleanup)
-                    if (typeof removeNotificationsForEntry === 'function') {
-                        removeNotificationsForEntry(id);
-                    }
-
-                    // Reload notifications from API to reflect deleted notifications
-                    if (typeof loadNotifications === 'function') {
-                        await loadNotifications();
-                    }
-                    if (typeof updateNotificationBadge === 'function') {
-                        await updateNotificationBadge();
-                    }
+                    // Reload notifications to reflect deleted entry
+                    if (window.loadNotifications) window.loadNotifications();
 
                     // Close modal
                     const deleteModal = document.getElementById('deleteConfirmModal');
@@ -3360,26 +2671,12 @@ try {
             
             // Function to show error message - Move this before loadFromDatabase
             function showErrorMessage(message) {
-                const toast = document.createElement('div');
-                toast.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-                toast.textContent = message;
-                document.body.appendChild(toast);
-                
-                setTimeout(() => {
-                    document.body.removeChild(toast);
-                }, 5000);
+                showToast(message, 'error');
             }
 
             // Function to show success message
             function showSuccessMessage(message) {
-                const toast = document.createElement('div');
-                toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
-                toast.textContent = message;
-                document.body.appendChild(toast);
-                
-                setTimeout(() => {
-                    document.body.removeChild(toast);
-                }, 3000);
+                showToast(message, 'success');
             }
 
             // Close modal with Escape key
@@ -3410,11 +2707,10 @@ try {
             // Function to show file viewer modal
             function showFileViewer(filePath, fileName) {
                 if (!filePath) {
-                    alert('File path not available');
+                    showToast('File path not available', 'error');
                     return;
                 }
                 
-                console.log('showFileViewer called with:', { filePath, fileName });
                 
                 // Normalize file path - database stores paths like "uploads/mou/filename.pdf"
                 let normalizedPath = filePath.trim();
@@ -3432,11 +2728,10 @@ try {
                     normalizedPath = normalizedPath.replace(/\/+/g, '/');
                 }
                 
-                console.log('Final file path:', normalizedPath);
                 
                 // Verify file path format
                 if (!normalizedPath || normalizedPath.length === 0) {
-                    alert('Invalid file path. Cannot view file.');
+                    showToast('Invalid file path. Cannot view file.', 'error');
                     return;
                 }
                 
@@ -3451,7 +2746,7 @@ try {
                 
                 // Show loading state
                 fileViewerContent.innerHTML = `
-                    <div class="w-full h-full flex items-center justify-center" style="min-height: 500px;">
+                    <div class="w-full h-full flex items-center justify-center" style="min-height: 300px;">
                     <div class="text-center">
                         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                         <p class="text-gray-500 dark:text-gray-400">Loading file...</p>
@@ -3480,12 +2775,18 @@ try {
                     return;
                 }
                 
-                console.log('Loading file content:', { filePath, fileName });
                 
                 const fileExtension = fileName ? fileName.split('.').pop().toLowerCase() : '';
                 
-                // Escape only for display text (not for URLs in src attributes)
-                const displayFileName = (fileName || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const displayFileName = window.escapeHtml(fileName || '');
+                const openInTabHtml = (label) => `
+                            <div class="text-center p-8">
+                                <span class="material-symbols-outlined text-6xl text-red-400 mb-4">error</span>
+                                <p class="text-red-500 font-medium mb-4">${label}</p>
+                                <a href="${window.escapeHtml(filePath)}" target="_blank" rel="noopener" class="inline-block px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700">
+                                    Open in New Tab
+                                </a>
+                            </div>`;
                 
                 // Reset content area - remove flex classes that might interfere  
                 fileViewerContent.className = 'w-full h-full';
@@ -3497,7 +2798,7 @@ try {
                     fileViewerContent.innerHTML = '';
                     const imgContainer = document.createElement('div');
                     imgContainer.className = 'w-full h-full flex items-center justify-center p-4 bg-gray-50 dark:bg-gray-900';
-                    imgContainer.style.minHeight = '500px';
+                    imgContainer.style.minHeight = '300px';
                     
                     const img = document.createElement('img');
                     img.src = filePath;
@@ -3506,21 +2807,11 @@ try {
                     img.style.display = 'block';
                     
                     img.onload = function() {
-                        console.log('✓ Image loaded successfully:', filePath);
                     };
                     
                     img.onerror = function() {
                         console.error('✗ Failed to load image:', filePath);
-                        imgContainer.innerHTML = `
-                            <div class="text-center p-8">
-                                <span class="material-symbols-outlined text-6xl text-red-400 mb-4">error</span>
-                                <p class="text-red-500 font-medium mb-2">Failed to load image</p>
-                                <p class="text-sm text-gray-400 mb-4">Path: ${filePath}</p>
-                                <button onclick="window.open('${filePath}', '_blank')" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">
-                                    Open in New Tab
-                                </button>
-                        </div>
-                    `;
+                        imgContainer.innerHTML = openInTabHtml('Failed to load image');
                     };
                     
                     imgContainer.appendChild(img);
@@ -3530,33 +2821,23 @@ try {
                     fileViewerContent.innerHTML = '';
                     const iframeContainer = document.createElement('div');
                     iframeContainer.className = 'w-full h-full bg-gray-50 dark:bg-gray-900';
-                    iframeContainer.style.minHeight = '600px';
+                    iframeContainer.style.minHeight = '0';
                     
                     const iframe = document.createElement('iframe');
                     iframe.src = filePath;
-                    iframe.className = 'w-full h-full min-h-[600px] rounded-lg border border-gray-300 dark:border-gray-700';
-                    iframe.frameBorder = '0';
+                    iframe.className = 'w-full rounded-lg border border-gray-300 dark:border-gray-700';
+                    iframe.title = fileName || 'PDF preview';
                     iframe.style.display = 'block';
                     iframe.style.width = '100%';
-                    iframe.style.height = '75vh';
-                    iframe.style.minHeight = '600px';
+                    iframe.style.height = '65vh';
+                    iframe.style.minHeight = '320px';
                     
                     iframe.onload = function() {
-                        console.log('✓ PDF loaded successfully:', filePath);
                     };
                     
                     iframe.onerror = function() {
                         console.error('✗ Failed to load PDF:', filePath);
-                        iframeContainer.innerHTML = `
-                            <div class="text-center p-8">
-                                <span class="material-symbols-outlined text-6xl text-red-400 mb-4">error</span>
-                                <p class="text-red-500 font-medium mb-2">Failed to load PDF</p>
-                                <p class="text-sm text-gray-400 mb-4">Path: ${filePath}</p>
-                                <button onclick="window.open('${filePath}', '_blank')" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">
-                                    Open in New Tab
-                                </button>
-                            </div>
-                        `;
+                        iframeContainer.innerHTML = openInTabHtml('Failed to load PDF');
                     };
                     
                     iframeContainer.appendChild(iframe);
@@ -3566,7 +2847,7 @@ try {
                     fileViewerContent.innerHTML = '';
                     const audioContainer = document.createElement('div');
                     audioContainer.className = 'w-full h-full flex flex-col items-center justify-center p-8 bg-gray-50 dark:bg-gray-900';
-                    audioContainer.style.minHeight = '500px';
+                    audioContainer.style.minHeight = '300px';
                     
                     const audioWrapper = document.createElement('div');
                     audioWrapper.className = 'text-center max-w-md w-full';
@@ -3581,7 +2862,7 @@ try {
                     
                     const title = document.createElement('h4');
                     title.className = 'text-lg font-medium text-gray-900 dark:text-white mb-2';
-                    title.textContent = displayFileName || 'Audio File';
+                    title.textContent = fileName || 'Audio File';
                     
                     const playerWrapper = document.createElement('div');
                     playerWrapper.className = 'mt-6 bg-white dark:bg-gray-800 rounded-lg p-4 shadow-lg';
@@ -3598,20 +2879,11 @@ try {
                     audio.appendChild(source);
                     
                     audio.onloadedmetadata = function() {
-                        console.log('✓ Audio loaded successfully:', filePath);
                     };
                     
                     audio.onerror = function() {
                         console.error('✗ Failed to load audio:', filePath);
-                        playerWrapper.innerHTML = `
-                            <div class="text-center p-4">
-                                <span class="material-symbols-outlined text-4xl text-red-400 mb-2">error</span>
-                                <p class="text-red-500 text-sm">Failed to load audio file</p>
-                                <button onclick="window.open('${filePath}', '_blank')" class="mt-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 text-sm">
-                                    Open in New Tab
-                                </button>
-                            </div>
-                        `;
+                        playerWrapper.innerHTML = openInTabHtml('Failed to load audio file');
                     };
                     
                     playerWrapper.appendChild(audio);
@@ -3671,7 +2943,7 @@ try {
                     link.click();
                     document.body.removeChild(link);
                 } else {
-                    alert('File not available for download');
+                    showToast('File not available for download', 'error');
                 }
             }
             
@@ -3848,7 +3120,7 @@ try {
                         } else {
                             statusBadgeClass = 'bg-gray-100 text-gray-800 dark:bg-gray-900/50 dark:text-gray-300';
                         }
-                        cells[7].innerHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass}">${entry.status}</span>`;
+                        cells[7].innerHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass}">${window.escapeHtml(entry.status)}</span>`;
                         
                         // Update category
                         cells[8].textContent = entry.category || 'N/A';
@@ -3856,7 +3128,7 @@ try {
                         // Update file link if needed
                         if (cells[9]) {
                             cells[9].innerHTML = entry.file_name ? 
-                                `<button class="view-file-btn text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300 flex items-center gap-1 mx-auto" data-file-path="${entry.file_path}" data-file-name="${entry.file_name}" title="View File">
+                                `<button class="view-file-btn text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300 flex items-center gap-1 mx-auto" data-file-path="${window.escapeHtml(entry.file_path)}" data-file-name="${window.escapeHtml(entry.file_name)}" title="View File">
                                     <span class="material-symbols-outlined text-sm">visibility</span>
                                     <span>View</span>
                                 </button>` : 
@@ -3904,7 +3176,7 @@ try {
                             showFileViewer(filePath, fileName);
                             } else {
                                 console.error('View File button clicked but file path or name is missing', { filePath, fileName });
-                                alert('File information is missing. Cannot view file.');
+                                showToast('File information is missing. Cannot view file.', 'error');
                             }
                         });
                     });
@@ -4048,7 +3320,7 @@ try {
                 for (let i = startPage; i <= endPage; i++) {
                     const isActive = i === currentPage;
                     paginationHTML += `
-                        <button class="pagination-btn relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isActive ? 'z-10 bg-primary/10 border-primary text-primary' : 'bg-card-light dark:bg-background-dark/50 border-border-light dark:border-border-dark text-text-muted-light dark:text-text-muted-dark hover:bg-gray-50 dark:hover:bg-card-dark'}" data-page="${i}">${i}</button>
+                        <button class="pagination-btn relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isActive ? 'z-10 bg-violet-50 border-violet-500 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300' : 'bg-card-light dark:bg-background-dark/50 border-border-light dark:border-border-dark text-text-muted-light dark:text-text-muted-dark hover:bg-gray-50 dark:hover:bg-card-dark'}" data-page="${i}">${i}</button>
                     `;
                 }
                 
@@ -4106,46 +3378,47 @@ try {
                     statusBadgeClass = 'bg-gray-100 text-gray-800 dark:bg-gray-900/50 dark:text-gray-300';
                 }
 
+                const esc = window.escapeHtml;
                 newRow.setAttribute('data-id', data.id);
                 newRow.innerHTML = `
                     <!-- Checkbox column -->
                     <td class="px-6 py-4 whitespace-nowrap text-center">
-                        <input type="checkbox" class="row-checkbox w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" data-id="${data.id}">
+                        <input type="checkbox" class="row-checkbox w-4 h-4 rounded border-gray-300 dark:border-gray-600" data-id="${esc(data.id)}" aria-label="Select ${esc(data.institution || 'entry')}">
                     </td>
                     <!-- Institution column -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-light dark:text-text-dark text-left">
+                    <td class="mou-institution-cell px-6 py-4 text-sm font-medium text-text-light dark:text-text-dark text-left">
                         <div>
-                            <div class="font-semibold">${data.institution || 'N/A'}</div>
-                            <div class="text-xs text-gray-500 dark:text-gray-400">${data.location || ''}</div>
+                            <div class="font-semibold">${esc(data.institution || 'N/A')}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">${esc(data.location || '')}</div>
                         </div>
                     </td>
                     <!-- Type column -->
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${data.category && data.category.includes('MOU (Memorandum of Understanding)') ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300' : data.category && data.category.includes('MOA (Memorandum of Agreement)') ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-900/50 dark:text-gray-300'}">
-                            ${data.category || data.type || 'N/A'}
+                            ${esc(data.category || data.type || 'N/A')}
                         </span>
                     </td>
                     <!-- Sign Date column -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text-muted-light dark:text-text-muted-dark text-center">${data.sign_date || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text-muted-light dark:text-text-muted-dark text-center">${esc(data.sign_date || 'N/A')}</td>
                     <!-- End Date column -->
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text-muted-light dark:text-text-muted-dark text-center">${data.end_date || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text-muted-light dark:text-text-muted-dark text-center">${esc(data.end_date || 'N/A')}</td>
                     <!-- Status column -->
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass}">${data.status || 'N/A'}</span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeClass}">${esc(data.status || 'N/A')}</span>
                     </td>
                     <!-- Action column (contains View and Delete buttons) -->
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
                         <div class="flex items-center justify-center gap-2">
                             ${data.file_name ?
-                                `<button type="button" class="view-file-btn text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200" data-file-path="${data.file_path}" data-file-name="${data.file_name}" title="View File">
-                                    <img src="assets/images/view.png" alt="View" class="w-4 h-4">
+                                `<button type="button" class="view-file-btn p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-white/5" data-file-path="${esc(data.file_path)}" data-file-name="${esc(data.file_name)}" title="View file" aria-label="View file">
+                                    <img src="assets/images/view.png" alt="" class="w-4 h-4 dark:invert">
                                 </button>` :
-                                `<button class="view-file-btn text-gray-400 dark:text-gray-500 cursor-not-allowed" disabled title="No file attached">
-                                    <img src="assets/images/view.png" alt="View" class="w-4 h-4 opacity-50">
+                                `<button type="button" class="view-file-btn p-1.5 cursor-not-allowed" disabled title="No file attached" aria-label="No file attached">
+                                    <img src="assets/images/view.png" alt="" class="w-4 h-4 opacity-40 dark:invert">
                                 </button>`
                             }
-                            <button class="delete-btn text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-200" data-id="${data.id}" title="Delete MOU/MOA">
-                                <img src="assets/images/trash.png" alt="Delete" class="w-4 h-4">
+                            <button type="button" class="delete-btn p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20" data-id="${esc(data.id)}" title="Delete MOU/MOA" aria-label="Delete MOU/MOA">
+                                <img src="assets/images/trash.png" alt="" class="w-4 h-4">
                             </button>
                         </div>
                     </td>
@@ -4179,7 +3452,7 @@ try {
                         showFileViewer(filePath, fileName);
                         } else {
                             console.error('View File button clicked but file path or name is missing', { filePath, fileName });
-                            alert('File information is missing. Cannot view file.');
+                            showToast('File information is missing. Cannot view file.', 'error');
                         }
                     });
                 }
@@ -4188,7 +3461,6 @@ try {
                 const editBtn = newRow.querySelector('.edit-btn');
                 if (editBtn) {
                     editBtn.addEventListener('click', function() {
-                        console.log('Edit button clicked for ID:', data.id, 'Type:', typeof data.id);
                         editEntry(data.id);
                     });
                 }
@@ -4250,19 +3522,8 @@ try {
             (async () => {
                 await loadFromDatabase();
                 
-                // Check for notifications on page load (especially for expired MOU)
-                if (typeof checkNotifications === 'function') {
-                    await checkNotifications();
-                } else if (typeof loadNotifications === 'function') {
-                    await loadNotifications();
-                }
-                // Ensure badge is updated after loading
-                if (typeof updateNotificationBadge === 'function') {
-                    await updateNotificationBadge();
-                } else if (window.updateNotificationBadge) {
-                    await window.updateNotificationBadge();
-                }
-                
+                // (The shell checks + loads notifications on page load.)
+
                 // Check if we need to open edit mode (from documents page)
                 const editMouId = sessionStorage.getItem('editMouId');
                 if (editMouId) {
@@ -4280,7 +3541,6 @@ try {
             
             // Add a manual refresh function for debugging
             window.debugRefreshMOUData = function() {
-                console.log('Manually refreshing MOU data...');
                 loadFromDatabase();
             };
             
@@ -4326,7 +3586,6 @@ try {
                 
                 if (!entryToEdit) {
                     console.error('Entry not found for ID:', id, 'Available entries:', entries.map(e => ({ id: e.id, type: typeof e.id, institution: e.institution })));
-                    console.log('Full entries array:', entries);
                     showErrorMessage('Entry not found. Please refresh the page and try again.');
                     return;
                 }
@@ -4357,7 +3616,6 @@ try {
                         if (endDateField) endDateField.value = normalizeDateForInput(entryToEdit.end_date);
                     }, 0);
                     
-                    console.log('Form fields populated successfully');
                 } catch (error) {
                     console.error('Error populating form fields:', error);
                 }
@@ -4418,10 +3676,8 @@ try {
                         if (isDetailsModalOpen) {
                             // Keep details modal open behind the edit modal
                             detailsModal.style.zIndex = '50';
-                            console.log('Edit modal opened on top of details modal');
                         }
                         
-                        console.log('Modal opened successfully');
                     } else {
                         console.error('Modal element not found');
                     }
@@ -4892,2117 +4148,55 @@ try {
         });
     </script>
 
-    <!-- Notification System -->
+    <!-- Page hooks used by the shared notification center / notification bars -->
     <script>
-        // Define MOU renewal handlers globally BEFORE the notification system
-        // Handle Renew button - opens MOU/MOA modal
-        window.handleRenewMou = function(notificationId, entryId) {
-            console.log('handleRenewMou called with:', { notificationId, entryId });
-            
-            if (!entryId) {
-                console.error('No entry ID provided');
-                alert('Error: No entry ID found');
-                return;
-            }
-            
-            // Open the modal directly if we're on the mou-moa page
-            if (typeof window.showMouDetails === 'function') {
-                console.log('Opening modal directly on mou-moa page');
-                (async function() {
-                    try {
-                        const response = await fetch(`api/mou-moa.php?action=get&id=${entryId}`);
-                        const result = await response.json();
-                        
-                        if (result.success && result.data) {
-                            console.log('Entry data loaded, opening modal');
-                            window.showMouDetails(result.data);
-                            
-                            // Ensure modal is visible
-                            const modal = document.getElementById('mouDetailsModal');
-                            if (modal) {
-                                modal.classList.remove('hidden');
-                                modal.style.display = 'flex';
-                                console.log('Modal should be visible now');
-                            } else {
-                                console.error('Modal element not found');
-                            }
-                        } else {
-                            console.error('Failed to load entry:', result.error);
-                            alert('Failed to load MOU/MOA details: ' + (result.error || 'Unknown error'));
-                        }
-                    } catch (error) {
-                        console.error('Error loading entry:', error);
-                        // Fallback: navigate to URL
-                        window.location.href = `mou-moa.php?entry=${entryId}`;
-                    }
-                })();
-            } else {
-                console.log('showMouDetails not available, navigating to page');
-                // Navigate to mou-moa page with entry parameter to open modal
-                window.location.href = `mou-moa.php?entry=${entryId}`;
-            }
-        };
-        
-        // Handle Renewed button - marks as renewed and removes notification
-        window.handleMouRenewed = async function(notificationId) {
-            console.log('handleMouRenewed called with notificationId:', notificationId);
-            
-            if (!notificationId) {
-                console.error('No notification ID provided');
-                alert('Error: No notification ID found');
-                return;
-            }
-            
+        // js/notification-bar.js (loaded by the shell) renders the MOU notification bars and calls
+        // highlightEntry() + window.showMouDetails() when a bar is clicked.
+        function highlightEntry(entryId) {
+            const id = String(entryId);
+            const checkbox = Array.from(document.querySelectorAll('.row-checkbox')).find(cb => String(cb.dataset.id) === id);
+            const row = checkbox ? checkbox.closest('tr') : null;
+            if (!row) return;
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            row.classList.add('bg-yellow-100', 'dark:bg-yellow-900/20');
+            setTimeout(() => row.classList.remove('bg-yellow-100', 'dark:bg-yellow-900/20'), 3000);
+        }
+        window.highlightEntry = highlightEntry;
+
+        // Forget the "expired bar already seen" flag for a notification (after a renewal).
+        function removeMouBarSeenId(notificationId) {
+            if (notificationId == null) return;
+            const key = String(notificationId);
             try {
-                console.log('Sending renewal confirmation request...');
-                const response = await fetch('api/notifications.php', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        action: 'confirm_mou_renewal',
-                        notification_id: notificationId,
-                        renewal_status: 'renewed'
-                    })
-                });
-                
-                console.log('Response status:', response.status);
-                const data = await response.json();
-                console.log('Response data:', data);
-                
-                if (data.success) {
-                    console.log('Successfully marked as renewed');
-                    // Clean up localStorage when notification is renewed
-                    if (notificationId) {
-                        removeMouBarSeenId(notificationId);
-                    }
-                    // Reload notifications to reflect the confirmation
-                    if (window.loadNotifications) {
-                        await window.loadNotifications();
-                    }
-                    if (window.updateNotificationBadge) {
-                        await window.updateNotificationBadge();
-                    }
-                    
-                    // Show success message
-                    if (typeof showToast === 'function') {
-                        showToast('MOU/MOA marked as renewed. Notification removed.', 'success');
-                    } else {
-                        alert('MOU/MOA marked as renewed. Notification removed.');
-                    }
-                    
-                    // Reload the page to refresh notifications if functions aren't available
-                    if (!window.loadNotifications) {
-                        setTimeout(() => location.reload(), 1000);
-                    }
-                } else {
-                    console.error('Failed to confirm MOU renewal:', data.error);
-                    alert('Failed to mark as renewed: ' + (data.error || 'Unknown error'));
-                }
-            } catch (error) {
-                console.error('Error confirming MOU renewal:', error);
-                alert('Error marking as renewed: ' + error.message);
-            }
-        };
-    </script>
-    <script>
-        // Setup wrapper function for notification sound (compatibility)
-        (function() {
-            // Wait for NotificationSound to be available
-            function setupSoundWrapper() {
-                if (window.NotificationSound && !window.checkAndPlayMouNotificationSound) {
-                    window.checkAndPlayMouNotificationSound = function(notifications) {
-                        if (window.NotificationSound && window.NotificationSound.checkAndPlay) {
-                            window.NotificationSound.checkAndPlay(notifications);
-                        }
-                    };
-                } else if (!window.NotificationSound) {
-                    // Retry after a short delay if NotificationSound isn't loaded yet
-                    setTimeout(setupSoundWrapper, 100);
-                }
-            }
-            setupSoundWrapper();
-        })();
-        
-        document.addEventListener('DOMContentLoaded', function() {
-            const notificationBtn = document.getElementById('notificationBtn');
-            const notificationDropdown = document.getElementById('notificationDropdown');
-            const notificationBadge = document.getElementById('notificationBadge');
-            const notificationList = document.getElementById('notificationList');
-            const noNotifications = document.getElementById('noNotifications');
-            const markAllReadBtn = document.getElementById('markAllReadBtn');
-            const viewAllNotifications = document.getElementById('viewAllNotifications');
-            
-            if (!notificationBtn || !notificationDropdown) return; // Exit if elements don't exist
+                const ids = JSON.parse(localStorage.getItem('mou_expired_bar_seen_ids_v1') || '[]') || [];
+                localStorage.setItem('mou_expired_bar_seen_ids_v1', JSON.stringify(ids.filter(v => String(v) !== key)));
+                const ts = JSON.parse(localStorage.getItem('mou_expired_bar_seen_timestamps_v1') || '{}') || {};
+                delete ts[key];
+                localStorage.setItem('mou_expired_bar_seen_timestamps_v1', JSON.stringify(ts));
+            } catch (_) { /* storage unavailable */ }
+            window.__mouExpiredBarSeenSet = null;
+        }
+        window.removeMouBarSeenId = removeMouBarSeenId;
 
-            // Toggle dropdown - Always refresh notifications when opening to ensure sync across all pages
-            notificationBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                notificationDropdown.classList.toggle('hidden');
-                if (!notificationDropdown.classList.contains('hidden')) {
-                    // Always reload notifications from API to ensure we have the latest from all pages
-                    loadNotifications();
-                }
-            });
-            
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function(e) {
-                if (!notificationBtn.contains(e.target) && !notificationDropdown.contains(e.target)) {
-                    notificationDropdown.classList.add('hidden');
-                }
-            });
-            
-            // Mark all notifications as read
-            markAllReadBtn.addEventListener('click', function() {
-                markAllNotificationsAsRead();
-            });
-            
-            // View all notifications - open modal
-            if (viewAllNotifications && !viewAllNotifications.dataset.listenerAttached) {
-                viewAllNotifications.dataset.listenerAttached = 'true';
-                viewAllNotifications.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    e.stopImmediatePropagation();
-                    if (notificationDropdown) {
-                        notificationDropdown.classList.add('hidden');
-                    }
-                    // Use existing modal function
-                    if (typeof showAllNotificationsModal === 'function') {
-                        showAllNotificationsModal();
-                    }
-                }, true); // Use capture phase to ensure it runs first
-            }
-            
-            // Use API-based notification system instead of localStorage
-            let notifications = [];
-            
-            if (notificationList) {
-                notificationList.addEventListener('click', handleNotificationListClick);
-                notificationList.addEventListener('keydown', handleNotificationListKeydown);
-            }
-            
-            // Get current notifications array
-            function getNotifications() {
-                return notifications;
-            }
-            
-            // Get notification by ID
-            function getNotificationById(id) {
-                return notifications.find(n => n.id == id);
-            }
-            
-            // Check for new notifications and create them
-            async function checkNotifications() {
-                try {
-                    const response = await fetch('api/notifications.php?action=check');
-                    
-                    // Check if response is OK
-                    if (!response.ok) {
-                        const text = await response.text();
-                        console.error('Error checking notifications: HTTP ' + response.status, text);
-                        return;
-                    }
-                    
-                    // Check if response is JSON
-                    const contentType = response.headers.get('content-type');
-                    if (!contentType || !contentType.includes('application/json')) {
-                        const text = await response.text();
-                        console.error('Error checking notifications: Expected JSON but got:', text.substring(0, 200));
-                        return;
-                    }
-                    
-                    const data = await response.json();
-                    if (data.success) {
-                        console.log('Notifications checked:', data);
-                        // Reload notifications after check to update badge and dropdown
-                        await loadNotifications();
-                        await updateNotificationBadge();
-                    }
-                } catch (error) {
-                    console.error('Error checking notifications:', error);
-                }
-            }
-            
-            // Load notifications from API
-            let hasPlayedInitialNotificationSound = false;
-            async function loadNotifications() {
-                try {
-                    const response = await fetch('api/notifications.php');
-                    const data = await response.json();
-                    if (data.notifications) {
-                        console.log('Loaded notifications from API:', data.notifications.length, 'total');
-                        console.log('Notification types:', data.notifications.map(n => ({ type: n.type, related_type: n.related_type, title: n.title })));
-                        
-                        const previousNotificationIds = new Set(notifications.map(n => n.id));
-                        
-                        // Deduplicate MOU notifications: keep only the most recent one for each MOU+type combination
-                        const mouNotificationMap = new Map();
-                        const otherNotifications = [];
-                        
-                        data.notifications.forEach(notif => {
-                            if (notif.related_type === 'mou_moa' && notif.related_id) {
-                                // Create a unique key for MOU notifications: related_id + type
-                                const key = `${notif.related_id}_${notif.type}`;
-                                
-                                if (!mouNotificationMap.has(key)) {
-                                    mouNotificationMap.set(key, notif);
-                                } else {
-                                    // Keep the most recent one
-                                    const existing = mouNotificationMap.get(key);
-                                    const existingDate = new Date(existing.created_at);
-                                    const currentDate = new Date(notif.created_at);
-                                    
-                                    if (currentDate > existingDate) {
-                                        mouNotificationMap.set(key, notif);
-                                    }
-                                }
-                            } else {
-                                // Keep ALL non-MOU notifications as-is (schedules, events, etc.)
-                                // This ensures all notifications from all pages are shown
-                                otherNotifications.push(notif);
-                            }
-                        });
-                        
-                        // Combine deduplicated MOU notifications with ALL other notifications
-                        // This ensures schedules, events, and all other notification types are included
-                        notifications = [...Array.from(mouNotificationMap.values()), ...otherNotifications];
-                        
-                        console.log('After processing - MOU notifications:', mouNotificationMap.size, 'Other notifications:', otherNotifications.length);
-                        console.log('Total notifications to display:', notifications.length);
-                        
-                        // Sort by created_at (most recent first)
-                        notifications.sort((a, b) => {
-                            const dateA = new Date(a.created_at);
-                            const dateB = new Date(b.created_at);
-                            return dateB - dateA;
-                        });
-                        
-                        updateNotificationDisplay();
-                        updateNotificationBadge();
-                        
-                        // Show notification bars for expired MOU notifications
-                        const newNotifications = notifications.filter(n => !previousNotificationIds.has(n.id));
-                        const expiredMouNotifications = newNotifications.filter(n =>
-                            n.type === 'mou_expired' &&
-                            n.related_type === 'mou_moa'
-                        );
-                        
-                        // Play sound for new MOU/MOA notifications (including expired)
-                        // Only pass new notifications to avoid re-playing sounds for existing notifications.
-                        // Also skip sound on very first page load to avoid a beep when simply opening the page.
-                        if (hasPlayedInitialNotificationSound && newNotifications.length > 0) {
-                            if (window.checkAndPlayMouNotificationSound) {
-                                window.checkAndPlayMouNotificationSound(newNotifications);
-                            } else if (window.NotificationSound && window.NotificationSound.checkAndPlay) {
-                                // Fallback to direct call if wrapper not available
-                                window.NotificationSound.checkAndPlay(newNotifications);
-                            }
-                        }
-                        
-                        expiredMouNotifications.forEach(notif => {
-                            if (typeof showMouNotificationBar === 'function') {
-                                showMouNotificationBar(notif);
-                            }
-                        });
-                        
-                        // On first load, show all expired MOU notifications (no sound on first open)
-                        if (previousNotificationIds.size === 0) {
-                            const allExpiredMouNotifications = notifications.filter(n =>
-                                n.type === 'mou_expired' &&
-                                n.related_type === 'mou_moa'
-                            );
-                            
-                            // Play sound for initial expired MOU notifications
-                            if (allExpiredMouNotifications.length > 0) {
-                                // We no longer auto-play sound on first page load to avoid
-                                // beeping every time the user opens the page.
-                            }
-                            
-                            allExpiredMouNotifications.forEach((notif) => {
-                                if (notif.id != null && typeof removeMouBarSeenId === 'function') {
-                                    removeMouBarSeenId(notif.id);
-                                }
-                                if (typeof showMouNotificationBar === 'function') {
-                                    showMouNotificationBar(notif);
-                                }
-                            });
-                        }
-                        
-                        // Mark that we've handled the first load
-                        hasPlayedInitialNotificationSound = true;
-                    }
-                } catch (error) {
-                    console.error('Error loading notifications:', error);
-                }
-            }
-            
-            // Get unread count
-            async function updateNotificationBadge() {
-                try {
-                    // Get badge element dynamically to avoid scope issues
-                    const badge = document.getElementById('notificationBadge');
-                    
-                    const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-                    if (!enabled) {
-                        if (badge) {
-                            badge.classList.add('hidden');
-                        }
-                        return;
-                    }
-
-                    const response = await fetch('api/notifications.php?action=count');
-                    if (!response.ok) {
-                        console.error('Failed to get notification count:', response.status, response.statusText);
-                        return;
-                    }
-                    const data = await response.json();
-                    const count = data.count || 0;
-                    
-                    if (badge) {
-                        if (count > 0) {
-                            badge.textContent = count > 99 ? '99+' : count;
-                            badge.classList.remove('hidden');
-                            console.log('Notification badge updated:', count, 'unread notifications');
-                        } else {
-                            badge.classList.add('hidden');
-                            console.log('Notification badge hidden: no unread notifications');
-                        }
-                    } else {
-                        console.warn('Notification badge element not found');
-                    }
-                } catch (error) {
-                    console.error('Error updating notification badge:', error);
-                }
-            }
-            
-            // Update notification display - EXACT COPY FROM documents.php
-            function updateNotificationDisplay() {
-                if (!notificationList) return;
-                
-                if (notifications.length === 0) {
-                    if (noNotifications) {
-                        noNotifications.classList.remove('hidden');
-                    }
-                    notificationList.innerHTML = '';
-                    return;
-                }
-                
-                if (noNotifications) {
-                    noNotifications.classList.add('hidden');
-                }
-                
-                console.log('Updating notification display with', notifications.length, 'notifications');
-                console.log('Notification breakdown:', {
-                    mou: notifications.filter(n => n.related_type === 'mou_moa').length,
-                    schedule: notifications.filter(n => n.related_type === 'schedule').length,
-                    event: notifications.filter(n => n.related_type === 'event').length,
-                    other: notifications.filter(n => !n.related_type || (n.related_type !== 'mou_moa' && n.related_type !== 'schedule' && n.related_type !== 'event')).length
-                });
-                
-                // Display ALL notifications from ALL pages - no filtering
-                // This ensures MOU, schedule, event, and all other notification types are shown
-                notificationList.innerHTML = notifications.map(notif => {
-                    const timeAgo = getTimeAgo(notif.created_at);
-                    const icon = getNotificationIcon(notif.type);
-                    const bgColor = getNotificationBgColor(notif.type);
-                    const targetUrl = getNotificationUrl(notif);
-                    const urlAttribute = targetUrl ? ` data-url="${encodeURIComponent(targetUrl)}"` : '';
-                    const relatedTypeAttr = notif.related_type ? ` data-related-type="${notif.related_type}"` : '';
-                    const relatedIdAttr = notif.related_id ? ` data-related-id="${notif.related_id}"` : '';
-                    const isMouNotification = notif.related_type === 'mou_moa';
-                    const isConfirmed = notif.is_confirmed || false;
-                    
-                    // Show confirmation buttons for MOU notifications that haven't been confirmed (same as dashboard)
-                    let confirmationButtons = '';
-                    if (isMouNotification && !isConfirmed) {
-                        confirmationButtons = `
-                            <div class="mt-3 flex gap-2">
-                                <button onclick="event.stopPropagation(); confirmMouRenewal(${notif.id}, 'renewed', ${notif.related_id})" 
-                                        class="px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-sm">check_circle</span>
-                                    Renewed
-                                </button>
-                                <button onclick="event.stopPropagation(); confirmMouRenewal(${notif.id}, 'not_renewed', ${notif.related_id})" 
-                                        class="px-3 py-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-sm">cancel</span>
-                                    Not Renewed
-                                </button>
-                            </div>
-                        `;
-                    } else if (isMouNotification && isConfirmed) {
-                        const statusText = notif.mou_renewal_status === 'renewed' ? 'Renewed' : 'Not Renewed';
-                        const statusColor = notif.mou_renewal_status === 'renewed' ? 'text-green-500' : 'text-red-500';
-                        confirmationButtons = `
-                            <div class="mt-2">
-                                <p class="text-xs ${statusColor} font-medium flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-sm">${notif.mou_renewal_status === 'renewed' ? 'check_circle' : 'cancel'}</span>
-                                    Status: ${statusText}
-                                </p>
-                            </div>
-                        `;
-                    }
-                    
-                    const actionHint = targetUrl && !isMouNotification ? '<p class="text-xs text-primary mt-2 font-semibold flex items-center gap-1">Open related record<span class="material-symbols-outlined text-sm">arrow_outward</span></p>' : '';
-                    // All notifications should be clickable, including unconfirmed MOU notifications
-                    const clickableClass = 'cursor-pointer';
-                    
-                    return `
-                        <div class="p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 ${clickableClass} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background-dark ${notif.is_read ? 'opacity-60' : ''}" 
-                             role="button" tabindex="0" data-id="${notif.id}" data-notification-id="${notif.id}"${relatedTypeAttr}${relatedIdAttr}${urlAttribute}>
-                            <div class="flex items-start gap-3">
-                                <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-medium text-gray-900 dark:text-white">${escapeHtml(notif.title)}</p>
-                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
-                                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">${timeAgo}</p>
-                                    ${actionHint}
-                                    ${confirmationButtons}
-                                </div>
-                                ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            
-            function handleNotificationListClick(event) {
-                // Check if clicked on a button (including confirmation buttons)
-                const clickedButton = event.target.closest('button');
-                if (clickedButton && (clickedButton.textContent.includes('Renewed') || clickedButton.textContent.includes('Not Renewed'))) {
-                    // Let the button's onclick handler handle it (it has event.stopPropagation())
-                    return;
-                }
-                
-                // Check if clicked on a button
-                const renewBtn = event.target.closest('.renew-mou-btn');
-                const renewedBtn = event.target.closest('.renewed-mou-btn');
-                
-                if (renewBtn) {
-                    event.stopPropagation();
-                    event.preventDefault();
-                    const notificationId = renewBtn.getAttribute('data-notification-id');
-                    const entryId = renewBtn.getAttribute('data-entry-id');
-                    console.log('Renew button clicked:', { notificationId, entryId, btn: renewBtn });
-                    
-                    if (!entryId) {
-                        console.error('Entry ID not found in button data attributes');
-                        alert('Error: Entry ID not found');
-                        return;
-                    }
-                    
-                    if (window.handleRenewMou) {
-                        console.log('Calling handleRenewMou');
-                        window.handleRenewMou(notificationId, entryId);
-                    } else {
-                        console.error('handleRenewMou function not found on window object');
-                        console.log('Available window functions:', Object.keys(window).filter(k => k.includes('handle') || k.includes('Renew')));
-                        alert('Error: Renew function not available. Please refresh the page.');
-                    }
-                    return;
-                }
-                
-                if (renewedBtn) {
-                    event.stopPropagation();
-                    event.preventDefault();
-                    const notificationId = renewedBtn.getAttribute('data-notification-id');
-                    console.log('Renewed button clicked:', { notificationId, btn: renewedBtn });
-                    
-                    if (!notificationId) {
-                        console.error('Notification ID not found in button data attributes');
-                        alert('Error: Notification ID not found');
-                        return;
-                    }
-                    
-                    if (window.handleMouRenewed) {
-                        console.log('Calling handleMouRenewed');
-                        window.handleMouRenewed(notificationId);
-                    } else {
-                        console.error('handleMouRenewed function not found on window object');
-                        console.log('Available window functions:', Object.keys(window).filter(k => k.includes('handle') || k.includes('Renew')));
-                        alert('Error: Renewed function not available. Please refresh the page.');
-                    }
-                    return;
-                }
-                
-                const target = event.target.closest('[data-notification-id]');
-                if (!target) return;
-                event.preventDefault();
-                handleNotificationSelection(target);
-            }
-            
-            function handleNotificationListKeydown(event) {
-                if (event.key !== 'Enter' && event.key !== ' ') return;
-                const target = event.target.closest('[data-notification-id]');
-                if (!target) return;
-                event.preventDefault();
-                handleNotificationSelection(target);
-            }
-            
-            async function handleNotificationSelection(element) {
-                const notificationId = Number(element.dataset.notificationId);
-                if (!notificationId) return;
-                
-                await markNotificationAsRead(notificationId);
-                
-                const relatedType = element.dataset.relatedType;
-                const relatedId = element.dataset.relatedId;
-                
-                if (relatedType === 'mou_moa' && relatedId) {
-                    if (notificationDropdown) {
-                        notificationDropdown.classList.add('hidden');
-                    }
-                    
-                    // Open the modal directly if we're already on the mou-moa page
-                    if (typeof window.showMouDetails === 'function') {
-                        // Fetch the entry and open modal
-                        (async function() {
-                            try {
-                                const response = await fetch(`api/mou-moa.php?action=get&id=${relatedId}`);
-                                const result = await response.json();
-                                
-                                if (result.success && result.data) {
-                                    window.showMouDetails(result.data);
-                                    
-                                    // Ensure modal is visible
-                                    const modal = document.getElementById('mouDetailsModal');
-                                    if (modal) {
-                                        modal.classList.remove('hidden');
-                                        modal.style.display = 'flex';
-                                    }
-                                    
-                                    // Highlight the entry
-                                    if (typeof highlightEntry === 'function') {
-                                        highlightEntry(parseInt(relatedId));
-                                    }
-                                }
-                            } catch (error) {
-                                console.error('Error loading entry:', error);
-                                // Fallback: navigate to URL
-                                window.location.href = `mou-moa.php?entry=${relatedId}`;
-                            }
-                        })();
-                    } else {
-                        // Fallback: navigate to URL with entry parameter
-                        window.location.href = `mou-moa.php?entry=${relatedId}`;
-                    }
-                    return;
-                }
-                
-                const targetUrl = decodeUrlAttribute(element.dataset.url);
-                if (targetUrl) {
-                    if (notificationDropdown) {
-                        notificationDropdown.classList.add('hidden');
-                    }
-                    window.location.href = targetUrl;
-                }
-            }
-            
-            // Mark notification as read
-            window.markNotificationAsRead = async function(id) {
-                try {
-                    const response = await fetch(`api/notifications.php?id=${id}`, {
-                        method: 'PUT'
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        const notif = notifications.find(n => n.id === id);
-                        if (notif) {
-                            notif.is_read = true;
-                            updateNotificationDisplay();
-                            updateNotificationBadge();
-                        }
-                        return true;
-                    }
-                    return false;
-                } catch (error) {
-                    console.error('Error marking notification as read:', error);
-                    return false;
-                }
-            };
-            
-            // Mark all notifications as read
-            async function markAllNotificationsAsRead() {
-                try {
-                    const response = await fetch('api/notifications.php', {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ action: 'mark_all_read' })
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        notifications.forEach(n => n.is_read = true);
-                        if (typeof updateNotificationDisplay === 'function') {
-                            updateNotificationDisplay();
-                        }
-                        if (typeof updateNotificationBadge === 'function') {
-                            updateNotificationBadge();
-                        }
-                        return true;
-                    }
-                    return false;
-                } catch (error) {
-                    console.error('Error marking all as read:', error);
-                    return false;
-                }
-            }
-            
-            // Helper functions
-            function escapeHtml(text) {
-                const div = document.createElement('div');
-                div.textContent = text;
-                return div.innerHTML;
-            }
-            
-            function getTimeAgo(dateString) {
-                const date = new Date(dateString);
-                const now = new Date();
-                const diffInSeconds = Math.floor((now - date) / 1000);
-                
-                if (diffInSeconds < 60) return 'Just now';
-                if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-                if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-                if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-                return date.toLocaleDateString();
-            }
-            
-            function getNotificationIcon(type) {
-                const icons = {
-                    'mou_expiring': 'schedule',
-                    'mou_expired': 'warning',
-                    'event_upcoming': 'event',
-                    'event_today': 'today',
-                    'system': 'info'
-                };
-                return icons[type] || 'notifications';
-            }
-            
-            function getNotificationBgColor(type) {
-                const colors = {
-                    'mou_expiring': 'bg-yellow-500',
-                    'mou_expired': 'bg-red-500',
-                    'event_upcoming': 'bg-blue-500',
-                    'event_today': 'bg-green-500',
-                    'system': 'bg-gray-500'
-                };
-                return colors[type] || 'bg-gray-500';
-            }
-            
-            function getNotificationUrl(notif) {
-                if (!notif || !notif.related_type || !notif.related_id) {
-                    return '';
-                }
-                
-                const encodedId = encodeURIComponent(notif.related_id);
-                
-                if (notif.related_type === 'mou_moa') {
-                    return `mou-moa.php?entry=${encodedId}`;
-                }
-                
-                if (notif.related_type === 'event') {
-                    return `events-activities.php?event=${encodedId}`;
-                }
-                
-                if (notif.related_type === 'schedule') {
-                    return `scheduler.php`;
-                }
-                
-                return '';
-            }
-            
-            function decodeUrlAttribute(value) {
-                if (!value) return '';
-                try {
-                    return decodeURIComponent(value);
-                } catch (error) {
-                    console.warn('Unable to decode notification URL attribute:', error);
-                    return value;
-                }
-            }
-            
-            /**
-             * Show Facebook-style notification bar in lower right corner
-             * @param {Object} notification - Notification object
-             */
-            function showMouNotificationBar(notification) {
-                // Check if user has disabled notification bars
-                const barsEnabled = localStorage.getItem('notification_bars_enabled') !== 'false';
-                if (!barsEnabled) {
-                    console.log('Notification bars are disabled');
-                    return;
-                }
-
-                if (!notification || !notification.id) {
-                    console.error('Invalid notification object:', notification);
-                    return;
-                }
-
-                // For expired MOUs: Always show if notification exists (not yet renewed)
-                if (notification?.type === 'mou_expired' && notification?.id != null) {
-                    if (!shouldShowMouExpiredBar(notification.id)) {
-                        console.log('Notification bar blocked for notification ID:', notification.id);
-                        return;
-                    }
-                }
-                
-                // Play sound when notification bar appears for MOU/MOA notifications
-                const isMouNotification = (notification.type === 'mou_expiring' || notification.type === 'mou_expired');
-                if (isMouNotification) {
-                    console.log('[MOU Notification Bar] Playing sound for notification:', notification.id, notification.type, 'related_type:', notification.related_type);
-                    
-                    // Check if this notification has already played sound
-                    const hasPlayedSound = window.NotificationSound && 
-                                         window.NotificationSound._hasPlayedSound && 
-                                         window.NotificationSound._hasPlayedSound(notification.id);
-                    
-                    if (!hasPlayedSound) {
-                        // Directly call play function - bypass filter since we know it's a MOU notification
-                        if (window.NotificationSound && window.NotificationSound.play) {
-                            console.log('[MOU Notification Bar] Directly calling NotificationSound.play()');
-                            window.NotificationSound.play();
-                            
-                            // Mark this notification as having played sound
-                            if (window.NotificationSound._markAsPlayed) {
-                                window.NotificationSound._markAsPlayed(notification.id);
-                            }
-                        } else if (window.NotificationSound && window.NotificationSound.checkAndPlay) {
-                            console.log('[MOU Notification Bar] Calling NotificationSound.checkAndPlay');
-                            window.NotificationSound.checkAndPlay([notification]);
-                        } else if (window.checkAndPlayMouNotificationSound) {
-                            console.log('[MOU Notification Bar] Calling checkAndPlayMouNotificationSound wrapper');
-                            window.checkAndPlayMouNotificationSound([notification]);
-                        } else {
-                            console.warn('[MOU Notification Bar] NotificationSound not available!');
-                        }
-                    } else {
-                        console.log('[MOU Notification Bar] Sound already played for notification:', notification.id);
-                    }
-                } else {
-                    console.log('[MOU Notification Bar] Not a MOU notification:', notification.type, notification.related_type);
-                }
-                
-                console.log('Showing notification bar for:', notification.title, 'ID:', notification.id);
-
-                // One-at-a-time queue for MOU bars (swipe right to dismiss)
-                if (!window.__mouBarQueue) window.__mouBarQueue = [];
-                if (!window.__mouBarShowing) window.__mouBarShowing = false;
-                if (!window.__mouBarEnqueuedIds) window.__mouBarEnqueuedIds = new Set();
-
-                // Prevent duplicates within a single page load
-                if (notification && notification.id != null && window.__mouBarEnqueuedIds.has(notification.id)) {
-                    return;
-                }
-                if (notification && notification.id != null) {
-                    window.__mouBarEnqueuedIds.add(notification.id);
-                }
-
-                window.__mouBarQueue.push(notification);
-                renderNextMouNotificationBar();
-            }
-
-            function getMouExpiredBarSeenSet() {
-                if (!window.__mouExpiredBarSeenSet) {
-                    let ids = [];
-                    try {
-                        const raw = localStorage.getItem('mou_expired_bar_seen_ids_v1');
-                        if (raw) ids = JSON.parse(raw) || [];
-                    } catch (_) {
-                        ids = [];
-                    }
-                    window.__mouExpiredBarSeenSet = new Set((ids || []).map(v => String(v)));
-                }
-                return window.__mouExpiredBarSeenSet;
-            }
-
-            function shouldShowMouExpiredBar(notificationId) {
-                if (notificationId == null) return true;
-                
-                // For expired MOUs: Always show if notification exists (not yet renewed)
-                // Check if notification still exists in current notifications
-                try {
-                    const currentNotifications = getNotifications();
-                    if (currentNotifications && Array.isArray(currentNotifications) && currentNotifications.length > 0) {
-                        const notificationExists = currentNotifications.some(
-                            n => n.id == notificationId && n.type === 'mou_expired' && n.related_type === 'mou_moa'
-                        );
-                        
-                        if (notificationExists) {
-                            // Notification exists = MOU is still expired and not renewed
-                            // Always show it, clear localStorage so it can show again
-                            removeMouBarSeenId(notificationId);
-                            return true;
-                        } else {
-                            // Notification no longer exists (was renewed/deleted)
-                            removeMouBarSeenId(notificationId);
-                            return false;
-                        }
-                    }
-                } catch (_) {
-                    // If getNotifications fails, allow showing (will be verified when loaded)
-                }
-                
-                // If notifications not loaded yet, allow showing (expired MOUs should persist until renewed)
-                return true;
-            }
-
-            function markMouExpiredBarSeen(notificationId) {
-                if (notificationId == null) return;
-                const set = getMouExpiredBarSeenSet();
-                set.add(String(notificationId));
-                try {
-                    localStorage.setItem('mou_expired_bar_seen_ids_v1', JSON.stringify(Array.from(set)));
-                    // Store timestamp for cleanup purposes
-                    try {
-                        const raw = localStorage.getItem('mou_expired_bar_seen_timestamps_v1');
-                        const timestamps = raw ? JSON.parse(raw) : {};
-                        timestamps[String(notificationId)] = Date.now();
-                        localStorage.setItem('mou_expired_bar_seen_timestamps_v1', JSON.stringify(timestamps));
-                    } catch (_) {
-                        // ignore timestamp storage failures
-                    }
-                } catch (_) {
-                    // ignore storage failures
-                }
-            }
-
-            /**
-             * Clean up stale notification IDs from localStorage
-             * Removes IDs that no longer exist in the current notifications
-             */
-            function cleanupStaleMouBarSeenIds(currentNotifications) {
-                if (!currentNotifications || !Array.isArray(currentNotifications)) return;
-                
-                const seenSet = getMouExpiredBarSeenSet();
-                if (seenSet.size === 0) return;
-                
-                // Get all current expired MOU notification IDs
-                const currentExpiredMouIds = new Set(
-                    currentNotifications
-                        .filter(n => n.type === 'mou_expired' && n.related_type === 'mou_moa' && n.id != null)
-                        .map(n => String(n.id))
-                );
-                
-                // Remove IDs that no longer exist
-                let hasChanges = false;
-                const idsToRemove = [];
-                seenSet.forEach(id => {
-                    if (!currentExpiredMouIds.has(id)) {
-                        idsToRemove.push(id);
-                        hasChanges = true;
-                    }
-                });
-                
-                if (hasChanges) {
-                    idsToRemove.forEach(id => seenSet.delete(id));
-                    try {
-                        localStorage.setItem('mou_expired_bar_seen_ids_v1', JSON.stringify(Array.from(seenSet)));
-                        // Reset the cached set so it reloads on next access
-                        window.__mouExpiredBarSeenSet = null;
-                    } catch (_) {
-                        // ignore storage failures
-                    }
-                }
-            }
-
-            /**
-             * Clean up old localStorage entries (older than 90 days)
-             * This prevents localStorage from growing indefinitely
-             */
-            function cleanupOldMouBarSeenIds() {
-                try {
-                    // Store timestamps with IDs to track when they were added
-                    const raw = localStorage.getItem('mou_expired_bar_seen_timestamps_v1');
-                    if (!raw) return;
-                    
-                    const timestamps = JSON.parse(raw) || {};
-                    const ninetyDaysAgo = Date.now() - (90 * 24 * 60 * 60 * 1000);
-                    
-                    let hasChanges = false;
-                    const idsToRemove = [];
-                    
-                    Object.keys(timestamps).forEach(id => {
-                        if (timestamps[id] < ninetyDaysAgo) {
-                            idsToRemove.push(id);
-                            delete timestamps[id];
-                            hasChanges = true;
-                        }
-                    });
-                    
-                    if (hasChanges) {
-                        // Remove from seen set
-                        const seenSet = getMouExpiredBarSeenSet();
-                        idsToRemove.forEach(id => seenSet.delete(id));
-                        
-                        localStorage.setItem('mou_expired_bar_seen_ids_v1', JSON.stringify(Array.from(seenSet)));
-                        localStorage.setItem('mou_expired_bar_seen_timestamps_v1', JSON.stringify(timestamps));
-                        window.__mouExpiredBarSeenSet = null;
-                    }
-                } catch (_) {
-                    // ignore storage failures
-                }
-            }
-
-            /**
-             * Remove notification ID from localStorage when MOU is renewed
-             */
-            function removeMouBarSeenId(notificationId) {
-                if (notificationId == null) return;
-                const set = getMouExpiredBarSeenSet();
-                if (set.has(String(notificationId))) {
-                    set.delete(String(notificationId));
-                    try {
-                        localStorage.setItem('mou_expired_bar_seen_ids_v1', JSON.stringify(Array.from(set)));
-                        // Also remove from timestamps if it exists
-                        try {
-                            const raw = localStorage.getItem('mou_expired_bar_seen_timestamps_v1');
-                            if (raw) {
-                                const timestamps = JSON.parse(raw) || {};
-                                delete timestamps[String(notificationId)];
-                                localStorage.setItem('mou_expired_bar_seen_timestamps_v1', JSON.stringify(timestamps));
-                            }
-                        } catch (_) {
-                            // ignore timestamp cleanup failures
-                        }
-                        window.__mouExpiredBarSeenSet = null;
-                    } catch (_) {
-                        // ignore storage failures
-                    }
-                }
-            }
-            
-            function getOrCreateMouNotificationContainer() {
-                let container = document.getElementById('mouNotificationBarsContainer');
-                if (!container) {
-                    container = document.createElement('div');
-                    container.id = 'mouNotificationBarsContainer';
-                    container.className = 'fixed bottom-4 right-4 z-[10000] flex flex-col items-end max-w-sm';
-                    document.body.appendChild(container);
-                }
-                return container;
-            }
-
-            function buildMouNotificationCard(notification) {
-                const card = document.createElement('div');
-                const notificationId = 'mou-notif-' + (notification?.id ?? 'unknown') + '-' + Date.now();
-                card.id = notificationId;
-                card.dataset.notificationId = notification?.id != null ? String(notification.id) : '';
-                card.dataset.notificationType = notification?.type || '';
-
-                const isExpired = notification?.type === 'mou_expired';
-                const bgColor = isExpired ? 'bg-red-500' : 'bg-yellow-500';
-                const icon = isExpired ? 'warning' : 'schedule';
-                const iconColor = isExpired ? 'text-red-50' : 'text-yellow-50';
-
-                card.className = `${bgColor} text-white rounded-lg p-4 transform transition-all duration-300 translate-x-full opacity-0 mou-notification-card`;
-                card.style.minWidth = '320px';
-                card.style.maxWidth = '400px';
-                card.style.zIndex = 10001;
-                card.setAttribute('data-related-type', notification?.related_type || '');
-                card.setAttribute('data-related-id', notification?.related_id || '');
-
-                card.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0 w-10 h-10 rounded-full ${isExpired ? 'bg-red-600' : 'bg-yellow-600'} flex items-center justify-center">
-                            <span class="material-symbols-outlined ${iconColor}">${icon}</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <h4 class="font-semibold text-sm mb-1 line-clamp-1">${escapeHtml(notification?.title || 'MOU/MOA Notification')}</h4>
-                            <p class="text-xs opacity-90 line-clamp-2">${escapeHtml(notification?.message || '')}</p>
-                            <p class="text-xs opacity-75 mt-1">${getTimeAgo(notification?.created_at)}</p>
-                            <p class="text-[11px] opacity-80 mt-2">Drag right to dismiss</p>
-                        </div>
-                        <button onclick="removeNotificationPaper(this)" 
-                                class="flex-shrink-0 text-white hover:text-gray-200 transition-colors opacity-70 hover:opacity-100 z-10 relative">
-                            <span class="material-symbols-outlined text-sm">close</span>
-                        </button>
-                    </div>
-                `;
-
-                // Click to open MOU/MOA Details modal (unless it was a drag)
-                if (notification?.related_id && notification?.related_type === 'mou_moa') {
-                    card.addEventListener('click', function(e) {
-                        // Don't trigger if it was a drag/swipe
-                        if (card.dataset.suppressClick === '1') return;
-                        // Don't trigger if clicking on a button
-                        if (e.target.closest('button')) return;
-
-                        // Fetch the entry and open the modal
-                        (async function() {
-                            try {
-                                const response = await fetch(`api/mou-moa.php?action=get&id=${notification.related_id}`);
-                                const result = await response.json();
-                                
-                                if (result.success && result.data) {
-                                    // Open the modal using the correct function
-                                    if (typeof window.showMouDetails === 'function') {
-                                        window.showMouDetails(result.data);
-                                        
-                                        // Ensure modal is visible
-                                        const modal = document.getElementById('mouDetailsModal');
-                                        if (modal) {
-                                            modal.classList.remove('hidden');
-                                            modal.style.display = 'flex';
-                                        }
-                                        
-                                        // Highlight the entry
-                                        if (typeof highlightEntry === 'function') {
-                                            highlightEntry(parseInt(notification.related_id));
-                                        }
-                                    } else {
-                                        // Fallback: navigate to URL
-                                        window.location.href = `mou-moa.php?entry=${notification.related_id}`;
-                                    }
-                                } else {
-                                    console.error('Failed to load entry:', result.error);
-                                    // Fallback: navigate to URL
-                                    window.location.href = `mou-moa.php?entry=${notification.related_id}`;
-                                }
-                            } catch (error) {
-                                console.error('Error loading entry:', error);
-                                // Fallback: navigate to URL
-                                window.location.href = `mou-moa.php?entry=${notification.related_id}`;
-                            }
-                        })();
-                        
-                        // Once opened, move to the next queued notification
-                        dismissCurrentMouNotificationBar(card, { animate: false });
-                    });
-                }
-
-                attachSwipeToDismiss(card);
-                return card;
-            }
-
-            function renderNextMouNotificationBar() {
-                if (!window.__mouBarQueue || window.__mouBarQueue.length === 0) {
-                    const existing = document.getElementById('mouNotificationBarsContainer');
-                    if (existing && existing.children.length === 0) existing.remove();
-                    return;
-                }
-                if (window.__mouBarShowing) return;
-
-                const container = getOrCreateMouNotificationContainer();
-                // Ensure only one card is visible at a time
-                container.innerHTML = '';
-
-                const next = window.__mouBarQueue.shift();
-                const card = buildMouNotificationCard(next);
-                container.appendChild(card);
-                window.__mouBarShowing = true;
-
-                // Animate in
-                setTimeout(() => {
-                    card.classList.remove('translate-x-full');
-                    card.style.transform = 'translateX(0)';
-                    card.style.opacity = '1';
-                }, 50);
-            }
-
-            function dismissCurrentMouNotificationBar(card, { animate = true } = {}) {
-                const container = document.getElementById('mouNotificationBarsContainer');
-                const el = card || (container ? container.querySelector('.mou-notification-card') : null);
-                if (!el) {
-                    window.__mouBarShowing = false;
-                    renderNextMouNotificationBar();
-                    return;
-                }
-
-                // Mark "mou_expired" notifications as seen so they can be queued once per browser (unless storage is cleared)
-                if (el.dataset.notificationType === 'mou_expired' && el.dataset.notificationId) {
-                    markMouExpiredBarSeen(el.dataset.notificationId);
-                }
-
-                if (!animate) {
-                    el.remove();
-                    window.__mouBarShowing = false;
-                    if (container && container.children.length === 0 && (!window.__mouBarQueue || window.__mouBarQueue.length === 0)) {
-                        container.remove();
-                    }
-                    renderNextMouNotificationBar();
-                    return;
-                }
-
-                el.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
-                el.style.transform = `translateX(${Math.max(el.offsetWidth, 360) + 80}px)`;
-                el.style.opacity = '0';
-                setTimeout(() => {
-                    if (el.parentElement) el.remove();
-                    window.__mouBarShowing = false;
-                    if (container && container.children.length === 0 && (!window.__mouBarQueue || window.__mouBarQueue.length === 0)) {
-                        container.remove();
-                    }
-                    renderNextMouNotificationBar();
-                }, 260);
-            }
-
-            function attachSwipeToDismiss(card) {
-                let startX = 0;
-                let currentX = 0;
-                let dragging = false;
-                let moved = false;
-
-                const onPointerDown = (e) => {
-                    // Ignore right-click / non-primary mouse button
-                    if (e.pointerType === 'mouse' && e.button !== 0) return;
-                    // Don't start swipe from the close button
-                    if (e.target.closest('button')) return;
-
-                    dragging = true;
-                    moved = false;
-                    startX = e.clientX;
-                    currentX = 0;
-                    card.classList.add('mou-dragging');
-                    card.dataset.suppressClick = '0';
-                    try { card.setPointerCapture(e.pointerId); } catch (_) {}
-                };
-
-                const onPointerMove = (e) => {
-                    if (!dragging) return;
-                    const dx = e.clientX - startX;
-                    currentX = Math.max(0, dx); // only allow dragging to the right
-                    // Only consider it a "move" if moved more than 20px to avoid suppressing legitimate clicks
-                    if (currentX > 20) moved = true;
-
-                    const rotate = Math.min(6, currentX / 40); // subtle
-                    const opacity = Math.max(0.2, 1 - currentX / 320);
-                    card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
-                    card.style.opacity = String(opacity);
-                };
-
-                const finish = () => {
-                    card.classList.remove('mou-dragging');
-                    const threshold = Math.min(140, (card.offsetWidth || 320) * 0.35);
-                    if (currentX >= threshold) {
-                        card.dataset.suppressClick = '1';
-                        dismissCurrentMouNotificationBar(card, { animate: true });
-                        return;
-                    }
-                    // Snap back
-                    card.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
-                    card.style.transform = 'translateX(0)';
-                    card.style.opacity = '1';
-                    // Only suppress click if there was significant movement (more than 20px)
-                    if (moved && currentX > 20) {
-                        card.dataset.suppressClick = '1';
-                        setTimeout(() => { card.dataset.suppressClick = '0'; }, 250);
-                    } else {
-                        // Clear suppress flag immediately for small movements
-                        card.dataset.suppressClick = '0';
-                    }
-                };
-
-                const onPointerUp = (e) => {
-                    if (!dragging) return;
-                    dragging = false;
-                    try { card.releasePointerCapture(e.pointerId); } catch (_) {}
-                    finish();
-                };
-
-                const onPointerCancel = () => {
-                    if (!dragging) return;
-                    dragging = false;
-                    finish();
-                };
-
-                card.addEventListener('pointerdown', onPointerDown);
-                card.addEventListener('pointermove', onPointerMove);
-                card.addEventListener('pointerup', onPointerUp);
-                card.addEventListener('pointercancel', onPointerCancel);
-            }
-            
-            /**
-             * Remove notification paper with animation
-             */
-            function removeNotificationPaper(button) {
-                const card = button.closest('.mou-notification-card');
-                dismissCurrentMouNotificationBar(card, { animate: true });
-            }
-            
-            // Make removeNotificationPaper globally accessible
-            window.removeNotificationPaper = removeNotificationPaper;
-            
-            // Highlight entry in table
-            function highlightEntry(entryId) {
-                // Try to find checkbox with both string and number ID
-                let checkbox = document.querySelector(`.row-checkbox[data-id="${entryId}"]`);
-                if (!checkbox) {
-                    // Try with the other type (string vs number)
-                    const altId = typeof entryId === 'string' ? parseInt(entryId) : entryId.toString();
-                    checkbox = document.querySelector(`.row-checkbox[data-id="${altId}"]`);
-                }
-                
-                if (checkbox) {
-                    const row = checkbox.closest('tr');
-                    if (row) {
-                        // Scroll to the row
-                        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        
-                        // Highlight the row temporarily
-                        row.classList.add('bg-yellow-100', 'dark:bg-yellow-900/20');
-                        setTimeout(() => {
-                            row.classList.remove('bg-yellow-100', 'dark:bg-yellow-900/20');
-                        }, 3000);
-                    }
-                }
-            }
-            
-            async function refreshNotificationIndicators() {
-                try {
-                    await checkNotifications();
-                    // Reload notifications after checking to show newly created ones
-                    await loadNotifications();
-                    await updateNotificationBadge();
-                } catch (error) {
-                    console.error('Error refreshing notification indicators:', error);
-                }
-            }
-            
-            // Make loadNotifications, checkNotifications, and updateNotificationBadge globally accessible
-            window.loadNotifications = loadNotifications;
-            window.checkNotifications = checkNotifications;
-            window.updateNotificationBadge = updateNotificationBadge;
-            
-            // Confirm MOU renewal function (same as dashboard)
-            window.confirmMouRenewal = async function(notificationId, renewalStatus, entryId) {
-                // For "renewed": open the MOU/MOA renew flow (edit sign date + term) instead of immediately confirming.
-                if (renewalStatus === 'renewed') {
-                    if (typeof window.openMouRenewalFlow === 'function') {
-                        window.openMouRenewalFlow(notificationId, entryId);
-                    } else {
-                        if (!entryId) {
-                            alert('Error: missing MOU/MOA entry id for renewal.');
-                            return;
-                        }
-                        window.location.href = `mou-moa.php?entry=${encodeURIComponent(entryId)}&renew=1&notif=${encodeURIComponent(notificationId)}`;
-                    }
-                    return;
-                }
-                try {
-                    const response = await fetch('api/notifications.php', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            action: 'confirm_mou_renewal',
-                            notification_id: notificationId,
-                            renewal_status: renewalStatus
-                        })
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        // Reload notifications to update the display
-                        await loadNotifications();
-                        await updateNotificationBadge();
-                    } else {
-                        console.error('Failed to confirm MOU renewal:', data);
-                        alert('Failed to update renewal status: ' + (data.error || 'Unknown error'));
-                    }
-                } catch (error) {
-                    console.error('Error confirming MOU renewal:', error);
-                    alert('Error updating renewal status: ' + error.message);
-                }
-            };
-            
-            // Update badge on page load (like documents.php)
-            updateNotificationBadge();
-            
-            // Update badge every 30 seconds for real-time updates
-            setInterval(() => {
-                updateNotificationBadge();
-            }, 30000);
-            
-            // Show all notifications modal
-            function showAllNotificationsModal() {
-                console.log('showAllNotificationsModal called');
-                const modal = document.getElementById('allNotificationsModal');
-                if (!modal) {
-                    console.error('allNotificationsModal not found, creating it...');
-                    createAllNotificationsModal();
-                    // Try again after creating
-                    setTimeout(() => showAllNotificationsModal(), 100);
-                    return;
-                }
-                
-                // Load all notifications into the modal
-                loadAllNotificationsIntoModal();
-                
-                // Show the modal
-                modal.classList.remove('hidden');
-                modal.style.display = 'flex';
-            }
-            
-            // Load all notifications into the modal
-            async function loadAllNotificationsIntoModal() {
-                const modalList = document.getElementById('allNotificationsList');
-                const countElement = document.getElementById('notificationsCount');
-                
-                if (!modalList) {
-                    console.error('allNotificationsList not found');
-                    return;
-                }
-                
-                try {
-                    const response = await fetch('api/notifications.php');
-                    const data = await response.json();
-                    
-                    if (data.notifications && Array.isArray(data.notifications)) {
-                        let allNotifications = data.notifications;
-                        
-                        // Deduplicate MOU notifications: keep only the most recent one for each MOU+type combination
-                        const mouNotificationMap = new Map();
-                        const otherNotifications = [];
-                        
-                        allNotifications.forEach(notif => {
-                            if (notif.related_type === 'mou_moa' && notif.related_id) {
-                                // Create a unique key for MOU notifications: related_id + type
-                                const key = `${notif.related_id}_${notif.type}`;
-                                
-                                if (!mouNotificationMap.has(key)) {
-                                    mouNotificationMap.set(key, notif);
-                                } else {
-                                    // Keep the most recent one
-                                    const existing = mouNotificationMap.get(key);
-                                    const existingDate = new Date(existing.created_at);
-                                    const currentDate = new Date(notif.created_at);
-                                    
-                                    if (currentDate > existingDate) {
-                                        mouNotificationMap.set(key, notif);
-                                    }
-                                }
-                            } else {
-                                // Keep non-MOU notifications as-is
-                                otherNotifications.push(notif);
-                            }
-                        });
-                        
-                        // Combine deduplicated MOU notifications with other notifications
-                        allNotifications = [...Array.from(mouNotificationMap.values()), ...otherNotifications];
-                        
-                        // Sort by created_at (most recent first)
-                        allNotifications.sort((a, b) => {
-                            const dateA = new Date(a.created_at);
-                            const dateB = new Date(b.created_at);
-                            return dateB - dateA;
-                        });
-                        
-                        // Update count
-                        if (countElement) {
-                            countElement.textContent = allNotifications.length;
-                        }
-                        
-                        // Render notifications
-                        if (allNotifications.length === 0) {
-                            modalList.innerHTML = `
-                                <div class="text-center py-12">
-                                    <span class="material-symbols-outlined text-6xl text-gray-400 dark:text-gray-600 mb-4 block">notifications_off</span>
-                                    <p class="text-gray-500 dark:text-gray-400 text-lg">No notifications</p>
-                                </div>
-                            `;
-                } else {
-                            modalList.innerHTML = allNotifications.map(notif => {
-                                const timeAgo = getTimeAgo(notif.created_at);
-                                const icon = getNotificationIcon(notif.type);
-                                const bgColor = getNotificationBgColor(notif.type);
-                                const targetUrl = getNotificationUrl(notif);
-                                const isMouNotification = notif.related_type === 'mou_moa';
-                                const isConfirmed = notif.is_confirmed || false;
-                                
-                                // Add Renew/Renewed buttons for MOU notifications that aren't confirmed
-                                let actionButtons = '';
-                                if (isMouNotification && !isConfirmed) {
-                                    actionButtons = `
-                                        <div class="mt-3 flex gap-2">
-                                            <button data-action="renew" data-notification-id="${notif.id}" data-entry-id="${notif.related_id}" 
-                                                    class="renew-mou-btn px-3 py-1.5 text-xs font-medium bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                                <span class="material-symbols-outlined text-sm">edit</span>
-                                                Renew
-                                            </button>
-                                            <button data-action="renewed" data-notification-id="${notif.id}" 
-                                                    class="renewed-mou-btn px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                                <span class="material-symbols-outlined text-sm">check_circle</span>
-                                                Renewed
-                                            </button>
-                                        </div>
-                                    `;
-                                } else if (isMouNotification && isConfirmed && notif.mou_renewal_status === 'renewed') {
-                                    actionButtons = `
-                                        <div class="mt-2">
-                                            <p class="text-xs text-green-500 font-medium flex items-center gap-1">
-                                                <span class="material-symbols-outlined text-sm">check_circle</span>
-                                                Status: Renewed
-                                            </p>
-                                        </div>
-                                    `;
-                                }
-                                
-                                return `
-                                    <div class="p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 ${notif.is_read ? 'opacity-60' : ''}" 
-                                         data-notification-id="${notif.id}"
-                                         data-related-type="${notif.related_type || ''}"
-                                         data-related-id="${notif.related_id || ''}">
-                                        <div class="flex items-start gap-3">
-                                            <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                                                <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <p class="text-sm font-medium text-gray-900 dark:text-white">${escapeHtml(notif.title)}</p>
-                                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
-                                                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">${timeAgo}</p>
-                                                ${actionButtons}
-                                            </div>
-                                            ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('');
-                            
-                            // Add click handlers for notifications in modal
-                            modalList.querySelectorAll('[data-notification-id]').forEach(item => {
-                                item.addEventListener('click', function(e) {
-                                    // Don't trigger if clicking on buttons
-                                    if (e.target.closest('.renew-mou-btn') || e.target.closest('.renewed-mou-btn')) {
-                                        return;
-                                    }
-                                    handleNotificationSelection(item);
-                                });
-                            });
-                            
-                            // Add click handlers for Renew/Renewed buttons in modal
-                            modalList.querySelectorAll('.renew-mou-btn').forEach(btn => {
-                                btn.addEventListener('click', function(e) {
-                                    e.stopPropagation();
-                                    const notificationId = btn.getAttribute('data-notification-id');
-                                    const entryId = btn.getAttribute('data-entry-id');
-                                    if (window.handleRenewMou) {
-                                        window.handleRenewMou(notificationId, entryId);
-                                    }
-                                });
-                            });
-                            
-                            modalList.querySelectorAll('.renewed-mou-btn').forEach(btn => {
-                                btn.addEventListener('click', function(e) {
-                                    e.stopPropagation();
-                                    const notificationId = btn.getAttribute('data-notification-id');
-                                    if (window.handleMouRenewed) {
-                                        window.handleMouRenewed(notificationId).then(() => {
-                                            // Reload modal notifications after renewal
-                                            loadAllNotificationsIntoModal();
-                                            // Also update the dropdown
-                                            if (typeof loadNotifications === 'function') {
-                    loadNotifications();
-                                            }
-                                        });
-                                    }
-                                });
-                            });
-                        }
-                    }
-                } catch (error) {
-                    console.error('Error loading notifications into modal:', error);
-                    modalList.innerHTML = `
-                        <div class="text-center py-12">
-                            <p class="text-red-500">Error loading notifications. Please try again.</p>
-                        </div>
-                    `;
-                }
-            }
-            
-            // Close all notifications modal
-            function closeAllNotificationsModal() {
-                const modal = document.getElementById('allNotificationsModal');
-                if (modal) {
-                    modal.classList.add('hidden');
-                    modal.style.display = 'none';
-                }
-            }
-            
-            // Create the all notifications modal
-            function createAllNotificationsModal() {
-                const modalHTML = `
-                    <div id="allNotificationsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-                        <div class="w-full max-w-4xl bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh]">
-                            <!-- Modal Header -->
-                            <div class="p-6 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">All Notifications</h3>
-                                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Manage your MOU/MOA notifications</p>
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <button id="markAllReadModalBtn" class="px-4 py-2 text-sm font-medium text-primary bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30">
-                                            Mark All Read
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Filter Tabs -->
-                            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
-                                <div class="flex space-x-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-                                    <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors" data-filter="all">
-                                        All
-                                    </button>
-                                    <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors" data-filter="critical">
-                                        Critical
-                                    </button>
-                                    <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors" data-filter="unread">
-                                        Unread
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            <!-- Notifications List -->
-                            <div id="allNotificationsList" class="flex-1 overflow-y-auto p-6">
-                                <!-- Notifications will be populated here -->
-                            </div>
-                            
-                            <!-- Modal Footer -->
-                            <div class="p-6 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
-                                <div class="flex items-center justify-between">
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">
-                                        <span id="notificationsCount">0</span> notifications
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <button id="clearOldNotifications" class="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">
-                                            Clear All
-                                        </button>
-                                        <button id="closeAllNotificationsModalBtn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800">
-                                            Close
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                
-                document.body.insertAdjacentHTML('beforeend', modalHTML);
-                
-                // Add event listeners for the modal
-                setupAllNotificationsModalEvents();
-            }
-            
-            // Setup event listeners for the all notifications modal
-            function setupAllNotificationsModalEvents() {
-                // Remove old event listeners if they exist by cloning and replacing elements
-                const modal = document.getElementById('allNotificationsModal');
-                if (!modal) {
-                    console.error('Modal not found when setting up events');
-                    return;
-                }
-                
-                const closeBtn = document.getElementById('closeAllNotificationsModalBtn');
-                const markAllReadBtn = document.getElementById('markAllReadModalBtn');
-                const clearOldBtn = document.getElementById('clearOldNotifications');
-                const tabs = document.querySelectorAll('.notification-tab');
-                
-                // Close modal
-                if (closeBtn) {
-                    closeBtn.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        closeAllNotificationsModal();
-                    });
-                }
-                
-                // Close modal when clicking outside
-                if (modal) {
-                    modal.addEventListener('click', function(e) {
-                        if (e.target === modal) {
-                            closeAllNotificationsModal();
-                        }
-                    });
-                }
-                
-                // Close modal with Escape key
-                const escapeHandler = function(e) {
-                    if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-                        closeAllNotificationsModal();
-                        document.removeEventListener('keydown', escapeHandler);
-                    }
-                };
-                document.addEventListener('keydown', escapeHandler);
-                
-                // Mark all as read
-                if (markAllReadBtn) {
-                    markAllReadBtn.addEventListener('click', async function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        try {
-                            await markAllNotificationsAsRead();
-                            await updateAllNotificationsModal();
-                            if (typeof updateNotificationBadge === 'function') {
-                                updateNotificationBadge();
-                            }
-                        } catch (error) {
-                            console.error('Error marking all as read:', error);
-                        }
-                    });
-                }
-                
-                // Clear all notifications
-                let isClearingAll = false;
-                if (clearOldBtn) {
-                    clearOldBtn.addEventListener('click', async function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        
-                        // Prevent double-click while a clear operation is in progress
-                        if (isClearingAll) {
-                            return;
-                        }
-                        isClearingAll = true;
-                        try {
-                            await clearOldNotifications();
-                        } catch (error) {
-                            console.error('Error clearing notifications:', error);
-                        } finally {
-                            isClearingAll = false;
-                        }
-                    });
-                }
-                
-                // Tab filtering
-                if (tabs && tabs.length > 0) {
-                    tabs.forEach(tab => {
-                        tab.addEventListener('click', function() {
-                            // Update active tab
-                            tabs.forEach(t => t.classList.remove('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm'));
-                            tabs.forEach(t => t.classList.add('text-gray-600', 'dark:text-gray-400'));
-                            
-                            this.classList.remove('text-gray-600', 'dark:text-gray-400');
-                            this.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                            
-                            // Filter notifications
-                            const filter = this.dataset.filter;
-                            filterAllNotifications(filter);
-                        });
-                    });
-                }
-                
-                // Set default active tab
-                if (tabs && tabs.length > 0) {
-                    tabs[0].classList.remove('text-gray-600', 'dark:text-gray-400');
-                    tabs[0].classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                }
-            }
-            
-            // Close all notifications modal
-            function closeAllNotificationsModal() {
-                const modal = document.getElementById('allNotificationsModal');
-                if (modal) {
-                    modal.classList.add('hidden');
-                    modal.style.display = 'none';
-                }
-            }
-            
-            // Update all notifications modal content
-            async function updateAllNotificationsModal() {
-                // Reload notifications from API to get latest data
-                await loadAllNotificationsIntoModal();
-            }
-            
-            // Group notifications by date
-            function groupNotificationsByDate(notifications) {
-                const groups = {};
-                const today = new Date();
-                const yesterday = new Date(today);
-                yesterday.setDate(yesterday.getDate() - 1);
-                
-                notifications.forEach(notification => {
-                    const notificationDate = notification.created_at || notification.timestamp;
-                    const date = new Date(notificationDate);
-                    let groupKey;
-                    
-                    if (date.toDateString() === today.toDateString()) {
-                        groupKey = 'Today';
-                    } else if (date.toDateString() === yesterday.toDateString()) {
-                        groupKey = 'Yesterday';
-                    } else {
-                        groupKey = date.toLocaleDateString('en-US', { 
-                            weekday: 'long', 
-                            year: 'numeric', 
-                            month: 'long', 
-                            day: 'numeric' 
-                        });
-                    }
-                    
-                    if (!groups[groupKey]) {
-                        groups[groupKey] = [];
-                    }
-                    groups[groupKey].push(notification);
-                });
-                
-                return groups;
-            }
-            
-            // Setup event listeners for notification items in the modal
-            function setupAllNotificationsItemEvents() {
-                // Click to mark as read and highlight entry
-                document.querySelectorAll('.notification-item-modal').forEach(item => {
-                    item.addEventListener('click', function(e) {
-                        if (e.target.closest('.delete-notification-btn')) return; // Don't trigger on delete button
-                        
-                        const notificationId = this.dataset.id;
-                        markNotificationAsRead(notificationId);
-                        
-                        const notification = getNotificationById(notificationId);
-                        if (notification && notification.entryId) {
-                            highlightEntry(notification.entryId);
-                            closeAllNotificationsModal();
-                        }
-                        
-                        updateAllNotificationsModal();
-                        updateNotificationBadge();
-                    });
-                });
-                
-                // Delete notification
-                document.querySelectorAll('.delete-notification-btn').forEach(btn => {
-                    btn.addEventListener('click', async function(e) {
-                        e.stopPropagation();
-                        const notificationId = this.dataset.id;
-                        await deleteNotification(notificationId);
-                        await updateAllNotificationsModal();
-                        updateNotificationBadge();
-                    });
-                });
-            }
-            
-            // Filter notifications in the modal
-            function filterAllNotifications(filter) {
-                const notifications = getNotifications();
-                let filteredNotifications = notifications;
-                
-                if (filter !== 'all') {
-                    if (filter === 'unread') {
-                        filteredNotifications = notifications.filter(n => !n.is_read);
-                    } else {
-                        // Filter by priority/type for MOU notifications
-                        // Map filter to notification types
-                        const typeMap = {
-                            'critical': 'mou_expired',
-                            'high': 'mou_expiring',
-                            'medium': 'event_today',
-                            'low': 'event_upcoming'
-                        };
-                        const targetType = typeMap[filter];
-                        if (targetType) {
-                            filteredNotifications = notifications.filter(n => n.type === targetType);
-                        } else {
-                            filteredNotifications = notifications;
-                        }
-                    }
-                }
-                
-                // Update the display with filtered notifications
-                updateAllNotificationsModalWithFilter(filteredNotifications);
-            }
-            
-            // Update modal with filtered notifications
-            function updateAllNotificationsModalWithFilter(filteredNotifications) {
-                const notificationsList = document.getElementById('allNotificationsList');
-                const notificationsCount = document.getElementById('notificationsCount');
-                
-                if (!notificationsList || !notificationsCount) return;
-                
-                // Deduplicate MOU notifications in filtered list
-                const mouNotificationMap = new Map();
-                const otherNotifications = [];
-                
-                filteredNotifications.forEach(notif => {
-                    if (notif.related_type === 'mou_moa' && notif.related_id) {
-                        const key = `${notif.related_id}_${notif.type}`;
-                        
-                        if (!mouNotificationMap.has(key)) {
-                            mouNotificationMap.set(key, notif);
-                        } else {
-                            const existing = mouNotificationMap.get(key);
-                            const existingDate = new Date(existing.created_at);
-                            const currentDate = new Date(notif.created_at);
-                            
-                            if (currentDate > existingDate) {
-                                mouNotificationMap.set(key, notif);
-                            }
-                        }
-                    } else {
-                        otherNotifications.push(notif);
-                    }
-                });
-                
-                // Combine deduplicated notifications
-                filteredNotifications = [...Array.from(mouNotificationMap.values()), ...otherNotifications];
-                
-                notificationsCount.textContent = filteredNotifications.length;
-                
-                if (filteredNotifications.length === 0) {
-                    notificationsList.innerHTML = `
-                        <div class="text-center py-12">
-                            <span class="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4 block">notifications_off</span>
-                            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No notifications</h3>
-                            <p class="text-gray-500 dark:text-gray-400">No notifications match this filter.</p>
-                        </div>
-                    `;
-                    return;
-                }
-                
-                // Sort and group filtered notifications
-                const sortedNotifications = filteredNotifications.sort((a, b) => {
-                    // Map notification types to priority order
-                    const typePriority = { 
-                        'mou_expired': 4, 
-                        'mou_expiring': 3, 
-                        'event_today': 2, 
-                        'event_upcoming': 1,
-                        'system': 0
-                    };
-                    const aPriority = typePriority[a.type] || 0;
-                    const bPriority = typePriority[b.type] || 0;
-                    if (aPriority !== bPriority) {
-                        return bPriority - aPriority;
-                    }
-                    const aDate = new Date(a.created_at || a.timestamp || 0);
-                    const bDate = new Date(b.created_at || b.timestamp || 0);
-                    return bDate - aDate;
-                });
-                
-                const groupedNotifications = groupNotificationsByDate(sortedNotifications);
-                
-                notificationsList.innerHTML = Object.keys(groupedNotifications).map(date => {
-                    const dayNotifications = groupedNotifications[date];
-                    return `
-                        <div class="mb-6">
-                            <h4 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">${date}</h4>
-                            <div class="space-y-3">
-                                ${dayNotifications.map(notification => {
-                                    const notificationDate = notification.created_at || notification.timestamp;
-                                    const timeAgo = getTimeAgo(new Date(notificationDate));
-                                    const bgColor = getNotificationBgColor(notification.type);
-                                    const readClass = notification.is_read ? 'opacity-60' : '';
-                                    const icon = getNotificationIcon(notification.type);
-                                    const targetUrl = getNotificationUrl(notification);
-                                    const isMouNotification = notification.related_type === 'mou_moa';
-                                    const isConfirmed = notification.is_confirmed || false;
-                                    
-                                    // Add Renew/Renewed buttons for MOU notifications that aren't confirmed
-                                    let actionButtons = '';
-                                    if (isMouNotification && !isConfirmed) {
-                                        actionButtons = `
-                                            <div class="mt-3 flex gap-2">
-                                                <button data-action="renew" data-notification-id="${notification.id}" data-entry-id="${notification.related_id}" 
-                                                        class="renew-mou-btn px-3 py-1.5 text-xs font-medium bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                                    <span class="material-symbols-outlined text-sm">edit</span>
-                                                    Renew
-                                                </button>
-                                                <button data-action="renewed" data-notification-id="${notification.id}" 
-                                                        class="renewed-mou-btn px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                                    <span class="material-symbols-outlined text-sm">check_circle</span>
-                                                    Renewed
-                                                </button>
-                                            </div>
-                                        `;
-                                    } else if (isMouNotification && isConfirmed && notification.mou_renewal_status === 'renewed') {
-                                        actionButtons = `
-                                            <div class="mt-2">
-                                                <p class="text-xs text-green-500 font-medium flex items-center gap-1">
-                                                    <span class="material-symbols-outlined text-sm">check_circle</span>
-                                                    Status: Renewed
-                                                </p>
-                                            </div>
-                                        `;
-                                    }
-                                    
-                                    const urlAttr = targetUrl ? ' data-url="' + encodeURIComponent(targetUrl) + '"' : '';
-                                    
-                                    return `
-                                        <div class="notification-item-modal p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors ${readClass}" 
-                                             data-id="${notification.id}"
-                                             data-notification-id="${notification.id}"
-                                             data-related-type="${notification.related_type || ''}"
-                                             data-related-id="${notification.related_id || ''}"${urlAttr}>
-                                            <div class="flex items-start gap-4">
-                                                <div class="flex-shrink-0">
-                                                    <div class="w-10 h-10 rounded-full flex items-center justify-center ${bgColor}">
-                                                        <span class="material-symbols-outlined text-white text-lg">
-                                                            ${icon}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div class="flex-1 min-w-0">
-                                                    <div class="flex items-start justify-between gap-3">
-                                                        <div class="flex-1">
-                                                            <h5 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">
-                                                                ${escapeHtml(notification.title)}
-                                                            </h5>
-                                                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">
-                                                                ${escapeHtml(notification.message)}
-                                                            </p>
-                                                            <div class="flex items-center gap-2">
-                                                                <span class="text-xs text-gray-500 dark:text-gray-400">${timeAgo}</span>
-                                                            </div>
-                                                            ${actionButtons}
-                                                        </div>
-                                                        <div class="flex items-center gap-2">
-                                                            ${!notification.is_read ? '<div class="w-3 h-3 bg-primary rounded-full"></div>' : ''}
-                                                            <button class="delete-notification-btn p-1 text-gray-400 hover:text-red-500 transition-colors" data-id="${notification.id}" title="Delete notification">
-                                                                <span class="material-symbols-outlined text-sm">delete</span>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-                
-                // Add event listeners
-                setupAllNotificationsItemEvents();
-            }
-            
-            // Delete a specific notification
-            async function deleteNotification(id) {
-                try {
-                    const response = await fetch(`api/notifications.php?id=${id}`, {
-                        method: 'DELETE'
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        // Remove from local array
-                        notifications = notifications.filter(n => n.id != id);
-                        // Reload notifications to sync with server
-                        await loadNotifications();
-                        updateNotificationBadge();
-                    }
-                } catch (error) {
-                    console.error('Error deleting notification:', error);
-                }
-            }
-
-            // Remove all notifications related to a specific entry
-            function removeNotificationsForEntry(entryId) {
-                try {
-                    const notifications = getNotifications();
-                    const filtered = notifications.filter(n => {
-                        // Remove if it references the entry explicitly
-                        if (n.entryId && Number(n.entryId) === Number(entryId)) return false;
-                        // Or if the notification id pattern ends with _<entryId>
-                        if (typeof n.id === 'string' && n.id.endsWith(`_${entryId}`)) return false;
-                        return true;
-                    });
-                    localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(filtered));
-                    // Update UI indicators
-                    if (typeof updateNotificationBadge === 'function') {
-                        updateNotificationBadge();
-                    }
-                    if (typeof updateNotificationDisplay === 'function') {
-                        updateNotificationDisplay();
-                    }
-                } catch (e) {
-                    console.error('Failed to remove notifications for entry', entryId, e);
-                }
-            }
-
-            // "Clear all" in the modal: permanently delete all notifications
-            async function clearOldNotifications() {
-                try {
-                    const currentNotifications = getNotifications();
-                    
-                    if (currentNotifications.length === 0) {
-                        if (typeof showToast === 'function') {
-                            showToast('No notifications to clear', 'info');
-                        } else {
-                            alert('No notifications to clear.');
-                        }
-                        return;
-                    }
-                    
-                    let totalCleared = 0;
-                    
-                    // Helper to delete a batch of notifications
-                    const deleteBatch = async (notifs) => {
-                        if (!notifs || notifs.length === 0) return 0;
-                        const deletePromises = notifs.map(notif =>
-                            fetch(`api/notifications.php?id=${notif.id}`, {
-                                method: 'DELETE'
-                            }).then(res => res.json()).catch(() => ({ success: false }))
-                        );
-                        const results = await Promise.all(deletePromises);
-                        return results.filter(r => r && r.success).length;
-                    };
-                    
-                    // First deletion pass
-                    totalCleared += await deleteBatch(currentNotifications);
-                    
-                    // Reload notifications to sync with server
-                    await loadNotifications();
-                    
-                    // Safety second pass: if anything is still left, try once more
-                    const remaining = getNotifications();
-                    if (remaining && remaining.length > 0) {
-                        totalCleared += await deleteBatch(remaining);
-                        await loadNotifications();
-                    }
-                    
-                    // Refresh modal + badge after all passes
-                    await loadAllNotificationsIntoModal();
-                    updateNotificationBadge();
-                    
-                    if (typeof showToast === 'function') {
-                        showToast(`Cleared ${totalCleared} notification(s)`, 'success');
-                    }
-                } catch (error) {
-                    console.error('Error clearing notifications:', error);
-                    if (typeof showToast === 'function') {
-                        showToast('Error clearing notifications', 'error');
-                    }
-                }
-            }
-
-            // Reconcile notifications with existing entries
-            async function reconcileNotificationsWithEntries() {
-                try {
-                    const notifications = getNotifications();
-                    const entries = (typeof getAllEntries === 'function') ? await getAllEntries() : [];
-                    const existingIds = new Set(entries.map(e => Number(e.id)));
-                    const filtered = notifications.filter(n => {
-                        const relatedId = n.entryId ? Number(n.entryId) : (typeof n.id === 'string' && n.id.lastIndexOf('_') !== -1 ? Number(n.id.split('_').pop()) : NaN);
-                        if (!isNaN(relatedId)) {
-                            return existingIds.has(relatedId);
-                        }
-                        // Keep non-entry-specific notifications (if any)
-                        return true;
-                    });
-                    localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(filtered));
-                    if (typeof updateNotificationBadge === 'function') updateNotificationBadge();
-                    if (typeof updateNotificationDisplay === 'function') updateNotificationDisplay();
-                } catch (e) {
-                    console.error('Failed to reconcile notifications with entries', e);
-                }
-            }
-        });
+        // Ask the server to (re)generate MOU expiry notifications, then refresh the shell's bell.
+        async function refreshMouNotifications() {
+            try { await fetch('api/notifications.php?action=check', { credentials: 'same-origin' }); } catch (_) {}
+            if (window.loadNotifications) window.loadNotifications();
+        }
+        window.refreshMouNotifications = refreshMouNotifications;
     </script>
 
     <!-- MOU Details Modal -->
-    <div id="mouDetailsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-        <div class="w-full max-w-4xl bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh]">
+    <div id="mouDetailsModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden p-4" role="dialog" aria-modal="true" aria-labelledby="mouDetailsTitle">
+        <div class="w-full max-w-4xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
             <!-- Modal Header -->
-            <div class="p-6 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+            <div class="p-6 border-b border-border-light dark:border-border-dark flex-shrink-0">
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 id="mouDetailsTitle" class="text-xl font-semibold text-gray-900 dark:text-white">MOU/MOA Details</h3>
                         <p id="mouDetailsSubtitle" class="text-sm text-gray-500 dark:text-gray-400 mt-1">Memorandum information</p>
                     </div>
-                    <button id="closeMouDetails" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400">
+                    <button type="button" id="closeMouDetails" aria-label="Close" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400">
                         <span class="material-symbols-outlined">close</span>
                     </button>
                 </div>
@@ -7013,9 +4207,9 @@ try {
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Left Column -->
                     <div class="space-y-6">
-                        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
+                        <div class="bg-gray-50 dark:bg-background-dark rounded-lg p-4">
                             <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">business</span>
+                                <span class="material-symbols-outlined text-violet-600 dark:text-violet-300">business</span>
                                 Institution Information
                             </h4>
                             <div class="space-y-3">
@@ -7034,9 +4228,9 @@ try {
                             </div>
                         </div>
                         
-                        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
+                        <div class="bg-gray-50 dark:bg-background-dark rounded-lg p-4">
                             <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">schedule</span>
+                                <span class="material-symbols-outlined text-violet-600 dark:text-violet-300">schedule</span>
                                 Agreement Timeline
                             </h4>
                             <div class="space-y-3">
@@ -7058,9 +4252,9 @@ try {
                     
                     <!-- Right Column -->
                     <div class="space-y-6">
-                        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
+                        <div class="bg-gray-50 dark:bg-background-dark rounded-lg p-4">
                             <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">info</span>
+                                <span class="material-symbols-outlined text-violet-600 dark:text-violet-300">info</span>
                                 Status Information
                             </h4>
                             <div class="space-y-3">
@@ -7075,9 +4269,9 @@ try {
                             </div>
                         </div>
                         
-                        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
+                        <div class="bg-gray-50 dark:bg-background-dark rounded-lg p-4">
                             <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">description</span>
+                                <span class="material-symbols-outlined text-violet-600 dark:text-violet-300">description</span>
                                 Document Information
                             </h4>
                             <div class="space-y-3">
@@ -7092,18 +4286,18 @@ try {
             </div>
             
             <!-- Modal Footer -->
-            <div class="p-6 bg-gray-50 dark:bg-background-dark/30 rounded-b-xl flex-shrink-0">
+            <div class="px-6 py-4 border-t border-border-light dark:border-border-dark rounded-b-xl flex-shrink-0">
                 <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <button id="renewMouFromDetails" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 hidden">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" id="renewMouFromDetails" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg hover:bg-green-600 hidden">
                             <span class="material-symbols-outlined text-sm">autorenew</span>
                             Renew MOU
                         </button>
-                        <button id="editMouFromDetails" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20">
+                        <button type="button" id="editMouFromDetails" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-violet-600 rounded-lg hover:bg-violet-700">
                             <span class="material-symbols-outlined text-sm">edit</span>
                             Edit MOU
                         </button>
-                        <button id="viewFileFromDetails" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 hidden">
+                        <button type="button" id="viewFileFromDetails" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 hidden">
                             <span class="material-symbols-outlined text-sm">visibility</span>
                             View File
                         </button>
@@ -7347,14 +4541,14 @@ try {
             if (renewConfirmBtn) {
                 renewConfirmBtn.addEventListener('click', async function() {
                     if (!currentRenewMouData || !currentRenewMouData.id) {
-                        alert('Error: MOU/MOA ID not found');
+                        showToast('Error: MOU/MOA ID not found', 'error');
                         return;
                     }
                     const signDate = renewSignDateInput ? renewSignDateInput.value : '';
                     const endDate = renewEndDateInput ? renewEndDateInput.value : '';
                     const term = renewTermInput ? renewTermInput.value.trim() : '';
                     if (!signDate || !endDate || !term) {
-                        alert('Please fill in Sign Date, End Date, and Term.');
+                        showToast('Please fill in Sign Date, End Date, and Term.', 'warning');
                         return;
                     }
 
@@ -7389,12 +4583,17 @@ try {
                         // Mark related notifications as renewed (only after successful renew)
                         await confirmMouRenewalNotifications(updatedEntry.id);
                         if (window.loadNotifications) window.loadNotifications();
-                        if (window.updateNotificationBadge) window.updateNotificationBadge();
+                        try {
+                            sessionStorage.removeItem('mouRenewal:open');
+                            sessionStorage.removeItem('mouRenewal:entryId');
+                            sessionStorage.removeItem('mouRenewal:notificationId');
+                        } catch (_) {}
 
                         closeRenewModal();
+                        showToast('MOU/MOA renewed', 'success');
                     } catch (error) {
                         console.error('Renew failed:', error);
-                        alert('Failed to renew MOU/MOA: ' + (error.message || 'Unknown error'));
+                        showToast('Failed to renew MOU/MOA: ' + (error.message || 'Unknown error'), 'error');
                     } finally {
                         renewConfirmBtn.disabled = false;
                         renewConfirmBtn.textContent = 'Renew';
@@ -7404,14 +4603,13 @@ try {
             
             // Function to show MOU details modal
             function showMouDetails(mouData) {
-                console.log('showMouDetails called with data:', mouData);
                 currentMouData = mouData;
                 
                 // Update modal content
                 const titleEl = document.getElementById('mouDetailsTitle');
                 const subtitleEl = document.getElementById('mouDetailsSubtitle');
-                if (titleEl) titleEl.textContent = `${mouData.institution} - MOU/MOA Details`;
-                if (subtitleEl) subtitleEl.textContent = `Agreement with ${mouData.institution}`;
+                if (titleEl) titleEl.textContent = `${mouData.institution || 'MOU/MOA'} - Details`;
+                if (subtitleEl) subtitleEl.textContent = `Agreement with ${mouData.institution || 'partner'}`;
                 
                 // Fill in the details
                 const instEl = document.getElementById('detailInstitution');
@@ -7518,8 +4716,8 @@ try {
 
                         const nameSpan = document.createElement('span');
                         nameSpan.className = 'font-medium truncate block text-sm';
-                        nameSpan.textContent = file.file_name || file.file_name;
-                        nameSpan.title = file.file_name || file.file_name;
+                        nameSpan.textContent = file.file_name || 'Untitled file';
+                        nameSpan.title = file.file_name || '';
 
                         // Add primary badge if this is the primary file
                         if (file.is_primary === 1 || (index === 0 && allFiles.length > 1)) {
@@ -7615,11 +4813,10 @@ try {
                 
                 // Set up edit button with better error handling
                 editMouFromDetails.onclick = () => {
-                    console.log('Edit MOU button clicked for ID:', mouData.id);
 
                     // Check if user is admin
                     if (!window.IS_ADMIN) {
-                        alert('You do not have permission to edit entries. Admin access required.');
+                        showToast('You do not have permission to edit entries. Admin access required.', 'error');
                         return;
                     }
 
@@ -7633,11 +4830,10 @@ try {
 
                             if (!entryToEdit) {
                                 console.error('Entry not found for ID:', mouData.id);
-                                alert('Entry not found. Please refresh the page and try again.');
+                                showToast('Entry not found. Please refresh the page and try again.', 'error');
                                 return;
                             }
                             
-                            console.log('Found entry to edit:', entryToEdit);
                             
                             // Store the ID for editing
                             window.editingEntryId = mouData.id;
@@ -7673,7 +4869,6 @@ try {
                                     if (endDateField) endDateField.value = normalize(entryToEdit.end_date);
                                 }, 0);
                                 
-                                console.log('Form fields populated successfully from details modal');
                             } catch (error) {
                                 console.error('Error populating form fields from details modal:', error);
                             }
@@ -7724,27 +4919,21 @@ try {
                             const modal = document.getElementById('addFileModal');
                             if (modal) {
                                 modal.classList.remove('hidden');
-                                console.log('Edit modal opened successfully');
                             } else {
                                 console.error('Edit modal not found');
-                                alert('Edit modal not found. Please refresh the page.');
+                                showToast('Edit modal not found. Please refresh the page.', 'error');
                             }
                             
                         } catch (error) {
                             console.error('Error opening edit modal:', error);
-                            alert('Error opening edit form: ' + error.message);
+                            showToast('Error opening edit form: ' + error.message, 'error');
                         }
                     })();
                 };
 
-                // Show modal - ensure it's visible
-                console.log('Removing hidden class from modal');
+                // Show modal
                 mouDetailsModal.classList.remove('hidden');
-                mouDetailsModal.style.display = 'flex'; // Ensure flex display
-                mouDetailsModal.style.visibility = 'visible';
-                mouDetailsModal.style.opacity = '1';
-                console.log('Modal classes after show:', mouDetailsModal.className);
-                console.log('Modal computed display:', window.getComputedStyle(mouDetailsModal).display);
+                mouDetailsModal.style.display = 'flex';
             }
             
             // Function to format date
@@ -7774,9 +4963,14 @@ try {
                 }
             });
             
-            // Close modal with Escape key
+            // Escape closes the top-most of the renew / details modals
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && mouDetailsModal && !mouDetailsModal.classList.contains('hidden')) {
+                if (e.key !== 'Escape') return;
+                if (renewMouModal && !renewMouModal.classList.contains('hidden')) {
+                    closeRenewModal();
+                } else if (mouDetailsModal && !mouDetailsModal.classList.contains('hidden')) {
+                    const addModal = document.getElementById('addFileModal');
+                    if (addModal && !addModal.classList.contains('hidden')) return; // edit form is on top
                     closeMouDetailsModal();
                 }
             });
@@ -7790,18 +4984,15 @@ try {
                 const entryId = window.pendingEntryId;
                 if (!entryId) return;
                 
-                console.log('Opening MOU/MOA entry from notification:', entryId);
                 
                 // Make sure modal and function are ready
                 const modal = document.getElementById('mouDetailsModal');
                 if (!modal) {
-                    console.log('Modal not ready yet, retrying...');
                     setTimeout(checkAndOpenEntry, 200);
                     return;
                 }
                 
                 if (typeof showMouDetails !== 'function') {
-                    console.log('showMouDetails not ready yet, retrying...');
                     setTimeout(checkAndOpenEntry, 200);
                     return;
                 }
@@ -7814,41 +5005,12 @@ try {
                 // Fetch and open the entry
                 (async function() {
                     try {
-                        console.log('Fetching entry data for ID:', entryId);
-                        const response = await fetch(`api/mou-moa.php?action=get&id=${entryId}`);
+                        const response = await fetch(`api/mou-moa.php?action=get&id=${encodeURIComponent(entryId)}`);
                         const result = await response.json();
                         
-                        console.log('API response:', result);
-                        
                         if (result.success && result.data) {
-                            console.log('Opening MOU details modal with data:', result.data);
                             
-                            // First, populate the modal content manually to ensure it's ready
-                            try {
-                                const titleEl = document.getElementById('mouDetailsTitle');
-                                const subtitleEl = document.getElementById('mouDetailsSubtitle');
-                                if (titleEl) titleEl.textContent = `${result.data.institution || 'MOU/MOA'} - Details`;
-                                if (subtitleEl) subtitleEl.textContent = `Agreement with ${result.data.institution || 'Partner'}`;
-                                
-                                const instEl = document.getElementById('detailInstitution');
-                                const locEl = document.getElementById('detailLocation');
-                                const contactEl = document.getElementById('detailContact');
-                                if (instEl) instEl.textContent = result.data.institution || '-';
-                                if (locEl) locEl.textContent = result.data.location || '-';
-                                if (contactEl) contactEl.textContent = result.data.contact_email || 'No contact information';
-                            } catch (e) {
-                                console.warn('Error populating modal fields:', e);
-                            }
-                            
-                            // Call the function to show the modal
-                            console.log('About to call showMouDetails...');
-                            if (typeof showMouDetails === 'function') {
-                                console.log('Calling showMouDetails function');
-                                showMouDetails(result.data);
-                                console.log('showMouDetails called');
-                            } else {
-                                console.error('showMouDetails function not found!');
-                            }
+                            showMouDetails(result.data);
 
                             // If we came from a "Renewed" notification intent, open the Renew modal immediately
                             if (window.pendingRenewModal && typeof openRenewModal === 'function') {
@@ -7866,43 +5028,6 @@ try {
                                 } catch (_) {}
                             }
                             
-                            // IMPORTANT: Force modal to be visible immediately
-                            console.log('Forcing modal to be visible...');
-                            modal.classList.remove('hidden');
-                            modal.style.display = 'flex';
-                            modal.style.visibility = 'visible';
-                            modal.style.opacity = '1';
-                            modal.style.zIndex = '9999';
-                            console.log('Modal forced visible. Hidden class removed:', !modal.classList.contains('hidden'));
-                            
-                            // Double-check after a short delay to ensure it stays visible
-                            setTimeout(() => {
-                                console.log('Double-checking modal visibility...');
-                                if (modal.classList.contains('hidden')) {
-                                    console.log('Modal was hidden again, forcing show...');
-                                    modal.classList.remove('hidden');
-                                }
-                                modal.style.display = 'flex';
-                                modal.style.visibility = 'visible';
-                                modal.style.opacity = '1';
-                                modal.style.zIndex = '9999';
-                                
-                                const computedStyle = window.getComputedStyle(modal);
-                                console.log('Modal display:', computedStyle.display);
-                                console.log('Modal visibility:', computedStyle.visibility);
-                                console.log('Modal opacity:', computedStyle.opacity);
-                                console.log('Modal z-index:', computedStyle.zIndex);
-                                
-                                // If still not visible, try one more time
-                                if (computedStyle.display === 'none' || modal.classList.contains('hidden')) {
-                                    console.log('Modal still not visible, trying one more time...');
-                                    modal.classList.remove('hidden');
-                                    modal.style.display = 'flex';
-                                    modal.style.visibility = 'visible';
-                                    modal.style.opacity = '1';
-                                }
-                            }, 200);
-                            
                             // Highlight the entry
                             setTimeout(() => {
                                 const entryIdNum = parseInt(entryId);
@@ -7912,11 +5037,18 @@ try {
                             }, 300);
                         } else {
                             console.error('Failed to load entry:', result.error);
-                            alert('Failed to load MOU/MOA entry: ' + (result.error || 'Unknown error'));
+                            showToast('Failed to load MOU/MOA entry: ' + (result.error || 'Unknown error'), 'error');
+                            // Drop a stale renewal intent so it does not re-trigger on the next visit
+                            window.pendingRenewModal = false;
+                            try {
+                                sessionStorage.removeItem('mouRenewal:open');
+                                sessionStorage.removeItem('mouRenewal:entryId');
+                                sessionStorage.removeItem('mouRenewal:notificationId');
+                            } catch (_) {}
                         }
                     } catch (error) {
                         console.error('Error loading entry:', error);
-                        alert('Error loading MOU/MOA entry: ' + error.message);
+                        showToast('Error loading MOU/MOA entry: ' + error.message, 'error');
                     }
                 })();
             }
@@ -7975,163 +5107,10 @@ try {
                     }
                 }
             } catch (error) {
-                console.log('No profile data found in localStorage');
             }
         });
     </script>
 
-<script>
-const API_BASE = 'api/mou.php';
-const AUTH_TOKEN = '<?php echo $token; ?>';
-
-window.uploadMOU = async function(formElement) {
-    const formData = new FormData();
-    const fileInput = formElement.querySelector('input[type="file"]');
-    const titleInput = formElement.querySelector('input[name="title"]');
-    const partnerInput = formElement.querySelector('input[name="partner"]');
-    const typeInput = formElement.querySelector('select[name="type"]');
-    const dateInput = formElement.querySelector('input[name="date"]');
-    const descInput = formElement.querySelector('textarea[name="description"]');
-
-    if (!fileInput.files[0]) {
-        alert('Please select a file');
-        return false;
-    }
-
-    formData.append('file', fileInput.files[0]);
-    formData.append('title', titleInput.value);
-    formData.append('partner', partnerInput.value);
-    formData.append('type', typeInput.value);
-    formData.append('date', dateInput.value);
-    formData.append('description', descInput.value);
-
-    try {
-        const response = await fetch(API_BASE + '?action=upload', {
-            method: 'POST',
-            headers: {
-                'Authorization': 'Bearer ' + AUTH_TOKEN
-            },
-            body: formData
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            alert('✓ MOU/MOA uploaded successfully!');
-            formElement.reset();
-            if (typeof loadMOUs === 'function') loadMOUs();
-            return true;
-        } else {
-            alert('✗ Error: ' + (result.error || 'Upload failed'));
-            return false;
-        }
-    } catch (error) {
-        alert('✗ Error: ' + error.message);
-        return false;
-    }
-};
-
-window.loadMOUs = async function() {
-    try {
-        const response = await fetch(API_BASE + '?action=list', {
-            method: 'GET',
-            headers: {
-                'Authorization': 'Bearer ' + AUTH_TOKEN
-            }
-        });
-
-        const result = await response.json();
-
-        if (result.success && result.mous) {
-            renderMOUs(result.mous);
-        }
-    } catch (error) {
-        console.error('Load MOUs error:', error);
-    }
-};
-
-window.deleteMOU = async function(mouId) {
-    if (!confirm('Are you sure you want to delete this MOU/MOA?')) return;
-
-    try {
-        const response = await fetch(API_BASE + '?action=delete&id=' + mouId, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': 'Bearer ' + AUTH_TOKEN
-            }
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            alert('✓ MOU/MOA deleted successfully');
-            if (typeof loadMOUs === 'function') loadMOUs();
-        } else {
-            alert('✗ Error: ' + (result.error || 'Delete failed'));
-        }
-    } catch (error) {
-        alert('✗ Error: ' + error.message);
-    }
-};
-
-window.viewMOUDetails = async function(mouId) {
-    try {
-        const response = await fetch(API_BASE + '?action=view&id=' + mouId, {
-            method: 'GET',
-            headers: {
-                'Authorization': 'Bearer ' + AUTH_TOKEN
-            }
-        });
-
-        const result = await response.json();
-
-        if (result.success && result.mou) {
-            showMOUModal(result.mou);
-        } else {
-            alert('✗ Error: Unable to load MOU/MOA details');
-        }
-    } catch (error) {
-        alert('✗ Error: ' + error.message);
-    }
-};
-
-function renderMOUs(mous) {
-    const container = document.getElementById('mousContainer');
-    if (!container) return;
-
-    if (mous.length === 0) {
-        container.innerHTML = '<p class="text-center text-text-muted-light dark:text-text-muted-dark">No MOUs/MOAs found</p>';
-        return;
-    }
-
-    container.innerHTML = mous.map(mou => `
-        <div class="mou-card p-4 border border-border-light dark:border-border-dark rounded-lg">
-            <h3 class="font-semibold">${escapeHtml(mou.title)}</h3>
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark">${escapeHtml(mou.partner || '')}</p>
-            <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">${mou.type || ''} - ${mou.date || ''}</p>
-            <div class="mt-2 flex gap-2">
-                <button onclick="viewMOUDetails(${mou.id})" class="text-sm text-primary hover:underline">View</button>
-                <button onclick="deleteMOU(${mou.id})" class="text-sm text-red-500 hover:underline">Delete</button>
-            </div>
-        </div>
-    `).join('');
-}
-
-function showMOUModal(mou) {
-    console.log('MOU details:', mou);
-}
-
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-document.getElementById('addMOUForm')?.addEventListener('submit', function(e) {
-    e.preventDefault();
-    uploadMOU(this);
-});
-</script>
 </body></html>
 
 

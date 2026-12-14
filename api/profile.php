@@ -195,9 +195,10 @@ try {
             break;
     }
 } catch (Exception $e) {
-    http_response_code(500);
+    // Validation failures are client errors, not 500s
+    http_response_code($e instanceof PDOException ? 500 : 400);
     echo json_encode([
         'success' => false,
-        'error' => $e->getMessage()
+        'error' => $e instanceof PDOException ? 'Database error' : $e->getMessage()
     ]);
 }

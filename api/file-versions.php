@@ -99,6 +99,10 @@ try {
         if (empty($entityType) || $entityId === 0) {
             throw new Exception('Entity type and ID are required');
         }
+        // entity_type ends up in the stored file name: no path separators / dots allowed
+        if (!preg_match('/^[A-Za-z0-9_-]{1,50}$/', (string) $entityType)) {
+            throw new Exception('Invalid entity type');
+        }
 
         // Handle file upload
         if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
@@ -122,7 +126,10 @@ try {
         }
 
         // Generate unique filename
-        $extension = pathinfo($fileName, PATHINFO_EXTENSION);
+        $extension = lilac_upload_extension((string) $fileName);
+        if ($fileSize > MAX_FILE_SIZE) {
+            throw new Exception('File too large');
+        }
         $uniqueFileName = $entityType . '_' . $entityId . '_v' . $nextVersion . '_' . time() . '.' . $extension;
         $filePath = $uploadDir . $uniqueFileName;
 
@@ -169,17 +176,22 @@ try {
         }
 
         // Get version info
-        $stmt = $pdo->prepare("SELECT file_path FROM file_versions WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT file_path, uploaded_by FROM file_versions WHERE id = ?");
         $stmt->execute([$id]);
         $version = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$version) {
             throw new Exception('Version not found');
         }
+        if ((int) $version['uploaded_by'] !== (int) $userId && !lilac_is_admin()) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Forbidden']);
+            exit();
+        }
 
-        // Delete physical file
-        $filePath = __DIR__ . '/../' . $version['file_path'];
-        if (file_exists($filePath)) {
+        // Delete physical file (only ever inside uploads/)
+        $filePath = lilac_safe_path((string) $version['file_path'], [dirname(__DIR__) . '/uploads']);
+        if ($filePath !== null) {
             unlink($filePath);
         }
 

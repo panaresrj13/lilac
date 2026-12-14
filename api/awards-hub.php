@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once __DIR__ . '/config.php';
+lilac_require_login();
 
 // Award definitions with keywords for matching
 $AWARDS_CONFIG = [

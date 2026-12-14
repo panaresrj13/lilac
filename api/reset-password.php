@@ -54,7 +54,7 @@ try {
 
         if ($action === 'request') {
             // Request password reset
-            $email = $input['email'] ?? '';
+            $email = is_string($input['email'] ?? null) ? trim($input['email']) : '';
 
             if (empty($email)) {
                 throw new Exception('Email is required');
@@ -78,25 +78,29 @@ try {
 
                 // Save reset token
                 $stmt = $pdo->prepare('UPDATE users SET reset_token = ?, reset_token_expires = ? WHERE id = ?');
-                $stmt->execute([$resetToken, $expiresAt, $user['id']]);
+                $stmt->execute([hash('sha256', $resetToken), $expiresAt, $user['id']]);
 
                 // Log activity
                 $stmt = $pdo->prepare('INSERT INTO activity_log (user_id, action, description, ip_address) VALUES (?, ?, ?, ?)');
                 $stmt->execute([$user['id'], 'password_reset_request', 'Password reset requested', $_SERVER['REMOTE_ADDR'] ?? 'unknown']);
+
+                // Previously the token was generated but never delivered; e-mail it to the account owner.
+                require_once __DIR__ . '/email-service.php';
+                sendPasswordResetEmail($user['email'], $resetToken, $user['username']);
             }
 
             echo json_encode($response);
 
         } elseif ($action === 'verify') {
             // Verify reset token
-            $token = $input['token'] ?? '';
+            $token = is_string($input['token'] ?? null) ? $input['token'] : '';
 
             if (empty($token)) {
                 throw new Exception('Reset token is required');
             }
 
             $stmt = $pdo->prepare('SELECT id, email FROM users WHERE reset_token = ? AND reset_token_expires > NOW()');
-            $stmt->execute([$token]);
+            $stmt->execute([hash('sha256', $token)]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($user) {
@@ -115,8 +119,8 @@ try {
 
         } elseif ($action === 'reset') {
             // Reset password
-            $token = $input['token'] ?? '';
-            $newPassword = $input['password'] ?? '';
+            $token = is_string($input['token'] ?? null) ? $input['token'] : '';
+            $newPassword = is_string($input['password'] ?? null) ? $input['password'] : '';
 
             if (empty($token)) {
                 throw new Exception('Reset token is required');
@@ -126,13 +130,13 @@ try {
                 throw new Exception('New password is required');
             }
 
-            if (strlen($newPassword) < 6) {
-                throw new Exception('Password must be at least 6 characters');
+            if (strlen($newPassword) < 8) {
+                throw new Exception('Password must be at least 8 characters');
             }
 
             // Find user with valid token
             $stmt = $pdo->prepare('SELECT id, email FROM users WHERE reset_token = ? AND reset_token_expires > NOW()');
-            $stmt->execute([$token]);
+            $stmt->execute([hash('sha256', $token)]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$user) {
@@ -143,6 +147,9 @@ try {
             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
             $stmt = $pdo->prepare('UPDATE users SET password_hash = ?, reset_token = NULL, reset_token_expires = NULL, updated_at = NOW() WHERE id = ?');
             $stmt->execute([$hashedPassword, $user['id']]);
+            try {
+                $pdo->prepare('UPDATE sessions SET is_active = 0 WHERE user_id = ?')->execute([$user['id']]);
+            } catch (Exception $e) { /* optional */ }
 
             // Log activity
             $stmt = $pdo->prepare('INSERT INTO activity_log (user_id, action, description, ip_address) VALUES (?, ?, ?, ?)');

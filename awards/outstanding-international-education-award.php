@@ -1,80 +1,27 @@
+<?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header('Location: ../index.php');
+    exit();
+}
+$lilacBase = '../';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Outstanding International Education Program Award - LILAC</title>
-    <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-    <link rel="stylesheet" href="../assets/css/motion-none.css"/>
-    <script src="../assets/js/tailwindcss-runtime.js"></script>
-    <script>
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-            if (shouldBeDark) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-    </script>
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": {
-                            DEFAULT: "#137fec",
-                            "50": "#e8f2fe",
-                            "100": "#d1e6fd",
-                            "200": "#a2cbfb",
-                            "300": "#74b1f9",
-                            "400": "#4596f7",
-                            "500": "#137fec",
-                            "600": "#0f66bc",
-                            "700": "#0c4c8d",
-                            "800": "#08335d",
-                            "900": "#04192e"
-                        },
-                        "background-light": "#f1f5f9",
-                        "background-dark": "#0f172a",
-                        "card-light": "#ffffff",
-                        "card-dark": "#1e293b",
-                        "text-light": "#0f172a",
-                        "text-dark": "#e2e8f0",
-                        "text-muted-light": "#64748b",
-                        "text-muted-dark": "#94a3b8",
-                        "border-light": "#e2e8f0",
-                        "border-dark": "#334155",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"]
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-    </style>
+    <title>Outstanding International Education Program Award · LILAC</title>
+    <?php include __DIR__ . '/../includes/app-head.php'; ?>
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
-    <main class="min-h-screen overflow-y-auto">
-            <header class="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm z-30 px-6 lg:px-8 py-4 border-b border-border-light dark:border-border-dark flex justify-between items-center h-20">
-                <div class="flex items-center gap-4">
-                    <button onclick="history.back()" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors">
-                        <span class="material-symbols-outlined">arrow_back</span>
-                    </button>
-                    <div>
-                        <h1 class="text-2xl font-bold text-text-light dark:text-text-dark">Outstanding International Education Program Award</h1>
-                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Central Hub for International Education Program Documents</p>
-                    </div>
-                </div>
-            </header>
+<body class="lilac-app">
+<?php
+$pageTitle = 'Outstanding International Education Program Award';
+$pageSubtitle = 'Central Hub for International Education Program Documents';
+$pageIcon = 'school';
+$pageIconBg = 'linear-gradient(135deg, #f59e0b, #d97706)';
+$pageBackLink = ['href' => '../awards-hub.php', 'label' => 'ICONS 2025 Hub'];
+include __DIR__ . '/../includes/app-shell-start.php';
+?>
 
             <div class="p-6">
                 <div class="max-w-7xl mx-auto">
@@ -119,7 +66,8 @@
                             </div>
                         </div>
                         <div class="p-6">
-                            <div id="documentsList" class="space-y-4">
+                            <div id="documentsList" class="space-y-4"></div>
+                            <div>
                                 <div id="loadingState" class="flex items-center justify-center py-12">
                                     <div class="flex items-center gap-3 text-text-muted-light dark:text-text-muted-dark">
                                         <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
@@ -139,7 +87,7 @@
                     </div>
                 </div>
             </div>
-    </main>
+<?php include __DIR__ . '/../includes/app-shell-end.php'; ?>
 
     <script>
         let allDocuments = [];
@@ -164,11 +112,12 @@
                 if (!response.ok) throw new Error('Failed to load award data');
                 
                 const allAwards = await response.json();
+                const detailRequests = new Map((Array.isArray(allAwards) ? allAwards : []).map(a => [a.id, fetch(`../api/awards.php?action=detail&id=${encodeURIComponent(a.id)}`)]));
                 const matchingDocuments = [];
                 
                 for (const award of allAwards) {
                     try {
-                        const analysisResponse = await fetch(`../api/awards.php?action=detail&id=${award.id}`);
+                        const analysisResponse = await detailRequests.get(award.id);
                         if (analysisResponse.ok) {
                             const detailData = await analysisResponse.json();
                             const analysis = detailData.analysis || {};
@@ -253,8 +202,8 @@
                     <div class="border border-border-light dark:border-border-dark rounded-lg p-4 hover:shadow-md transition-shadow">
                         <div class="flex items-start justify-between">
                             <div class="flex-1">
-                                <h4 class="font-semibold text-text-light dark:text-text-dark mb-2">${doc.title || 'Untitled Document'}</h4>
-                                <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-3">${doc.description || 'No description available'}</p>
+                                <h4 class="font-semibold text-text-light dark:text-text-dark mb-2">${escapeHtml(doc.title || 'Untitled Document')}</h4>
+                                <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-3">${escapeHtml(doc.description || 'No description available')}</p>
                                 <div class="flex items-center gap-4 text-xs text-text-muted-light dark:text-text-muted-dark">
                                     <span class="flex items-center gap-1">
                                         <span class="material-symbols-outlined text-base">calendar_today</span>
@@ -262,19 +211,19 @@
                                     </span>
                                     <span class="flex items-center gap-1">
                                         <span class="material-symbols-outlined text-base">person</span>
-                                        ${doc.created_by || 'Unknown'}
+                                        ${escapeHtml(doc.created_by || 'Unknown')}
                                     </span>
                                     <span class="flex items-center gap-1">
                                         <span class="material-symbols-outlined text-base">description</span>
-                                        ${doc.file_name || 'Unknown file'}
+                                        ${escapeHtml(doc.file_name || 'Unknown file')}
                                     </span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
                                 <span class="px-3 py-1 rounded-full text-xs font-medium ${statusColor}">
-                                    ${status}
+                                    ${escapeHtml(status)}
                                 </span>
-                                <button onclick="viewDocumentDetails('${doc.id}')" class="px-3 py-1 bg-primary text-white text-sm rounded-lg hover:bg-primary/90 transition-colors">
+                                <button onclick="viewDocumentDetails(${Number(doc.id) || 0})" class="px-3 py-1 bg-violet-600 text-white text-sm font-semibold rounded-lg hover:bg-violet-700 transition-colors">
                                     View Details
                                 </button>
                             </div>
@@ -282,7 +231,7 @@
                         ${matchingResult && matchingResult.recommendation ? `
                             <div class="mt-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
                                 <p class="text-sm text-green-700 dark:text-green-300">
-                                    <strong>Recommendation:</strong> ${matchingResult.recommendation}
+                                    <strong>Recommendation:</strong> ${escapeHtml(matchingResult.recommendation)}
                                 </p>
                             </div>
                         ` : ''}
@@ -349,20 +298,8 @@
         }
 
         function viewDocumentDetails(awardId) {
-            window.location.href = `awards.html#award-${awardId}`;
+            window.location.href = '../user-award-detail.php?id=' + encodeURIComponent(awardId);
         }
-
-        (function() {
-            try {
-                var isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-                if (isLocal && (location.port === '' || location.port === '80')) {
-                    var pathname = location.pathname;
-                    var target = location.protocol + '//localhost:8000' + pathname + location.search + location.hash;
-                    location.replace(target);
-                    return;
-                }
-            } catch (e) { }
-        })();
     </script>
 </body>
 </html>

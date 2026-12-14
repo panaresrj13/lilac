@@ -89,6 +89,13 @@ try {
             exit();
         }
 
+        // Non-admins may only view their own awards (IDOR fix)
+        if (!lilac_is_admin() && (int) $award['user_id'] !== (int) $_SESSION['user_id']) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Forbidden']);
+            exit();
+        }
+
         // Parse analysis data
         if ($award['all_matches']) {
             $matches = json_decode($award['all_matches'], true);
@@ -129,16 +136,22 @@ try {
             exit();
         }
 
-        // Update award status
-        $stmt = $pdo->prepare("UPDATE awards SET status = ?, updated_at = NOW() WHERE id = ?");
-        $stmt->execute([$newStatus, $awardId]);
+        // Reviewer action: admin only (users could approve their own awards)
+        if (!lilac_is_admin()) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Admin access required']);
+            exit();
+        }
 
-        // Also update analysis status if needed
+        // awards.status is ENUM('pending','analyzed','approved','rejected'): map display values
+        // (writing 'recognized'/'processed' directly failed or stored '')
+        $dbStatus = ['pending' => 'pending', 'recognized' => 'approved', 'processed' => 'analyzed'][$newStatus];
+        $stmt = $pdo->prepare("UPDATE awards SET status = ?, updated_at = NOW() WHERE id = ?");
+        $stmt->execute([$dbStatus, $awardId]);
+
+        // Also update analysis status if needed ('Under Review' is not a valid award_analysis.status value)
         if ($newStatus === 'recognized') {
             $stmt = $pdo->prepare("UPDATE award_analysis SET status = 'Eligible' WHERE award_id = ?");
-            $stmt->execute([$awardId]);
-        } elseif ($newStatus === 'pending') {
-            $stmt = $pdo->prepare("UPDATE award_analysis SET status = 'Under Review' WHERE award_id = ?");
             $stmt->execute([$awardId]);
         }
 

@@ -64,6 +64,18 @@ try {
             exit();
         }
 
+        // Same visibility as schedules: owner or admin
+        if (!lilac_is_admin()) {
+            $own = $pdo->prepare('SELECT user_id FROM schedules WHERE id = ?');
+            $own->execute([$scheduleId]);
+            $ownerId = $own->fetchColumn();
+            if ($ownerId !== false && (int) $ownerId !== (int) $_SESSION['user_id']) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'Forbidden']);
+                exit();
+            }
+        }
+
         $stmt = $pdo->prepare("
             SELECT id, schedule_id, file_name, original_name, file_path, mime_type, file_size, created_at
             FROM schedule_attachments
@@ -127,8 +139,12 @@ try {
     }
 
     // Generate unique filename
-    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $safeExtension = preg_replace('/[^a-zA-Z0-9]/', '', $extension);
+    try {
+        $safeExtension = lilac_upload_extension((string) $file['name'], ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']);
+    } catch (Exception $e) {
+        echo json_encode(['success' => false, 'error' => 'Invalid file type. Only PDF, DOC/DOCX, JPG/PNG allowed.']);
+        exit();
+    }
     $filename = uniqid('sched_att_') . '_' . time() . ($safeExtension ? '.' . $safeExtension : '');
     $targetPath = $uploadDir . $filename;
     $relativePath = 'uploads/schedule_attachments/' . $filename;
@@ -177,7 +193,8 @@ try {
     ]);
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Server error: ' . $e->getMessage()]);
+    error_log('scheduler-attachments: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'error' => 'Server error']);
 }
 
 ?>

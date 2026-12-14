@@ -53,708 +53,532 @@ try {
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Forms - LILAC</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com/"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-    <link rel="stylesheet" href="assets/css/tailwind.css"/>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-    </script>
+    <title>Forms · LILAC</title>
+    <?php include __DIR__ . '/includes/app-head.php'; ?>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
     <style>
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .material-symbols-outlined.filled { font-variation-settings: 'FILL' 1; }
-        .sidebar-collapsed .sidebar-text, .sidebar-collapsed .sidebar-logo-text { display: none; }
-        .sidebar { width: 16rem; min-width: 16rem; max-width: 16rem; flex-shrink: 0; }
-        .sidebar-collapsed .sidebar { width: 5rem; min-width: 5rem; max-width: 5rem; }
-        .sidebar-collapsed .sidebar-nav-link { justify-content: center; padding-left: 0; padding-right: 0; }
-        .sidebar-collapsed .sidebar-profile-info, .sidebar-collapsed .sidebar-profile-picture { display: none; }
-        .sidebar-collapsed #main-content { margin-left: 5rem; }
-        .sidebar-collapsed .sidebar-toggle-icon-open { display: none; }
-        .sidebar-collapsed .sidebar-toggle-icon-closed { display: block; }
-        .sidebar-toggle-icon-closed { display: none; }
-        .view-toggle.active { background: rgba(0,0,0,0.05); }
-        .dark .view-toggle.active { background: rgba(255,255,255,0.1); }
-        .dark .sidebar-nav-link.bg-gradient-to-r { background-image: linear-gradient(to right, rgba(88, 28, 135, 0.4), rgba(67, 56, 202, 0.4)) !important; }
-        /* Single structure: grid vs list layout (Canva-style) */
-        #forms-container.view-grid { display: block; padding: 1.25rem; }
-        #forms-container.view-list { display: block; padding: 0; }
-        #forms-container .forms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; align-content: start; }
-        #forms-container .forms-table { width: 100%; border-collapse: collapse; }
-        #forms-container.view-list .forms-table { display: table; }
-        #forms-container.view-grid .forms-table { display: none; }
+        .view-toggle[aria-pressed="true"] { background: rgba(124, 58, 237, 0.1); color: #7c3aed; }
+        .dark .view-toggle[aria-pressed="true"] { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; }
+        /* One container, two layouts: grid (cards) or list (table) */
+        #forms-container.view-grid { padding: 1.25rem; }
+        #forms-container .forms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25rem; align-content: start; }
+        #forms-container .forms-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        #forms-container .forms-table { width: 100%; min-width: 560px; border-collapse: collapse; }
+        #forms-container.view-grid .forms-table-wrap { display: none; }
         #forms-container.view-list .forms-grid { display: none; }
-        #forms-container.view-list .forms-table thead th { text-align: left; padding: 0.75rem 1rem; font-weight: 500; font-size: 0.875rem; color: rgb(107 114 128); border-bottom: 1px solid rgba(0,0,0,0.08); background: transparent; }
-        .dark #forms-container.view-list .forms-table thead th { color: rgb(156 163 175); border-color: rgba(255,255,255,0.1); }
-        #forms-container.view-list .forms-table thead th:last-child { text-align: right; }
-        #forms-container.view-list .forms-table tbody tr { border-bottom: 1px solid rgba(0,0,0,0.06); }
-        .dark #forms-container.view-list .forms-table tbody tr { border-color: rgba(255,255,255,0.06); }
-        #forms-container.view-list .forms-table tbody tr:hover { background: rgba(0,0,0,0.02); }
-        .dark #forms-container.view-list .forms-table tbody tr:hover { background: rgba(255,255,255,0.04); }
-        #forms-container.view-list .forms-table td { padding: 0.75rem 1rem; vertical-align: middle; }
-        #forms-container.view-list .forms-table td:last-child { text-align: right; }
-        #forms-container.view-list .form-item-name { display: flex; align-items: center; gap: 0.75rem; }
-        #forms-container.view-list .form-item-name .form-item-icon { width: 36px; height: 36px; border-radius: 6px; background: rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .dark #forms-container.view-list .form-item-name .form-item-icon { background: rgba(255,255,255,0.08); }
-        #forms-container.view-list .form-item-name .form-item-title { font-weight: 500; color: inherit; }
-        #forms-container.view-list .form-item-type { font-size: 0.875rem; color: rgb(107 114 128); }
-        .dark #forms-container.view-list .form-item-type { color: rgb(156 163 175); }
-        #forms-container.view-list .form-item-date { font-size: 0.875rem; color: rgb(107 114 128); }
-        .dark #forms-container.view-list .form-item-date { color: rgb(156 163 175); }
-        #forms-container.view-list .form-item-actions { display: flex; gap: 0.25rem; justify-content: flex-end; align-items: center; }
-        #forms-container.view-grid .form-item { display: flex; flex-direction: column; border: 1px solid rgba(0,0,0,0.08); border-radius: 0.75rem; overflow: hidden; background: inherit; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        #forms-container.view-grid .form-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: rgba(0,0,0,0.12); }
-        .dark #forms-container.view-grid .form-item { border-color: rgba(255,255,255,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
-        .dark #forms-container.view-grid .form-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.12); }
-        #forms-container.view-grid .form-item-icon-wrap { width: 40px; height: 40px; border-radius: 0.5rem; background: rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .dark #forms-container.view-grid .form-item-icon-wrap { background: rgba(255,255,255,0.06); }
-        #forms-container.view-grid .form-item-footer { padding: 1rem 1.25rem; display: flex; gap: 0.75rem; align-items: center; flex-shrink: 0; background: rgba(0,0,0,0.02); }
-        #forms-container.view-grid .form-item-footer .form-item-info { flex: 1; min-w-0; display: flex; align-items: center; gap: 0.75rem; }
-        #forms-container.view-grid .form-item-footer .form-item-actions { display: flex; gap: 0.25rem; align-items: center; flex-shrink: 0; }
-        .dark #forms-container.view-grid .form-item-footer { background: rgba(255,255,255,0.03); }
-        /* Canva-style preview area */
-        #forms-container.view-grid .form-item-preview {
-            aspect-ratio: 4/3;
-            background: rgba(0,0,0,0.04);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .dark #forms-container.view-grid .form-item-preview { background: rgba(255,255,255,0.04); }
-        #forms-container.view-grid .form-item-preview img.preview-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
-        #forms-container.view-grid .form-item-preview .preview-icon { font-size: 3rem; color: rgb(156 163 175); }
-        .dark #forms-container.view-grid .form-item-preview .preview-icon { color: rgb(107 114 128); }
-        #forms-container.view-grid .form-item-preview canvas { width: 100%; height: 100%; object-fit: cover; }
+        #forms-container .forms-table thead th { text-align: left; padding: 0.75rem 1rem; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: rgb(107 114 128); border-bottom: 1px solid rgba(0,0,0,0.08); }
+        .dark #forms-container .forms-table thead th { color: rgb(156 163 175); border-color: rgba(255,255,255,0.1); }
+        #forms-container .forms-table thead th:last-child, #forms-container .forms-table td:last-child { text-align: right; }
+        #forms-container .forms-table tbody tr { border-bottom: 1px solid rgba(0,0,0,0.06); }
+        #forms-container .forms-table tbody tr:last-child { border-bottom: 0; }
+        .dark #forms-container .forms-table tbody tr { border-color: rgba(255,255,255,0.06); }
+        #forms-container .forms-table tbody tr:hover { background: rgba(0,0,0,0.02); }
+        .dark #forms-container .forms-table tbody tr:hover { background: rgba(255,255,255,0.04); }
+        #forms-container .forms-table td { padding: 0.75rem 1rem; vertical-align: middle; }
+        #forms-container .form-item-name { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+        #forms-container .forms-table .form-item-icon { width: 36px; height: 36px; border-radius: 0.5rem; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .dark #forms-container .forms-table .form-item-icon { background: rgba(255,255,255,0.08); }
+        #forms-container .form-item-muted { font-size: 0.875rem; color: rgb(107 114 128); white-space: nowrap; }
+        .dark #forms-container .form-item-muted { color: rgb(156 163 175); }
+        #forms-container .form-item-actions { display: flex; gap: 0.25rem; justify-content: flex-end; align-items: center; flex-shrink: 0; }
+        #forms-container .form-item { display: flex; flex-direction: column; min-width: 0; border: 1px solid rgba(0,0,0,0.08); border-radius: 0.75rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: box-shadow .15s, border-color .15s; }
+        #forms-container .form-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: rgba(124,58,237,0.35); }
+        .dark #forms-container .form-item { border-color: rgba(255,255,255,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        .dark #forms-container .form-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.3); border-color: rgba(167,139,250,0.35); }
+        #forms-container .form-item-footer { padding: 0.75rem 1rem; display: flex; gap: 0.75rem; align-items: center; background: rgba(0,0,0,0.02); }
+        .dark #forms-container .form-item-footer { background: rgba(255,255,255,0.03); }
+        #forms-container .form-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        #forms-container .form-item-preview { aspect-ratio: 4/3; background: rgba(0,0,0,0.04); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .dark #forms-container .form-item-preview { background: rgba(255,255,255,0.04); }
+        #forms-container .form-item-preview img.preview-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+        #forms-container .form-item-preview .preview-icon { font-size: 3rem; color: rgb(156 163 175); }
+        .dark #forms-container .form-item-preview .preview-icon { color: rgb(107 114 128); }
+        #forms-container .form-pdf-preview { display: flex; align-items: center; justify-content: center; }
+        #forms-container .form-item-preview canvas { width: 100%; height: 100%; object-fit: cover; }
+        .forms-btn-icon { width: 2.25rem; height: 2.25rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.5rem; }
+        .forms-focus:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
     </style>
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
-<div class="flex h-screen sidebar-collapsed" id="app-container">
-    <aside class="sidebar bg-card-light dark:bg-card-dark border-r border-border-light dark:border-border-dark flex flex-col fixed h-full z-40 transition-all duration-300">
-        <div class="flex items-center justify-start px-4 h-20 border-b border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center gap-3 overflow-hidden">
-                <img alt="CPU LILAC Logo" class="h-11 w-11 flex-shrink-0" src="./api/get-logo.php?v=1" width="44" height="44" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'; console.error('Logo failed to load:', this.src);"/>
-                <div class="h-11 w-11 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0" style="display: none;" id="logo-fallback">CPU</div>
-                <h1 class="text-xl font-bold text-text-light dark:text-text-dark sidebar-logo-text whitespace-nowrap">LILAC</h1>
-            </div>
-        </div>
-        <nav class="flex-1 px-4 py-6 space-y-2">
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="dashboard.php" title="Dashboard">
-                <span class="material-symbols-outlined flex-shrink-0">dashboard</span>
-                <span class="sidebar-text whitespace-nowrap">Dashboard</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards-hub.php" title="ICONS 2025 Hub">
-                <span class="material-symbols-outlined flex-shrink-0">military_tech</span>
-                <span class="sidebar-text whitespace-nowrap">ICONS 2025</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards.php" title="Awards Progress">
-                <span class="material-symbols-outlined flex-shrink-0">emoji_events</span>
-                <span class="sidebar-text whitespace-nowrap">Awards Progress</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mobility-programs.php" title="Mobility Programs">
-                <span class="material-symbols-outlined flex-shrink-0">map</span>
-                <span class="sidebar-text whitespace-nowrap">Mobility Programs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="events-activities.php" title="Events & Activities">
-                <span class="material-symbols-outlined flex-shrink-0">event</span>
-                <span class="sidebar-text whitespace-nowrap">Events &amp; Activities</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="scheduler.php" title="Scheduler">
-                <span class="material-symbols-outlined flex-shrink-0">calendar_today</span>
-                <span class="sidebar-text whitespace-nowrap">Scheduler</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mou-moa.php" title="MOUs & MOAs">
-                <span class="material-symbols-outlined flex-shrink-0">handshake</span>
-                <span class="sidebar-text whitespace-nowrap">MOUs &amp; MOAs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="documents.php" title="Documents">
-                <span class="material-symbols-outlined flex-shrink-0">description</span>
-                <span class="sidebar-text whitespace-nowrap">Documents</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/40 dark:to-indigo-900/40 text-purple-600 dark:text-purple-400 font-semibold sidebar-nav-link border border-purple-200 dark:border-purple-800 shadow-sm" href="forms.php" title="Forms">
-                <span class="material-symbols-outlined filled flex-shrink-0">edit_note</span>
-                <span class="sidebar-text whitespace-nowrap">Forms</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="trash.php" title="Trash">
-                <span class="material-symbols-outlined flex-shrink-0">delete</span>
-                <span class="sidebar-text whitespace-nowrap">Trash</span>
-            </a>
-        </nav>
-        <div class="px-4 py-4 border-t border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center justify-between profile-container overflow-hidden">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-10 h-10 rounded-full bg-cover bg-center sidebar-profile-picture flex-shrink-0" style='background-image: url("<?php echo !empty($user['profile_picture']) ? htmlspecialchars($user['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuC23fvgOSZIK6K5vguUgvVeU1XYFfp1LB3d4zICMvW6bispRl-eHHfnOtSsvRU3MgvmOpSYMCZhcSBIksvjlEHtkGMxuCFsQkuT0suo2-O9n3py7mlzFFETXCOIfvLVGGUj1aaG8ENOeDXXy_ifek2uG3R3--ghDflKvuAm9vrceoK8doav0lNYVbLz1bnWy6REWcrCPuPZZ8upfPqShoQpSDjICl16zMEcRuHzjt05z9cFITLKPdZTfMF-1dLK-klh8UhjeDeE4Q7p'; ?>");'></div>
-                    <div class="sidebar-profile-info overflow-hidden">
-                        <p class="font-semibold text-text-light dark:text-text-dark truncate"><?php echo htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] : $user['username']); ?></p>
-                        <div class="flex gap-3">
-                            <a class="text-sm text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap" href="profile.php">Profile</a>
-                            <span class="text-sm text-gray-400">|</span>
-                            <a class="text-sm text-red-600 dark:text-red-400 hover:underline whitespace-nowrap" href="logout.php">Logout</a>
-                        </div>
-                    </div>
-                </div>
-                <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-background-dark transition-colors flex-shrink-0" id="sidebar-toggle">
-                    <span class="material-symbols-outlined sidebar-toggle-icon-open">chevron_left</span>
-                    <span class="material-symbols-outlined sidebar-toggle-icon-closed hidden">chevron_right</span>
+<body class="lilac-app">
+<?php
+$pageTitle = 'Forms';
+$pageSubtitle = 'Access and manage office forms';
+$pageIcon = 'edit_note';
+$pageIconBg = 'linear-gradient(135deg, #f59e0b, #f97316)';
+include __DIR__ . '/includes/app-shell-start.php';
+?>
+<div class="p-6 lg:p-8">
+    <!-- Toolbar: count + view toggle (left), primary action (right) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+            <div class="inline-flex items-center gap-1 p-1 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark" role="group" aria-label="Layout">
+                <button type="button" class="view-toggle forms-btn-icon forms-focus text-text-muted-light dark:text-text-muted-dark hover:bg-gray-100 dark:hover:bg-white/10 transition-colors" data-view="card" aria-pressed="true" title="Grid view" aria-label="Grid view">
+                    <span class="material-symbols-outlined text-xl">grid_view</span>
+                </button>
+                <button type="button" class="view-toggle forms-btn-icon forms-focus text-text-muted-light dark:text-text-muted-dark hover:bg-gray-100 dark:hover:bg-white/10 transition-colors" data-view="list" aria-pressed="false" title="List view" aria-label="List view">
+                    <span class="material-symbols-outlined text-xl">view_list</span>
                 </button>
             </div>
+            <span id="forms-count" class="text-sm text-text-muted-light dark:text-text-muted-dark" aria-live="polite"></span>
         </div>
-    </aside>
-    <main class="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden transition-all duration-300 ml-64" id="main-content">
-        <header class="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm z-30 px-4 sm:px-6 lg:px-8 py-4 border-b border-border-light dark:border-border-dark flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 min-h-[5rem] overflow-visible">
-            <div class="flex items-center gap-3 flex-shrink-0">
-                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-white">edit_note</span>
+        <button type="button" class="forms-focus inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-sm transition-colors" id="btn-upload">
+            <span class="material-symbols-outlined text-lg">upload_file</span>
+            <span>Upload Forms</span>
+        </button>
+    </div>
+
+    <!-- Loading state -->
+    <div id="forms-loading" class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm p-12 text-center">
+        <span class="material-symbols-outlined text-4xl text-text-muted-light dark:text-text-muted-dark animate-pulse">hourglass_empty</span>
+        <p class="mt-2 text-sm text-text-muted-light dark:text-text-muted-dark">Loading forms…</p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="forms-empty-state" class="hidden bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm p-8 sm:p-12 text-center flex-col items-center justify-center">
+        <span class="material-symbols-outlined text-6xl text-text-muted-light dark:text-text-muted-dark mb-3">edit_note</span>
+        <h2 class="text-lg font-semibold text-text-light dark:text-text-dark mb-1">No forms yet</h2>
+        <p class="text-sm text-text-muted-light dark:text-text-muted-dark max-w-md mx-auto mb-5">Upload PDF, Word, Excel or image forms so everyone can find them here.</p>
+        <button type="button" id="btn-upload-empty" class="forms-focus inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition-colors">
+            <span class="material-symbols-outlined text-lg">upload_file</span> Upload Forms
+        </button>
+    </div>
+
+    <!-- Single forms container (grid or list layout via CSS) -->
+    <div id="forms-container" class="hidden view-grid min-w-0 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm">
+        <div class="forms-table-wrap">
+            <table class="forms-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Added</th>
+                        <th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody id="forms-tbody"></tbody>
+            </table>
+        </div>
+        <div id="forms-grid" class="forms-grid"></div>
+    </div>
+</div>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
+
+<!-- Upload Forms Modal -->
+<div id="upload-forms-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="upload-forms-title">
+    <div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-xl max-w-md w-full max-h-[90vh] flex flex-col">
+        <div class="p-5 border-b border-border-light dark:border-border-dark flex items-start justify-between gap-3 flex-shrink-0">
+            <div>
+                <h2 id="upload-forms-title" class="text-lg font-bold text-text-light dark:text-text-dark">Upload Forms</h2>
+                <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">PDF, Word, Excel, image or text files (max 10 MB)</p>
+            </div>
+            <button type="button" class="upload-modal-close forms-btn-icon forms-focus text-text-muted-light dark:text-text-muted-dark hover:bg-gray-100 dark:hover:bg-white/10" aria-label="Close">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="upload-forms-form" class="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto">
+            <div>
+                <label for="form-title" class="block text-sm font-medium text-text-light dark:text-text-dark mb-1">Form title</label>
+                <input type="text" id="form-title" name="title" maxlength="255" class="w-full h-10 px-3 rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" placeholder="e.g. Leave Request Form (defaults to the file name)"/>
+            </div>
+            <div>
+                <span class="block text-sm font-medium text-text-light dark:text-text-dark mb-1">File</span>
+                <div id="form-drop-zone" role="button" tabindex="0" aria-label="Select a file to upload" class="forms-focus border-2 border-dashed border-border-light dark:border-border-dark rounded-lg p-6 text-center cursor-pointer hover:border-violet-500 transition-colors">
+                    <input type="file" id="form-file-input" name="file" class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.txt" required/>
+                    <span class="material-symbols-outlined text-4xl text-text-muted-light dark:text-text-muted-dark mb-2 block">cloud_upload</span>
+                    <span class="text-text-muted-light dark:text-text-muted-dark text-sm">Click to select or drag and drop</span>
+                    <p id="form-file-name" class="text-sm font-medium text-violet-600 dark:text-violet-400 mt-2 break-all hidden"></p>
                 </div>
-                <div class="min-w-0">
-                    <h1 class="text-xl sm:text-2xl font-bold text-text-light dark:text-text-dark truncate">Forms</h1>
-                    <p class="text-sm text-text-muted-light dark:text-text-muted-dark truncate">Access and manage forms</p>
-                </div>
+            </div>
+        </form>
+        <div class="p-5 border-t border-border-light dark:border-border-dark flex justify-end gap-2 flex-shrink-0">
+            <button type="button" class="upload-modal-close forms-focus px-4 py-2 rounded-lg border border-border-light dark:border-border-dark text-sm font-medium text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Cancel</button>
+            <button type="submit" form="upload-forms-form" id="upload-form-submit" class="forms-focus px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg">upload_file</span>
+                Upload
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- File Viewer Modal -->
+<div id="form-file-viewer-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="form-file-viewer-title">
+    <div class="w-full max-w-4xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
+        <div class="p-4 sm:p-5 border-b border-border-light dark:border-border-dark flex-shrink-0 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+                <h3 class="text-lg font-semibold text-text-light dark:text-text-dark truncate" id="form-file-viewer-title">View File</h3>
+                <p class="text-sm text-text-muted-light dark:text-text-muted-dark truncate" id="form-file-viewer-subtitle"></p>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
-                <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors flex-shrink-0" id="theme-toggle">
-                    <span class="material-symbols-outlined dark:hidden">light_mode</span>
-                    <span class="material-symbols-outlined hidden dark:inline">dark_mode</span>
+                <a id="form-file-viewer-download" href="#" target="_blank" rel="noopener" class="forms-focus inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/10 hover:bg-violet-100 dark:hover:bg-violet-500/20 rounded-lg">
+                    <span class="material-symbols-outlined text-base">download</span> <span class="hidden sm:inline">Download</span>
+                </a>
+                <button type="button" id="form-file-viewer-close" class="forms-btn-icon forms-focus hover:bg-gray-100 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark" aria-label="Close">
+                    <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
-        </header>
-        <div class="p-4 sm:p-6 min-h-0 flex flex-col">
-            <!-- View toggle (left) + action buttons (right) -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4 sm:mb-6 flex-shrink-0">
-                <div class="flex items-center gap-2">
-                    <button type="button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-colors view-toggle active" data-view="card" title="Card view">
-                        <span class="material-symbols-outlined text-text-muted-light dark:text-text-muted-dark">grid_view</span>
-                    </button>
-                    <button type="button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-colors view-toggle" data-view="list" title="List view">
-                        <span class="material-symbols-outlined text-text-muted-light dark:text-text-muted-dark">list</span>
-                    </button>
-                </div>
-                <div class="flex flex-wrap gap-2 sm:justify-end">
-                    <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition-colors shadow-sm text-sm" id="btn-upload" title="Upload forms">
-                        <span class="material-symbols-outlined text-lg">upload_file</span>
-                        <span>Upload Forms</span>
-                    </button>
-                </div>
-            </div>
+        </div>
+        <div class="p-4 sm:p-5 flex-1 min-h-0 overflow-auto">
+            <div id="form-file-viewer-content" class="w-full min-h-[300px] sm:min-h-[400px] bg-gray-50 dark:bg-gray-900 rounded-lg"></div>
+        </div>
+    </div>
+</div>
 
-            <!-- Single forms container (grid or list layout via CSS) -->
-            <div class="flex-1 min-h-0 overflow-auto flex flex-col">
-                <div id="forms-empty-state" class="flex-1 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[200px]">
-                    <span class="material-symbols-outlined text-6xl text-text-muted-light dark:text-text-muted-dark mb-4 block">edit_note</span>
-                    <h2 class="text-xl font-semibold text-text-light dark:text-text-dark mb-2">No forms yet</h2>
-                    <p class="text-text-muted-light dark:text-text-muted-dark max-w-md mx-auto">Upload forms or use the buttons above to get started.</p>
+<!-- Move to Trash Modal -->
+<div id="trash-form-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="trash-form-title">
+    <div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-xl max-w-md w-full">
+        <div class="p-6">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-red-600 dark:text-red-400 text-xl">delete</span>
                 </div>
-                <div id="forms-container" class="hidden view-grid flex-1 min-h-0 min-w-0 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg overflow-auto">
-                    <!-- List view: Canva-style table (Name | Type | Edited | Actions) -->
-                    <table class="forms-table w-full">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Type</th>
-                                <th>Edited</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="forms-tbody">
-                            <!-- form rows rendered by JS -->
-                        </tbody>
-                    </table>
-                    <!-- Grid view: card items rendered by JS into #forms-grid -->
-                    <div id="forms-grid" class="forms-grid">
-                        <!-- form cards rendered by JS -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- Upload Forms Modal -->
-            <div id="upload-forms-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
-                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-xl max-w-md w-full">
-                    <div class="p-6 border-b border-border-light dark:border-border-dark">
-                        <h2 class="text-lg font-bold text-text-light dark:text-text-dark">Upload Forms</h2>
-                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">Upload PDF, Word, or image forms (max 10MB)</p>
-                    </div>
-                    <form id="upload-forms-form" class="p-6 space-y-4">
-                        <div>
-                            <label for="form-title" class="block text-sm font-medium text-text-light dark:text-text-dark mb-1">Form Title</label>
-                            <input type="text" id="form-title" name="title" class="w-full px-3 py-2 rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g. Leave Request Form (optional – uses file name if empty)"/>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">Select File</label>
-                            <div id="form-drop-zone" class="border-2 border-dashed border-border-light dark:border-border-dark rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors">
-                                <input type="file" id="form-file-input" name="file" class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.txt" required/>
-                                <span class="material-symbols-outlined text-4xl text-text-muted-light dark:text-text-muted-dark mb-2 block">cloud_upload</span>
-                                <span class="text-text-muted-light dark:text-text-muted-dark text-sm">Click to select or drag and drop</span>
-                                <p id="form-file-name" class="text-sm text-primary mt-2 hidden"></p>
-                            </div>
-                        </div>
-                    </form>
-                    <div class="p-6 border-t border-border-light dark:border-border-dark flex justify-end gap-2">
-                        <button type="button" id="upload-modal-cancel" class="px-4 py-2 rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Cancel</button>
-                        <button type="submit" form="upload-forms-form" id="upload-form-submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition-colors flex items-center gap-2">
-                            <span class="material-symbols-outlined text-lg">upload_file</span>
-                            Upload
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- File Viewer Modal -->
-            <div id="form-file-viewer-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-                <div class="w-full max-w-4xl bg-card-light dark:bg-card-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh]">
-                    <div class="p-4 sm:p-6 border-b border-border-light dark:border-border-dark flex-shrink-0 flex items-center justify-between">
-                        <div class="min-w-0 flex-1">
-                            <h3 class="text-lg font-semibold text-text-light dark:text-text-dark truncate" id="form-file-viewer-title">View File</h3>
-                            <p class="text-sm text-text-muted-light dark:text-text-muted-dark truncate" id="form-file-viewer-subtitle"></p>
-                        </div>
-                        <div class="flex items-center gap-2 flex-shrink-0">
-                            <a id="form-file-viewer-download" href="#" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg">
-                                <span class="material-symbols-outlined text-base">download</span> Download
-                            </a>
-                            <button type="button" id="form-file-viewer-close" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-text-muted-light dark:text-text-muted-dark">
-                                <span class="material-symbols-outlined">close</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="p-4 sm:p-6 flex-1 overflow-auto min-h-[400px]">
-                        <div class="w-full h-full bg-gray-50 dark:bg-gray-900 rounded-lg">
-                            <div id="form-file-viewer-content" class="w-full h-full min-h-[400px]">
-                                <div class="flex items-center justify-center h-full">
-                                    <span class="material-symbols-outlined text-6xl text-gray-400 animate-pulse">hourglass_empty</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Move to Trash Modal -->
-            <div id="trash-form-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
-                <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-xl max-w-md w-full">
-                    <div class="p-6">
-                        <div class="flex items-start gap-4">
-                            <div class="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center flex-shrink-0">
-                                <span class="material-symbols-outlined text-red-600 dark:text-red-400 text-xl">delete</span>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-semibold text-text-light dark:text-text-dark">Move to Trash</h3>
-                                <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">Are you sure you want to move this form to trash? You can restore it later from the Trash page.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="p-6 pt-0 flex justify-end gap-3">
-                        <button type="button" id="trash-modal-cancel" class="px-4 py-2 text-sm font-medium text-text-light dark:text-text-dark border border-border-light dark:border-border-dark rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Cancel</button>
-                        <button type="button" id="trash-modal-confirm" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors flex items-center gap-2">
-                            <span class="material-symbols-outlined text-lg">delete</span>
-                            Move to Trash
-                        </button>
-                    </div>
+                <div class="min-w-0">
+                    <h3 id="trash-form-title" class="text-lg font-semibold text-text-light dark:text-text-dark">Move to Trash</h3>
+                    <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">Move <strong id="trash-form-name" class="text-text-light dark:text-text-dark break-words"></strong> to trash? You can restore it later from the Trash page.</p>
                 </div>
             </div>
         </div>
-    </main>
+        <div class="p-6 pt-0 flex justify-end gap-3">
+            <button type="button" id="trash-modal-cancel" class="forms-focus px-4 py-2 text-sm font-medium text-text-light dark:text-text-dark border border-border-light dark:border-border-dark rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Cancel</button>
+            <button type="button" id="trash-modal-confirm" class="forms-focus px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-60 rounded-lg transition-colors inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg">delete</span>
+                Move to Trash
+            </button>
+        </div>
+    </div>
 </div>
+
 <script>
+document.addEventListener('DOMContentLoaded', () => {
     if (typeof pdfjsLib !== 'undefined') {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
-    document.addEventListener('DOMContentLoaded', () => {
-        const appContainer = document.getElementById('app-container');
-        const mainContent = document.getElementById('main-content');
-        const sidebarToggle = document.getElementById('sidebar-toggle');
-        const sidebarLogoText = document.querySelector('.sidebar-logo-text');
-        const sidebarTexts = document.querySelectorAll('.sidebar-text');
-        const sidebarProfileInfo = document.querySelector('.sidebar-profile-info');
-        const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-        const openIcon = document.querySelector('.sidebar-toggle-icon-open');
-        const closedIcon = document.querySelector('.sidebar-toggle-icon-closed');
-        const profileContainer = document.querySelector('.profile-container');
-        const navLinks = document.querySelectorAll('.sidebar-nav-link');
 
-        const initSidebarState = () => {
-            const savedState = localStorage.getItem('sidebarCollapsed');
-            if (savedState === 'false') {
-                appContainer.classList.remove('sidebar-collapsed');
-                if (mainContent) {
-                    mainContent.classList.remove('ml-20');
-                    mainContent.classList.add('ml-64');
-                }
-                if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                sidebarTexts.forEach(t => t.classList.remove('hidden'));
-                if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                if (openIcon) { openIcon.classList.remove('hidden'); openIcon.classList.add('block'); }
-                if (closedIcon) { closedIcon.classList.add('hidden'); closedIcon.classList.remove('block'); }
-                navLinks.forEach(l => l.classList.remove('justify-center'));
-                if (profileContainer) profileContainer.classList.remove('justify-center');
-            } else {
-                appContainer.classList.add('sidebar-collapsed');
-                if (mainContent) {
-                    mainContent.classList.remove('ml-64');
-                    mainContent.classList.add('ml-20');
-                }
-            }
-        };
-        initSidebarState();
+    const FORMS_API = 'api/forms.php';
+    const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+    const esc = (s) => (s === null || s === undefined) ? '' : String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const toast = (msg, type) => (typeof showToast === 'function' ? showToast(msg, type) : console.warn(msg));
+    // Only allow same-origin relative paths / http(s) URLs as file links (blocks javascript: etc.)
+    const safeUrl = (u) => {
+        if (!u) return '';
+        try {
+            const url = new URL(String(u), window.location.href);
+            return (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : '';
+        } catch (e) { return ''; }
+    };
+    const extOf = (name) => ((name || '').split('.').pop() || '').toLowerCase();
 
-        const toggleSidebar = () => {
-            const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
-            if (isCollapsed) {
-                appContainer.classList.remove('sidebar-collapsed');
-                if (mainContent) { mainContent.classList.remove('ml-20'); mainContent.classList.add('ml-64'); }
-                if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                sidebarTexts.forEach(t => t.classList.remove('hidden'));
-                if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                if (openIcon) { openIcon.classList.remove('hidden'); openIcon.classList.add('block'); }
-                if (closedIcon) { closedIcon.classList.add('hidden'); closedIcon.classList.remove('block'); }
-                navLinks.forEach(l => l.classList.remove('justify-center'));
-                if (profileContainer) profileContainer.classList.remove('justify-center');
-                localStorage.setItem('sidebarCollapsed', 'false');
-            } else {
-                appContainer.classList.add('sidebar-collapsed');
-                if (mainContent) { mainContent.classList.remove('ml-64'); mainContent.classList.add('ml-20'); }
-                if (sidebarLogoText) sidebarLogoText.classList.add('hidden');
-                sidebarTexts.forEach(t => t.classList.add('hidden'));
-                if (sidebarProfileInfo) sidebarProfileInfo.classList.add('hidden');
-                if (sidebarProfilePicture) sidebarProfilePicture.classList.add('hidden');
-                if (openIcon) { openIcon.classList.add('hidden'); openIcon.classList.remove('block'); }
-                if (closedIcon) { closedIcon.classList.remove('hidden'); closedIcon.classList.add('block'); }
-                navLinks.forEach(l => l.classList.add('justify-center'));
-                if (profileContainer) profileContainer.classList.add('justify-center');
-                localStorage.setItem('sidebarCollapsed', 'true');
-            }
-        };
+    let allForms = [];
+    const formsContainer = document.getElementById('forms-container');
 
-        sidebarToggle?.addEventListener('click', toggleSidebar);
-
-        document.getElementById('theme-toggle')?.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-        });
-
-        // Forms API
-        const FORMS_API = 'api/forms.php';
-        let allForms = [];
-
-        async function loadForms() {
-            try {
-                const res = await fetch(FORMS_API);
-                const data = await res.json();
-                if (data.success) {
-                    allForms = data.data || [];
-                    renderForms();
-                    return allForms;
-                }
-            } catch (e) { console.error('Load forms error:', e); }
+    async function loadForms() {
+        try {
+            const res = await fetch(FORMS_API);
+            const data = await res.json();
+            allForms = data.success ? (data.data || []) : [];
+            if (!data.success) toast(data.error || 'Could not load forms', 'error');
+        } catch (e) {
             allForms = [];
-            renderForms();
-            return [];
+            toast('Could not load forms. Check your connection and try again.', 'error');
         }
+        renderForms();
+    }
 
-        function getFileTypeLabel(fileName) {
-            if (!fileName) return '—';
-            const ext = (fileName.split('.').pop() || '').toLowerCase();
-            const types = { pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel', jpg: 'Image', jpeg: 'Image', png: 'Image', webp: 'Image', txt: 'Text' };
-            return types[ext] || ext.toUpperCase();
+    function getFileTypeLabel(fileName) {
+        if (!fileName) return '—';
+        const ext = extOf(fileName);
+        const types = { pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel', jpg: 'Image', jpeg: 'Image', png: 'Image', webp: 'Image', txt: 'Text' };
+        return types[ext] || ext.toUpperCase();
+    }
+
+    function fileIcon(fileName) {
+        const ext = extOf(fileName);
+        if (ext === 'pdf') return 'picture_as_pdf';
+        if (IMAGE_EXTS.includes(ext)) return 'image';
+        if (ext === 'xls' || ext === 'xlsx') return 'table_chart';
+        return 'description';
+    }
+
+    function renderForms() {
+        const emptyState = document.getElementById('forms-empty-state');
+        const tbody = document.getElementById('forms-tbody');
+        const grid = document.getElementById('forms-grid');
+        const count = document.getElementById('forms-count');
+        document.getElementById('forms-loading')?.classList.add('hidden');
+
+        count.textContent = allForms.length ? `${allForms.length} form${allForms.length === 1 ? '' : 's'}` : '';
+        if (allForms.length === 0) {
+            emptyState.classList.remove('hidden');
+            emptyState.classList.add('flex');
+            formsContainer.classList.add('hidden');
+            tbody.innerHTML = '';
+            grid.innerHTML = '';
+            return;
         }
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        formsContainer.classList.remove('hidden');
 
-        function renderForms() {
-            const emptyState = document.getElementById('forms-empty-state');
-            const container = document.getElementById('forms-container');
-            const tbody = document.getElementById('forms-tbody');
-            const grid = document.getElementById('forms-grid');
+        const dataAttrs = (f) => `data-id="${esc(f.id)}"`;
+        const removeBtn = (f) => `
+            <button type="button" class="form-remove-btn forms-btn-icon forms-focus text-text-muted-light dark:text-text-muted-dark hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors" ${dataAttrs(f)} title="Move to Trash" aria-label="Move ${esc(f.title)} to trash">
+                <span class="material-symbols-outlined text-lg">delete</span>
+            </button>`;
 
-            if (allForms.length === 0) {
-                emptyState?.classList.remove('hidden');
-                container?.classList.add('hidden');
-                return;
-            }
-
-            emptyState?.classList.add('hidden');
-            container?.classList.remove('hidden');
-
-            const rows = allForms.map(f => {
-                const date = f.created_at ? new Date(f.created_at).toLocaleDateString() : '—';
-                const typeLabel = getFileTypeLabel(f.file_name);
-                return `
-                    <tr class="form-item-row">
-                        <td>
-                            <div class="form-item-name">
-                                <div class="form-item-icon"><span class="material-symbols-outlined text-lg text-text-muted-light dark:text-text-muted-dark">description</span></div>
-                                <button type="button" class="form-view-file form-item-title truncate font-medium text-primary hover:underline cursor-pointer text-left bg-transparent border-0 p-0" data-file-path="${escapeHtml(f.file_path)}" data-file-name="${escapeHtml(f.file_name || '')}" data-title="${escapeHtml(f.title)}">${escapeHtml(f.title)}</button>
-                            </div>
-                        </td>
-                        <td class="form-item-type">${escapeHtml(typeLabel)}</td>
-                        <td class="form-item-date">${escapeHtml(date)}</td>
-                        <td>
-                            <div class="form-item-actions">
-                                <button type="button" class="form-remove-btn p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-text-muted-light dark:text-text-muted-dark hover:text-red-600 dark:hover:text-red-400 transition-colors" data-id="${f.id}" title="Move to Trash">
-                                    <span class="material-symbols-outlined text-lg">delete</span>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            const cards = allForms.map(f => {
-                const ext = (f.file_name || '').split('.').pop().toLowerCase();
-                const isImage = ['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext);
-                const isPdf = ext === 'pdf';
-                let previewHtml = '';
-                if (isImage) {
-                    previewHtml = `<img class="preview-thumb" src="${escapeHtml(f.file_path)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling?.classList.remove('hidden');"><div class="preview-fallback hidden absolute inset-0 flex items-center justify-center"><span class="material-symbols-outlined preview-icon">image</span></div>`;
-                } else if (isPdf) {
-                    previewHtml = `<div class="form-pdf-preview w-full h-full min-h-[120px]" data-pdf-url="${escapeHtml(f.file_path)}"></div>`;
-                } else {
-                    previewHtml = `<span class="material-symbols-outlined preview-icon">description</span>`;
-                }
-                return `
-                    <div class="form-item bg-card-light dark:bg-card-dark">
-                        <button type="button" class="form-item-preview relative block w-full text-left bg-transparent border-0 cursor-pointer hover:opacity-90 transition-opacity p-0 form-view-file" data-file-path="${escapeHtml(f.file_path)}" data-file-name="${escapeHtml(f.file_name || '')}" data-title="${escapeHtml(f.title)}" title="View file">${previewHtml}</button>
-                        <div class="form-item-footer">
-                            <div class="form-item-info">
-                                <div class="form-item-icon-wrap">
-                                    <span class="material-symbols-outlined text-lg text-text-muted-light dark:text-text-muted-dark">description</span>
-                                </div>
-                                <button type="button" class="form-item-title text-text-light dark:text-text-dark truncate font-medium hover:text-primary hover:underline min-w-0 flex-1 text-left bg-transparent border-0 p-0 form-view-file" data-file-path="${escapeHtml(f.file_path)}" data-file-name="${escapeHtml(f.file_name || '')}" data-title="${escapeHtml(f.title)}" title="View file">${escapeHtml(f.title)}</button>
-                            </div>
-                            <div class="form-item-actions">
-                                <button type="button" class="form-remove-btn p-1.5 text-text-muted-light dark:text-text-muted-dark hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition-colors" data-id="${f.id}" title="Move to Trash">
-                                    <span class="material-symbols-outlined text-base">delete</span>
-                                </button>
-                            </div>
+        tbody.innerHTML = allForms.map(f => {
+            const date = f.created_at ? new Date(f.created_at).toLocaleDateString() : '—';
+            return `
+                <tr>
+                    <td>
+                        <div class="form-item-name">
+                            <div class="form-item-icon"><span class="material-symbols-outlined text-lg text-text-muted-light dark:text-text-muted-dark">${fileIcon(f.file_name)}</span></div>
+                            <button type="button" class="form-view-file forms-focus truncate font-medium text-text-light dark:text-text-dark hover:text-violet-600 dark:hover:text-violet-400 hover:underline text-left min-w-0" ${dataAttrs(f)}>${esc(f.title)}</button>
                         </div>
+                    </td>
+                    <td class="form-item-muted">${esc(getFileTypeLabel(f.file_name))}</td>
+                    <td class="form-item-muted">${esc(date)}</td>
+                    <td><div class="form-item-actions">${removeBtn(f)}</div></td>
+                </tr>`;
+        }).join('');
+
+        grid.innerHTML = allForms.map(f => {
+            const ext = extOf(f.file_name);
+            const url = safeUrl(f.file_path);
+            let previewHtml;
+            if (IMAGE_EXTS.includes(ext) && url) {
+                previewHtml = `<img class="preview-thumb" src="${esc(url)}" alt="" loading="lazy">`;
+            } else if (ext === 'pdf' && url) {
+                previewHtml = `<div class="form-pdf-preview w-full h-full" data-pdf-url="${esc(url)}"><span class="material-symbols-outlined preview-icon">picture_as_pdf</span></div>`;
+            } else {
+                previewHtml = `<span class="material-symbols-outlined preview-icon">${fileIcon(f.file_name)}</span>`;
+            }
+            const date = f.created_at ? new Date(f.created_at).toLocaleDateString() : '';
+            return `
+                <div class="form-item bg-card-light dark:bg-card-dark">
+                    <button type="button" class="form-item-preview form-view-file forms-focus relative w-full p-0" ${dataAttrs(f)} aria-label="View ${esc(f.title)}">${previewHtml}</button>
+                    <div class="form-item-footer">
+                        <div class="form-item-info">
+                            <button type="button" class="form-view-file forms-focus text-sm text-text-light dark:text-text-dark truncate font-medium hover:text-violet-600 dark:hover:text-violet-400 hover:underline text-left" ${dataAttrs(f)} title="${esc(f.title)}">${esc(f.title)}</button>
+                            <span class="text-xs text-text-muted-light dark:text-text-muted-dark truncate">${esc(getFileTypeLabel(f.file_name))}${date ? ' · ' + esc(date) : ''}</span>
+                        </div>
+                        <div class="form-item-actions">${removeBtn(f)}</div>
                     </div>
-                `;
-            }).join('');
+                </div>`;
+        }).join('');
 
-            if (tbody) tbody.innerHTML = rows;
-            if (grid) grid.innerHTML = cards;
-            renderPDFThumbnails();
-        }
-
-        async function renderPDFThumbnails() {
-            if (typeof pdfjsLib === 'undefined') return;
-            const containers = document.querySelectorAll('.form-pdf-preview');
-            for (const el of containers) {
-                const url = el.dataset.pdfUrl;
-                if (!url) continue;
-                try {
-                    const pdf = await pdfjsLib.getDocument(url).promise;
-                    const page = await pdf.getPage(1);
-                    const viewport = page.getViewport({ scale: 0.3 });
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    canvas.width = viewport.width;
-                    canvas.height = viewport.height;
-                    await page.render({ canvasContext: ctx, viewport }).promise;
-                    el.innerHTML = '';
-                    el.appendChild(canvas);
-                    canvas.style.width = '100%';
-                    canvas.style.height = '100%';
-                    canvas.style.objectFit = 'cover';
-                } catch (err) {
-                    el.innerHTML = '<span class="material-symbols-outlined preview-icon">picture_as_pdf</span>';
-                }
-            }
-        }
-
-        function escapeHtml(s) {
-            if (!s) return '';
-            const d = document.createElement('div');
-            d.textContent = s;
-            return d.innerHTML;
-        }
-
-        function openUploadModal() {
-            document.getElementById('upload-forms-modal').classList.remove('hidden');
-            document.getElementById('upload-forms-form').reset();
-            document.getElementById('form-file-name').classList.add('hidden');
-        }
-
-        function closeUploadModal() {
-            document.getElementById('upload-forms-modal').classList.add('hidden');
-        }
-
-        document.getElementById('btn-upload')?.addEventListener('click', openUploadModal);
-
-        let pendingTrashFormId = null;
-        function showTrashModal(id) {
-            pendingTrashFormId = id;
-            document.getElementById('trash-form-modal').classList.remove('hidden');
-        }
-        function hideTrashModal() {
-            pendingTrashFormId = null;
-            document.getElementById('trash-form-modal').classList.add('hidden');
-        }
-        document.getElementById('forms-container')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.form-remove-btn');
-            if (!btn) return;
-            const id = btn.dataset.id;
-            if (id) showTrashModal(id);
+        // Broken image thumbnails fall back to an icon (no inline onerror handlers)
+        grid.querySelectorAll('img.preview-thumb').forEach(img => {
+            img.addEventListener('error', () => {
+                img.replaceWith(Object.assign(document.createElement('span'), { className: 'material-symbols-outlined preview-icon', textContent: 'image' }));
+            }, { once: true });
         });
-        document.getElementById('trash-modal-cancel')?.addEventListener('click', hideTrashModal);
-        document.getElementById('trash-form-modal')?.addEventListener('click', (e) => {
-            if (e.target.id === 'trash-form-modal') hideTrashModal();
-        });
-        document.getElementById('trash-modal-confirm')?.addEventListener('click', async () => {
-            if (!pendingTrashFormId) return;
-            const id = pendingTrashFormId;
-            const btn = document.getElementById('trash-modal-confirm');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent inline-block"></span> Moving...';
+        renderPDFThumbnails();
+    }
+
+    async function renderPDFThumbnails() {
+        if (typeof pdfjsLib === 'undefined') return;
+        for (const el of document.querySelectorAll('.form-pdf-preview[data-pdf-url]')) {
+            const url = el.dataset.pdfUrl;
+            el.removeAttribute('data-pdf-url');
             try {
-                const res = await fetch(FORMS_API + '?id=' + id, { method: 'DELETE' });
-                const data = await res.json();
-                if (data.success) {
-                    hideTrashModal();
-                    window.location.href = 'trash.php';
-                } else {
-                    alert(data.error || 'Failed to move to trash');
-                }
-            } catch (err) {
-                alert('Failed to move to trash: ' + (err.message || 'Network error'));
-            }
-            btn.disabled = false;
-            btn.innerHTML = '<span class="material-symbols-outlined text-lg">delete</span> Move to Trash';
-        });
-
-        function openFormFileViewer(filePath, fileName, title) {
-            const modal = document.getElementById('form-file-viewer-modal');
-            const contentEl = document.getElementById('form-file-viewer-content');
-            const titleEl = document.getElementById('form-file-viewer-title');
-            const subtitleEl = document.getElementById('form-file-viewer-subtitle');
-            const downloadLink = document.getElementById('form-file-viewer-download');
-            if (!modal || !contentEl) return;
-            const ext = (fileName || '').split('.').pop().toLowerCase();
-            const displayName = (title || fileName || 'File').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            titleEl.textContent = displayName;
-            subtitleEl.textContent = fileName || '';
-            downloadLink.href = filePath;
-            downloadLink.download = fileName || 'file';
-            downloadLink.style.display = 'inline-flex';
-            contentEl.innerHTML = '<div class="flex items-center justify-center h-full min-h-[400px]"><span class="material-symbols-outlined text-6xl text-gray-400 animate-pulse">hourglass_empty</span></div>';
-            modal.classList.remove('hidden');
-            if (['jpg','jpeg','png','gif','bmp','webp','svg'].includes(ext)) {
-                contentEl.innerHTML = `<div class="w-full h-full flex items-center justify-center p-4 bg-gray-50 dark:bg-gray-900 min-h-[400px]"><img src="${filePath.replace(/"/g, '&quot;')}" alt="${displayName}" class="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg" onerror="this.parentElement.innerHTML=\\'<div class=\\'text-center p-8\\'><span class=\\'material-symbols-outlined text-6xl text-red-400\\'>error</span><p class=\\'text-red-500 mt-2\\'>Failed to load image</p></div>\\'"></div>`;
-            } else if (ext === 'pdf') {
-                contentEl.innerHTML = `<div class="w-full h-full bg-gray-50 dark:bg-gray-900 min-h-[400px]"><iframe src="${filePath.replace(/"/g, '&quot;')}" class="w-full h-full min-h-[400px] rounded-lg border-0" frameborder="0"></iframe></div>`;
-            } else if (['txt'].includes(ext)) {
-                fetch(filePath).then(r => r.text()).then(text => {
-                    contentEl.innerHTML = `<div class="w-full h-full p-4 bg-gray-50 dark:bg-gray-900 min-h-[400px] overflow-auto"><pre class="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap font-sans">${escapeHtml(text)}</pre></div>`;
-                }).catch(() => {
-                    contentEl.innerHTML = '<div class="flex flex-col items-center justify-center h-full min-h-[400px] p-8"><span class="material-symbols-outlined text-4xl text-gray-400 mb-4">description</span><p class="text-gray-500 dark:text-gray-400 text-center">Preview not available. Use Download to open the file.</p></div>';
-                });
-            } else {
-                contentEl.innerHTML = '<div class="flex flex-col items-center justify-center h-full min-h-[400px] p-8"><span class="material-symbols-outlined text-4xl text-gray-400 mb-4">description</span><p class="text-gray-500 dark:text-gray-400 text-center">Preview not available for this file type. Use Download to open the file.</p></div>';
-            }
+                const pdf = await pdfjsLib.getDocument(url).promise;
+                const page = await pdf.getPage(1);
+                const viewport = page.getViewport({ scale: 0.3 });
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                el.replaceChildren(canvas);
+            } catch (err) { /* keep the PDF icon */ }
         }
-        function closeFormFileViewer() {
-            document.getElementById('form-file-viewer-modal')?.classList.add('hidden');
-        }
-        document.getElementById('forms-container')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.form-view-file');
-            if (btn && btn.dataset.filePath) {
-                e.preventDefault();
-                openFormFileViewer(btn.dataset.filePath, btn.dataset.fileName || '', btn.dataset.title || '');
-            }
-        });
-        document.getElementById('form-file-viewer-close')?.addEventListener('click', closeFormFileViewer);
-        document.getElementById('form-file-viewer-modal')?.addEventListener('click', (e) => { if (e.target.id === 'form-file-viewer-modal') closeFormFileViewer(); });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !document.getElementById('form-file-viewer-modal')?.classList.contains('hidden')) closeFormFileViewer();
-        });
+    }
 
-        document.getElementById('upload-modal-cancel')?.addEventListener('click', closeUploadModal);
+    const findForm = (id) => allForms.find(f => String(f.id) === String(id));
 
-        document.getElementById('upload-forms-modal')?.addEventListener('click', (e) => {
-            if (e.target.id === 'upload-forms-modal') closeUploadModal();
-        });
-        const dropZone = document.getElementById('form-drop-zone');
-        const fileInput = document.getElementById('form-file-input');
-        const fileNameEl = document.getElementById('form-file-name');
-        dropZone?.addEventListener('click', () => fileInput?.click());
-        fileInput?.addEventListener('change', () => {
-            const f = fileInput.files[0];
-            if (f) {
-                fileNameEl.textContent = f.name;
-                fileNameEl.classList.remove('hidden');
-                const titleInput = document.getElementById('form-title');
-                if (titleInput && !titleInput.value.trim()) {
-                    titleInput.value = f.name.replace(/\.[^/.]+$/, '');
-                }
+    /* ---------- Modals ---------- */
+    const uploadModal = document.getElementById('upload-forms-modal');
+    const trashModal = document.getElementById('trash-form-modal');
+    const viewerModal = document.getElementById('form-file-viewer-modal');
+    let lastFocus = null;
+    const openModal = (m, focusEl) => { lastFocus = document.activeElement; m.classList.remove('hidden'); (focusEl || m.querySelector('button, input'))?.focus(); };
+    const closeModal = (m) => { m.classList.add('hidden'); lastFocus?.focus?.(); };
+
+    function openUploadModal() {
+        document.getElementById('upload-forms-form').reset();
+        document.getElementById('form-file-name').classList.add('hidden');
+        openModal(uploadModal, document.getElementById('form-title'));
+    }
+    document.getElementById('btn-upload')?.addEventListener('click', openUploadModal);
+    document.getElementById('btn-upload-empty')?.addEventListener('click', openUploadModal);
+    uploadModal.querySelectorAll('.upload-modal-close').forEach(b => b.addEventListener('click', () => closeModal(uploadModal)));
+
+    let pendingTrashFormId = null;
+    function showTrashModal(id) {
+        const f = findForm(id);
+        pendingTrashFormId = id;
+        document.getElementById('trash-form-name').textContent = f ? f.title : 'this form';
+        openModal(trashModal, document.getElementById('trash-modal-cancel'));
+    }
+    function hideTrashModal() {
+        pendingTrashFormId = null;
+        closeModal(trashModal);
+    }
+    document.getElementById('trash-modal-cancel').addEventListener('click', hideTrashModal);
+    document.getElementById('trash-modal-confirm').addEventListener('click', async () => {
+        if (!pendingTrashFormId) return;
+        const id = pendingTrashFormId;
+        const btn = document.getElementById('trash-modal-confirm');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent inline-block"></span> Moving…';
+        try {
+            const res = await fetch(FORMS_API + '?id=' + encodeURIComponent(id), { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                hideTrashModal();
+                allForms = allForms.filter(f => String(f.id) !== String(id));
+                renderForms();
+                toast('Form moved to trash', 'success');
             } else {
-                fileNameEl.classList.add('hidden');
+                toast(data.error || 'Failed to move to trash', 'error');
             }
-        });
-        dropZone?.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-primary', 'bg-primary/5'); });
-        dropZone?.addEventListener('dragleave', () => { dropZone.classList.remove('border-primary', 'bg-primary/5'); });
-        dropZone?.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('border-primary', 'bg-primary/5');
-            const f = e.dataTransfer?.files[0];
-            if (f) {
-                const dt = new DataTransfer();
-                dt.items.add(f);
-                fileInput.files = dt.files;
-                fileNameEl.textContent = f.name;
-                fileNameEl.classList.remove('hidden');
-            }
-        });
+        } catch (err) {
+            toast('Failed to move to trash: ' + (err.message || 'Network error'), 'error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
 
-        document.getElementById('upload-forms-form')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const form = e.target;
-            const fd = new FormData(form);
-            const btn = document.getElementById('upload-form-submit');
-            const origText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<span class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent inline-block"></span> Uploading...';
-            try {
-                const res = await fetch(FORMS_API, { method: 'POST', body: fd });
-                const data = await res.json();
-                if (data.success) {
-                    closeUploadModal();
-                    await loadForms();
-                } else {
-                    alert(data.error || 'Upload failed');
-                }
-            } catch (err) {
-                alert('Upload failed: ' + (err.message || 'Network error'));
-            }
-            btn.disabled = false;
-            btn.innerHTML = origText;
-        });
+    const emptyPreview = (msg) => `<div class="flex flex-col items-center justify-center min-h-[300px] sm:min-h-[400px] p-8 text-center"><span class="material-symbols-outlined text-4xl text-gray-400 mb-3">description</span><p class="text-sm text-gray-500 dark:text-gray-400">${esc(msg)}</p></div>`;
 
-        loadForms();
+    function openFormFileViewer(form) {
+        const contentEl = document.getElementById('form-file-viewer-content');
+        const downloadLink = document.getElementById('form-file-viewer-download');
+        const fileName = form.file_name || '';
+        const url = safeUrl(form.file_path);
+        const ext = extOf(fileName);
+        document.getElementById('form-file-viewer-title').textContent = form.title || fileName || 'File';
+        document.getElementById('form-file-viewer-subtitle').textContent = fileName;
+        downloadLink.href = url || '#';
+        downloadLink.download = fileName || 'file';
+        downloadLink.classList.toggle('hidden', !url);
+        downloadLink.classList.toggle('inline-flex', !!url);
+        contentEl.innerHTML = '<div class="flex items-center justify-center min-h-[300px] sm:min-h-[400px]"><span class="material-symbols-outlined text-6xl text-gray-400 animate-pulse">hourglass_empty</span></div>';
+        openModal(viewerModal, document.getElementById('form-file-viewer-close'));
 
-        // View toggle (grid / list) – single container, layout changed via CSS
-        const viewToggles = document.querySelectorAll('.view-toggle[data-view]');
-        const formsContainer = document.getElementById('forms-container');
-        viewToggles.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const view = btn.dataset.view;
-                viewToggles.forEach(b => b.classList.toggle('active', b.dataset.view === view));
-                formsContainer?.classList.toggle('view-grid', view === 'card');
-                formsContainer?.classList.toggle('view-list', view === 'list');
-                localStorage.setItem('formsView', view);
-            });
-        });
-        const savedView = localStorage.getItem('formsView');
-        if (savedView === 'list') {
-            document.querySelector('.view-toggle[data-view="list"]')?.click();
+        if (!url) {
+            contentEl.innerHTML = emptyPreview('This file is not available.');
+        } else if (IMAGE_EXTS.includes(ext)) {
+            contentEl.innerHTML = `<div class="flex items-center justify-center p-4 min-h-[300px] sm:min-h-[400px]"><img src="${esc(url)}" alt="${esc(form.title)}" class="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg"></div>`;
+            contentEl.querySelector('img').addEventListener('error', () => { contentEl.innerHTML = emptyPreview('Failed to load image.'); }, { once: true });
+        } else if (ext === 'pdf') {
+            contentEl.innerHTML = `<iframe src="${esc(url)}" title="${esc(form.title)}" class="w-full h-[70vh] rounded-lg border-0"></iframe>`;
+        } else if (ext === 'txt') {
+            fetch(url).then(r => r.text()).then(text => {
+                contentEl.innerHTML = `<pre class="p-4 text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap font-sans">${esc(text)}</pre>`;
+            }).catch(() => { contentEl.innerHTML = emptyPreview('Preview not available. Use Download to open the file.'); });
+        } else {
+            contentEl.innerHTML = emptyPreview('Preview not available for this file type. Use Download to open the file.');
+        }
+    }
+    function closeFormFileViewer() {
+        closeModal(viewerModal);
+        document.getElementById('form-file-viewer-content').innerHTML = '';
+    }
+    document.getElementById('form-file-viewer-close').addEventListener('click', closeFormFileViewer);
+
+    formsContainer.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('.form-remove-btn');
+        if (removeBtn) { showTrashModal(removeBtn.dataset.id); return; }
+        const viewBtn = e.target.closest('.form-view-file');
+        if (viewBtn) {
+            const f = findForm(viewBtn.dataset.id);
+            if (f) openFormFileViewer(f);
         }
     });
+
+    // Backdrop click + Escape close the top-most open modal
+    uploadModal.addEventListener('click', (e) => { if (e.target === uploadModal) closeModal(uploadModal); });
+    trashModal.addEventListener('click', (e) => { if (e.target === trashModal) hideTrashModal(); });
+    viewerModal.addEventListener('click', (e) => { if (e.target === viewerModal) closeFormFileViewer(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!viewerModal.classList.contains('hidden')) closeFormFileViewer();
+        else if (!trashModal.classList.contains('hidden')) hideTrashModal();
+        else if (!uploadModal.classList.contains('hidden')) closeModal(uploadModal);
+    });
+
+    /* ---------- Upload ---------- */
+    const dropZone = document.getElementById('form-drop-zone');
+    const fileInput = document.getElementById('form-file-input');
+    const fileNameEl = document.getElementById('form-file-name');
+    const titleInput = document.getElementById('form-title');
+    function onFileChosen(f) {
+        if (!f) { fileNameEl.classList.add('hidden'); return; }
+        fileNameEl.textContent = f.name;
+        fileNameEl.classList.remove('hidden');
+        if (!titleInput.value.trim()) titleInput.value = f.name.replace(/\.[^/.]+$/, '');
+    }
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+    fileInput.addEventListener('change', () => onFileChosen(fileInput.files[0]));
+    const dragOn = ['border-violet-500', 'bg-violet-50', 'dark:bg-violet-500/10'];
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add(...dragOn); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove(...dragOn));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove(...dragOn);
+        const f = e.dataTransfer?.files[0];
+        if (f) {
+            const dt = new DataTransfer();
+            dt.items.add(f);
+            fileInput.files = dt.files;
+            onFileChosen(f);
+        }
+    });
+
+    document.getElementById('upload-forms-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!fileInput.files.length) { toast('Choose a file to upload', 'error'); return; }
+        if (fileInput.files[0].size > 10 * 1024 * 1024) { toast('File is larger than 10 MB', 'error'); return; }
+        const fd = new FormData(e.target);
+        const btn = document.getElementById('upload-form-submit');
+        const origText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent inline-block"></span> Uploading…';
+        try {
+            const res = await fetch(FORMS_API, { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.success) {
+                closeModal(uploadModal);
+                toast('Form uploaded', 'success');
+                await loadForms();
+            } else {
+                toast(data.error || 'Upload failed', 'error');
+            }
+        } catch (err) {
+            toast('Upload failed: ' + (err.message || 'Network error'), 'error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = origText;
+    });
+
+    /* ---------- View toggle (grid / list) ---------- */
+    const viewToggles = document.querySelectorAll('.view-toggle[data-view]');
+    function setView(view) {
+        viewToggles.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+        formsContainer.classList.toggle('view-grid', view === 'card');
+        formsContainer.classList.toggle('view-list', view === 'list');
+        try { localStorage.setItem('formsView', view); } catch (e) {}
+    }
+    viewToggles.forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
+    let savedView = null;
+    try { savedView = localStorage.getItem('formsView'); } catch (e) {}
+    setView(savedView === 'list' ? 'list' : 'card');
+
+    loadForms();
+});
 </script>
 </body>
 </html>

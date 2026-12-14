@@ -5,6 +5,9 @@
 
 (function() {
     'use strict';
+    // Verbose logging only when localStorage.lilacDebug === '1'
+    const debugLog = (function () { try { return localStorage.getItem('lilacDebug') === '1'; } catch (e) { return false; } })()
+        ? console.log.bind(console) : function () {};
     
     // Audio element for notification sound
     let notificationAudio = null;
@@ -27,7 +30,7 @@
             const arr = JSON.parse(raw);
             if (Array.isArray(arr)) {
                 playedNotificationKeys = new Set(arr);
-                console.log('[NotificationSound] Loaded played keys from storage:', playedNotificationKeys.size);
+                debugLog('[NotificationSound] Loaded played keys from storage:', playedNotificationKeys.size);
             }
         } catch (e) {
             console.warn('[NotificationSound] Failed to load played keys from storage', e);
@@ -52,8 +55,10 @@
      */
     function getSoundFilePath() {
         try {
-            const savedSound = localStorage.getItem('notification_sound_file');
-            return savedSound || 'assets/audio/MOU-ExpiringSound.wav';
+            const base = document.documentElement.getAttribute('data-lilac-base') || '';
+            const savedSound = localStorage.getItem('notification_sound_file') || 'assets/audio/MOU-ExpiringSound.wav';
+            // Saved paths are app-relative; resolve them from pages in subfolders too.
+            return /^(https?:|data:|blob:|\/)/i.test(savedSound) ? savedSound : base + savedSound;
         } catch (e) {
             return 'assets/audio/MOU-ExpiringSound.wav';
         }
@@ -69,11 +74,11 @@
             notificationAudio = new Audio(soundFile);
             currentSoundFile = soundFile;
             notificationAudio.volume = 0.5; // Set volume to 50%
-            notificationAudio.preload = 'auto';
+            notificationAudio.preload = 'none'; // fetched on first play, not on every page load
             
             // Handle audio loading success
             notificationAudio.addEventListener('canplaythrough', function() {
-                console.log('[NotificationSound] Audio file loaded successfully');
+                debugLog('[NotificationSound] Audio file loaded successfully');
             });
             
             // Handle audio loading errors
@@ -86,7 +91,7 @@
                 });
             });
             
-            console.log('[NotificationSound] Initializing audio from:', notificationAudio.src);
+            debugLog('[NotificationSound] Initializing audio from:', notificationAudio.src);
         } else {
             // If audio already exists but sound file changed, update it
             const newSoundFile = getSoundFilePath();
@@ -94,7 +99,7 @@
                 notificationAudio.src = newSoundFile;
                 currentSoundFile = newSoundFile;
                 notificationAudio.load(); // Reload the audio element
-                console.log('[NotificationSound] Sound file updated to:', notificationAudio.src);
+                debugLog('[NotificationSound] Sound file updated to:', notificationAudio.src);
             }
         }
         
@@ -184,7 +189,7 @@
                 return;
             }
             
-            console.log('[NotificationSound] User interaction detected, unlocking audio synchronously...');
+            debugLog('[NotificationSound] User interaction detected, unlocking audio synchronously...');
             
             // Initialize audio if not already done
             initNotificationAudio();
@@ -207,7 +212,7 @@
                             notificationAudio.pause();
                             notificationAudio.currentTime = 0;
                             audioUnlocked = true;
-                            console.log('[NotificationSound] Audio unlocked successfully!');
+                            debugLog('[NotificationSound] Audio unlocked successfully!');
                             
                             // Remove all listeners
                             unlockEvents.forEach(evt => {
@@ -216,7 +221,7 @@
                         })
                         .catch((error) => {
                             // Failed to unlock
-                            console.log('[NotificationSound] Audio unlock failed:', error.name, error.message);
+                            debugLog('[NotificationSound] Audio unlock failed:', error.name, error.message);
                             // Keep listeners active to try again
                         });
                 } else {
@@ -224,7 +229,7 @@
                     notificationAudio.pause();
                     notificationAudio.currentTime = 0;
                     audioUnlocked = true;
-                    console.log('[NotificationSound] Audio unlocked (legacy browser)');
+                    debugLog('[NotificationSound] Audio unlocked (legacy browser)');
                     
                     // Remove all listeners
                     unlockEvents.forEach(evt => {
@@ -240,7 +245,7 @@
             document.addEventListener(event, unlockHandler, { passive: true, once: false });
         });
         
-        console.log('[NotificationSound] Audio unlock listeners set up for events:', unlockEvents);
+        debugLog('[NotificationSound] Audio unlock listeners set up for events:', unlockEvents);
     }
     
     /**
@@ -251,7 +256,7 @@
             // Check if user has disabled notification sounds
             const soundEnabled = localStorage.getItem('notification_sound_enabled') !== 'false';
             if (!soundEnabled) {
-                console.log('[NotificationSound] Sounds are disabled by user');
+                debugLog('[NotificationSound] Sounds are disabled by user');
                 return;
             }
             
@@ -274,13 +279,13 @@
                         playPromise
                             .then(() => {
                                 // Sound played successfully
-                                console.log('[NotificationSound] Sound played successfully');
+                                debugLog('[NotificationSound] Sound played successfully');
                                 audioUnlocked = true; // Mark as unlocked since play succeeded
                             })
                             .catch(error => {
                                 // If it's a NotAllowedError, audio isn't unlocked yet
                                 if (error.name === 'NotAllowedError') {
-                                    console.log('[NotificationSound] Audio not unlocked yet, will unlock on next user interaction');
+                                    debugLog('[NotificationSound] Audio not unlocked yet, will unlock on next user interaction');
                                     audioUnlocked = false;
                                 } else {
                                     console.warn('[NotificationSound] Could not play sound:', error);
@@ -290,7 +295,7 @@
                     } else {
                         // Older browsers - assume it worked
                         audioUnlocked = true;
-                        console.log('[NotificationSound] Sound played (legacy browser)');
+                        debugLog('[NotificationSound] Sound played (legacy browser)');
                     }
                 } catch (error) {
                     console.warn('[NotificationSound] Error attempting to play:', error);
@@ -323,15 +328,15 @@
      */
     function checkAndPlayNotificationSound(newNotifications) {
         if (!newNotifications || !Array.isArray(newNotifications)) {
-            console.log('[NotificationSound] checkAndPlay called with invalid notifications');
+            debugLog('[NotificationSound] checkAndPlay called with invalid notifications');
             return;
         }
         
-        console.log('[NotificationSound] checkAndPlay called with', newNotifications.length, 'notifications');
+        debugLog('[NotificationSound] checkAndPlay called with', newNotifications.length, 'notifications');
         
         // Debug: Log the notification structure
         if (newNotifications.length > 0) {
-            console.log('[NotificationSound] First notification structure:', JSON.stringify(newNotifications[0], null, 2));
+            debugLog('[NotificationSound] First notification structure:', JSON.stringify(newNotifications[0], null, 2));
         }
         
         // Find expiring MOU/MOA notifications that haven't played sound yet
@@ -344,16 +349,16 @@
             const key = getNotificationSoundKey(notif);
             const notPlayedYet = key && !playedNotificationKeys.has(key);
             
-            console.log('[NotificationSound] Notification', notif.id, '- type:', notif.type, '- related_type:', notif.related_type, '- isExpiring:', isExpiring, '- notPlayedYet:', notPlayedYet);
+            debugLog('[NotificationSound] Notification', notif.id, '- type:', notif.type, '- related_type:', notif.related_type, '- isExpiring:', isExpiring, '- notPlayedYet:', notPlayedYet);
             
             return isExpiring && notPlayedYet;
         });
         
-        console.log('[NotificationSound] Found', expiringNotifications.length, 'expiring MOU/MOA notifications to play sound for');
+        debugLog('[NotificationSound] Found', expiringNotifications.length, 'expiring MOU/MOA notifications to play sound for');
         
         // Play sound if there are expiring notifications
         if (expiringNotifications.length > 0) {
-            console.log('[NotificationSound] Playing sound for notifications:', expiringNotifications.map(n => n.id));
+            debugLog('[NotificationSound] Playing sound for notifications:', expiringNotifications.map(n => n.id));
             playNotificationSound();
             
             // Mark these notifications as having played sound
@@ -369,7 +374,7 @@
             // Persist to storage so reloading other pages doesn't replay the sound
             savePlayedKeysToStorage();
         } else {
-            console.log('[NotificationSound] No new expiring notifications to play sound for');
+            debugLog('[NotificationSound] No new expiring notifications to play sound for');
         }
     }
     
@@ -465,11 +470,11 @@
                 notificationAudio.src = soundFile;
                 currentSoundFile = soundFile;
                 notificationAudio.load(); // Reload the audio element
-                console.log('[NotificationSound] Sound file changed to:', soundFile);
+                debugLog('[NotificationSound] Sound file changed to:', soundFile);
             } else {
                 // If audio doesn't exist yet, it will use the new file when initialized
                 currentSoundFile = soundFile;
-                console.log('[NotificationSound] Sound file preference saved:', soundFile);
+                debugLog('[NotificationSound] Sound file preference saved:', soundFile);
             }
         } catch (error) {
             console.error('[NotificationSound] Error setting sound file:', error);

@@ -24,10 +24,11 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $userId = $_SESSION['user_id'];
-$userRole = (($_SESSION['user'] ?? [])['role'] ?? 'user');
-$isAdmin = ($userRole === 'admin');
-
 require_once __DIR__ . '/config.php';
+
+// Role is re-read from the DB (session copy can be stale after a demotion)
+$userRole = lilac_current_role();
+$isAdmin = ($userRole === 'admin');
 
 try {
     $pdo = getDatabaseConnection();
@@ -37,6 +38,23 @@ try {
         echo json_encode(['success' => false, 'error' => 'Database connection required']);
         exit();
     }
+
+    // Add the type / location / end-time columns on first use (older installs lack them)
+    $existingCols = array_column($pdo->query("SHOW COLUMNS FROM schedules")->fetchAll(PDO::FETCH_ASSOC), 'Field');
+    $newCols = [
+        'event_type' => "VARCHAR(20) NOT NULL DEFAULT 'Event'",
+        'location'   => "VARCHAR(255) NULL DEFAULT NULL",
+        'end_time'   => "TIME NULL DEFAULT NULL",
+    ];
+    foreach ($newCols as $col => $def) {
+        if (!in_array($col, $existingCols, true)) {
+            $pdo->exec("ALTER TABLE schedules ADD COLUMN `$col` $def");
+        }
+    }
+    $allowedTypes = ['Meeting', 'Conference', 'Event'];
+    $normType = function ($t) use ($allowedTypes) {
+        return in_array($t, $allowedTypes, true) ? $t : 'Event';
+    };
 
     $method = $_SERVER['REQUEST_METHOD'];
     $action = $_GET['action'] ?? 'list';
@@ -99,6 +117,9 @@ try {
         }
         
         $status = $data['status'] ?? 'scheduled';
+        $eventType = $normType($data['event_type'] ?? 'Event');
+        $location = trim((string)($data['location'] ?? '')) ?: null;
+        $endTime = !empty($data['end_time']) ? $data['end_time'] : null;
 
         // Validate date format
         if ($scheduledDate) {
@@ -113,8 +134,8 @@ try {
         // Insert schedule
         $stmt = $pdo->prepare("
             INSERT INTO schedules (
-                user_id, title, description, scheduled_date, scheduled_time, status
-            ) VALUES (?, ?, ?, ?, ?, ?)
+                user_id, title, description, scheduled_date, scheduled_time, end_time, event_type, location, status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
 
         $stmt->execute([
@@ -123,6 +144,9 @@ try {
             $description,
             $scheduledDate,
             $scheduledTime,
+            $endTime,
+            $eventType,
+            $location,
             $status
         ]);
 
@@ -182,6 +206,21 @@ try {
             $params[] = $data['scheduled_time'] ?? $data['start_time'] ?? $data['startTime'];
         }
 
+        if (array_key_exists('end_time', $data)) {
+            $updates[] = 'end_time = ?';
+            $params[] = !empty($data['end_time']) ? $data['end_time'] : null;
+        }
+
+        if (isset($data['event_type'])) {
+            $updates[] = 'event_type = ?';
+            $params[] = $normType($data['event_type']);
+        }
+
+        if (array_key_exists('location', $data)) {
+            $updates[] = 'location = ?';
+            $params[] = trim((string)$data['location']) ?: null;
+        }
+
         if (isset($data['status'])) {
             $updates[] = 'status = ?';
             $params[] = $data['status'];
@@ -222,7 +261,12 @@ try {
             exit();
         }
 
-        // Allow all authenticated users to delete schedules (removed permission check)
+        // Owner or admin only (same rule as update; any user could delete anyone's schedule before)
+        if (!$isAdmin && (int) $schedule['user_id'] !== (int) $userId) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Permission denied']);
+            exit();
+        }
         error_log("DELETE schedule proceeding: Deleting schedule id=$id");
 
         $stmt = $pdo->prepare("DELETE FROM schedules WHERE id = ?");

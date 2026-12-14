@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once 'config.php';
+lilac_require_login();
 
 try {
     // Get database connection
@@ -203,9 +204,9 @@ function generateReportHTML($analysis, $analysisResults, $includeExtractedText) 
             <h3>' . htmlspecialchars($award['award']) . '</h3>
             <p><strong>Category:</strong> ' . htmlspecialchars($award['category']) . '</p>
             <p><strong>Status:</strong> ' . htmlspecialchars($award['status']) . '</p>
-            <p><strong>Score:</strong> ' . $award['score'] . '%</p>
+            <p><strong>Score:</strong> ' . (float) ($award['score'] ?? 0) . '%</p>
             <div class="score-bar">
-                <div class="score-fill ' . $scoreClass . '" style="width: ' . min($award['score'], 100) . '%"></div>
+                <div class="score-fill ' . $scoreClass . '" style="width: ' . min((float) ($award['score'] ?? 0), 100) . '%"></div>
             </div>
             <p><strong>Criteria Met:</strong> ' . $criteriaBadges . '</p>
             <p><strong>Recommendation:</strong> ' . htmlspecialchars($award['recommendation']) . '</p>

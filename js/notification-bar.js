@@ -5,6 +5,9 @@
 
 (function() {
     'use strict';
+    // Verbose logging only when localStorage.lilacDebug === '1'
+    const debugLog = (function () { try { return localStorage.getItem('lilacDebug') === '1'; } catch (e) { return false; } })()
+        ? console.log.bind(console) : function () {};
     
     // Helper function to escape HTML
     function escapeHtml(text) {
@@ -379,7 +382,7 @@
         // Check if user has disabled notification bars
         const barsEnabled = localStorage.getItem('notification_bars_enabled') !== 'false';
         if (!barsEnabled) {
-            console.log('Notification bars are disabled');
+            debugLog('Notification bars are disabled');
             return;
         }
         
@@ -391,7 +394,7 @@
         // For expired MOUs: Always show if notification exists (not yet renewed)
         if (notification?.type === 'mou_expired' && notification?.id != null) {
             if (!shouldShowMouExpiredBar(notification.id)) {
-                console.log('Notification bar blocked for notification ID:', notification.id);
+                debugLog('Notification bar blocked for notification ID:', notification.id);
                 return;
             }
         }
@@ -399,7 +402,7 @@
         // Play sound when notification bar appears for MOU/MOA notifications
         const isMouNotification = (notification.type === 'mou_expiring' || notification.type === 'mou_expired');
         if (isMouNotification) {
-            console.log('[MOU Notification Bar] Playing sound for notification:', notification.id, notification.type, 'related_type:', notification.related_type);
+            debugLog('[MOU Notification Bar] Playing sound for notification:', notification.id, notification.type, 'related_type:', notification.related_type);
             
             // Check if this notification has already played sound
             const hasPlayedSound = window.NotificationSound && 
@@ -409,7 +412,7 @@
             if (!hasPlayedSound) {
                 // Directly call play function - bypass filter since we know it's a MOU notification
                 if (window.NotificationSound && window.NotificationSound.play) {
-                    console.log('[MOU Notification Bar] Directly calling NotificationSound.play()');
+                    debugLog('[MOU Notification Bar] Directly calling NotificationSound.play()');
                     window.NotificationSound.play();
                     
                     // Mark this notification as having played sound
@@ -417,22 +420,22 @@
                         window.NotificationSound._markAsPlayed(notification.id);
                     }
                 } else if (window.NotificationSound && window.NotificationSound.checkAndPlay) {
-                    console.log('[MOU Notification Bar] Calling NotificationSound.checkAndPlay');
+                    debugLog('[MOU Notification Bar] Calling NotificationSound.checkAndPlay');
                     window.NotificationSound.checkAndPlay([notification]);
                 } else if (window.checkAndPlayMouNotificationSound) {
-                    console.log('[MOU Notification Bar] Calling checkAndPlayMouNotificationSound wrapper');
+                    debugLog('[MOU Notification Bar] Calling checkAndPlayMouNotificationSound wrapper');
                     window.checkAndPlayMouNotificationSound([notification]);
                 } else {
                     console.warn('[MOU Notification Bar] NotificationSound not available!');
                 }
             } else {
-                console.log('[MOU Notification Bar] Sound already played for notification:', notification.id);
+                debugLog('[MOU Notification Bar] Sound already played for notification:', notification.id);
             }
         } else {
-            console.log('[MOU Notification Bar] Not a MOU notification:', notification.type, notification.related_type);
+            debugLog('[MOU Notification Bar] Not a MOU notification:', notification.type, notification.related_type);
         }
         
-        console.log('Showing notification bar for:', notification.title, 'ID:', notification.id);
+        debugLog('Showing notification bar for:', notification.title, 'ID:', notification.id);
         
         // Initialize queue if needed
         if (!window.__mouBarQueue) window.__mouBarQueue = [];
@@ -498,5 +501,5 @@
     if (!window.__mouBarShowing) window.__mouBarShowing = false;
     if (!window.__mouBarEnqueuedIds) window.__mouBarEnqueuedIds = new Set();
     
-    console.log('[NotificationBar] Notification bar system initialized');
+    debugLog('[NotificationBar] Notification bar system initialized');
 })();

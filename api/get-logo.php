@@ -58,7 +58,13 @@ try {
     if ($logo && $logo['setting_value']) {
         // Set appropriate content type
         $mimeType = $logo['mime_type'] ?: 'image/png';
+        if (!in_array($mimeType, ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/svg+xml'], true)) {
+            $mimeType = 'application/octet-stream';
+        }
         header('Content-Type: ' . $mimeType);
+        header('X-Content-Type-Options: nosniff');
+        // SVG logos may contain script; neutralise it when the URL is opened directly
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox");
         
         // Set cache headers
         header('Cache-Control: public, max-age=31536000'); // Cache for 1 year

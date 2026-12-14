@@ -57,7 +57,7 @@ try {
 
     } elseif ($method === 'POST') {
         // Create new user (admin only)
-        $user = $_SESSION['user'];
+        $user = ['role' => lilac_current_role()];
         if ($user['role'] !== 'admin') {
             http_response_code(403);
             echo json_encode(['error' => 'Forbidden - Admin access required']);
@@ -82,10 +82,21 @@ try {
         }
 
         $stmt = $pdo->prepare("
-            INSERT INTO users (username, email, password, full_name, role, department, status)
+            INSERT INTO users (username, email, password_hash, full_name, role, department, status)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         ");
 
+        if (strlen((string) $data['password']) < 8) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Password must be at least 8 characters']);
+            exit();
+        }
+        if (!in_array($data['role'] ?? 'user', ['admin', 'user', 'viewer'], true)
+            || !in_array($data['status'] ?? 'active', ['active', 'inactive', 'suspended'], true)) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Invalid role or status']);
+            exit();
+        }
         $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
 
         $stmt->execute([
@@ -106,7 +117,7 @@ try {
 
     } elseif ($method === 'PUT') {
         // Update user (admin only, or self for basic info)
-        $user = $_SESSION['user'];
+        $user = ['role' => lilac_current_role()];
         $data = json_decode(file_get_contents('php://input'), true);
 
         if (!isset($data['id'])) {
@@ -154,9 +165,15 @@ try {
             }
         }
 
-        // Handle password change
+        // Handle password change. Column is password_hash (old code wrote a non-existent "password" column).
+        // Non-admins must use profile.php?action=change_password, which verifies the current password.
         if (isset($data['password']) && !empty($data['password'])) {
-            $updates[] = "password = ?";
+            if ($user['role'] !== 'admin') {
+                http_response_code(403);
+                echo json_encode(['error' => 'Use the profile page to change your password']);
+                exit();
+            }
+            $updates[] = "password_hash = ?";
             $params[] = password_hash($data['password'], PASSWORD_DEFAULT);
         }
 
@@ -180,7 +197,7 @@ try {
 
     } elseif ($method === 'DELETE') {
         // Delete user (admin only)
-        $user = $_SESSION['user'];
+        $user = ['role' => lilac_current_role()];
         if ($user['role'] !== 'admin') {
             http_response_code(403);
             echo json_encode(['error' => 'Forbidden - Admin access required']);
@@ -216,7 +233,6 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'Failed to process request',
-        'message' => $e->getMessage()
+        'error' => 'Failed to process request'
     ]);
 }

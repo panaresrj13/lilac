@@ -2,6 +2,21 @@
  * Unified Award Analyzer Component
  * Displays Analysis & Recommendations Results across Documents, Events, and Process Awards pages
  */
+// HTML-escape helper (prefers the shared UI kit's escapeHtml, which also escapes quotes).
+function awardAnalyzerEscape(value) {
+    if (typeof window !== 'undefined' && window.LilacUI && typeof window.LilacUI.escapeHtml === 'function') {
+        return window.LilacUI.escapeHtml(value);
+    }
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function awardAnalyzerNotify(message, type) {
+    if (typeof window.showToast === 'function') window.showToast(message, type || 'error');
+    else window.alert(message);
+}
+
 class AwardAnalyzer {
     constructor(options = {}) {
         this.resultsContainerId = options.resultsContainerId || 'award-analysis-results';
@@ -26,16 +41,16 @@ class AwardAnalyzer {
         }
         
         const html = `
-            <div id="analyzerEvidenceModal" class="fixed inset-0 bg-black bg-opacity-50 z-[80] hidden flex items-center justify-center p-4">
+            <div id="analyzerEvidenceModal" class="fixed inset-0 bg-black bg-opacity-50 z-[80] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] flex flex-col">
-                    <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-green-600 dark:text-green-400">find_in_page</span>
                             <h3 class="text-lg font-bold text-gray-900 dark:text-white">Matched Evidence</h3>
                         </div>
-                        <button onclick="document.getElementById('analyzerEvidenceModal').classList.add('hidden')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full text-gray-500">✕</button>
+                        <button type="button" aria-label="Close" onclick="document.getElementById('analyzerEvidenceModal').classList.add('hidden')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full text-gray-500">✕</button>
                     </div>
-                    <div class="p-6 overflow-y-auto">
+                    <div class="p-6 overflow-y-auto flex-1 min-h-0">
                         <div class="mb-2 text-xs text-gray-500">Context for: <span id="analyzerEvidenceKeyword" class="font-bold text-primary"></span></div>
                         <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded border border-gray-200 dark:border-gray-700">
                             <div id="analyzerEvidenceText" class="text-sm text-gray-700 dark:text-gray-300 font-mono whitespace-pre-wrap leading-relaxed"></div>
@@ -45,6 +60,12 @@ class AwardAnalyzer {
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', html);
+        const modal = document.getElementById('analyzerEvidenceModal');
+        const close = () => modal.classList.add('hidden');
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) close();
+        });
     }
 
     /**
@@ -54,7 +75,7 @@ class AwardAnalyzer {
      */
     async analyzeFile(file, options = {}) {
         if (!file && !options.filePath) {
-            alert('Please select a file');
+            awardAnalyzerNotify('Please select a file', 'info');
             return;
         }
 
@@ -97,7 +118,7 @@ class AwardAnalyzer {
             
             if (!response.ok && !result.success && !result.analysis) {
                 const msg = result.error || result.message || ('Request failed (' + response.status + ')');
-                alert('Error: ' + msg);
+                awardAnalyzerNotify('Error: ' + msg);
                 return;
             }
             
@@ -112,11 +133,11 @@ class AwardAnalyzer {
                     this.onAnalysisComplete(analysisData);
                 }
             } else {
-                alert('Error: ' + (result.error || 'Analysis failed'));
+                awardAnalyzerNotify('Error: ' + (result.error || 'Analysis failed'));
             }
         } catch (error) {
             console.error('Analysis error:', error);
-            alert('Analysis failed: ' + error.message);
+            awardAnalyzerNotify('Analysis failed: ' + error.message);
         }
     }
 
@@ -229,11 +250,11 @@ class AwardAnalyzer {
                     <div class="award-card" data-award-index="${index}">
                         <div class="card-header">
                             <div>
-                                <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">${category}</h4>
-                                <span class="badge">${award.award_type || 'Institutional'} - <span class="confidence-val">${Math.round(confidence)}</span>%</span>
+                                <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">${awardAnalyzerEscape(category)}</h4>
+                                <span class="badge">${awardAnalyzerEscape(award.award_type || 'Institutional')} - <span class="confidence-val">${Math.round(confidence)}</span>%</span>
                             </div>
                             <span class="status status-${statusClass}">
-                                ${status === 'Eligible' ? '✓' : status === 'Almost Eligible' ? '~' : '✕'} ${status}
+                                ${status === 'Eligible' ? '✓' : status === 'Almost Eligible' ? '~' : '✕'} ${awardAnalyzerEscape(status)}
                             </span>
                         </div>
 
@@ -249,7 +270,7 @@ class AwardAnalyzer {
 
                         <div class="recommendation recommendation-${statusClass}">
                             <span class="icon">${status === 'Eligible' ? '✓' : '✕'}</span>
-                            <span class="text-sm">${recommendation}</span>
+                            <span class="text-sm">${awardAnalyzerEscape(recommendation)}</span>
                         </div>
 
                         ${keywords.length > 0 ? `
@@ -260,14 +281,14 @@ class AwardAnalyzer {
                                 <div class="keywords-list">
                                     ${keywords.map(kw => `
                                         <div class="keyword-item p-1 rounded flex items-center gap-2">
-                                            <span class="icon cursor-pointer ${kw.matched ? 'text-green-600' : 'text-gray-400'}" 
-                                                  onclick="window.awardAnalyzer.toggleKeyword(${index}, '${kw.name.replace(/'/g, "\\'")}')"
+                                            <span class="icon cursor-pointer ${kw.matched ? 'text-green-600' : 'text-gray-400'}"
+                                                  role="button" tabindex="0" data-toggle-keyword="${awardAnalyzerEscape(kw.name)}" data-award-index="${index}"
                                                   title="Click to toggle match status">
                                                 ${kw.matched ? '✅' : '⚪'}
                                             </span>
                                             <span class="text-gray-800 dark:text-gray-200 ${!kw.matched ? 'text-gray-500 dark:text-gray-400' : 'cursor-pointer hover:text-blue-600 hover:underline'}"
-                                                  ${kw.matched ? `onclick="window.awardAnalyzer.showContext('${kw.name.replace(/'/g, "\\'")}')" title="Click to see evidence context"` : ''}>
-                                                ${kw.name}
+                                                  ${kw.matched ? `role="button" tabindex="0" data-keyword-context="${awardAnalyzerEscape(kw.name)}" title="Click to see evidence context"` : ''}>
+                                                ${awardAnalyzerEscape(kw.name)}
                                                 ${!kw.matched ? ' (missing)' : ''}
                                             </span>
                                         </div>
@@ -284,7 +305,33 @@ class AwardAnalyzer {
 
         container.innerHTML = html;
         container.style.display = 'block';
+        this.bindResultActions(container);
         container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /**
+     * Keyword actions are delegated (bound once per container) so keyword text never lands in inline handlers.
+     */
+    bindResultActions(container) {
+        if (container.dataset.analyzerBound === '1') return;
+        container.dataset.analyzerBound = '1';
+        const run = (target) => {
+            const toggle = target.closest('[data-toggle-keyword]');
+            if (toggle) {
+                this.toggleKeyword(Number(toggle.dataset.awardIndex), toggle.dataset.toggleKeyword);
+                return true;
+            }
+            const ctx = target.closest('[data-keyword-context]');
+            if (ctx) {
+                this.showContext(ctx.dataset.keywordContext);
+                return true;
+            }
+            return false;
+        };
+        container.addEventListener('click', (e) => { run(e.target); });
+        container.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && run(e.target)) e.preventDefault();
+        });
     }
 
     /**
@@ -394,11 +441,12 @@ class AwardAnalyzer {
             const snippets = matches.slice(0, 5).map(match => {
                 const start = Math.max(0, match.index - 100);
                 const end = Math.min(text.length, match.index + keyword.length + 100);
-                let snippet = text.substring(start, end);
-                
-                // Highlight
-                snippet = snippet.replace(regex, '<mark class="bg-yellow-200 dark:bg-yellow-900/50 text-gray-900 dark:text-white rounded px-1 font-bold">$1</mark>');
-                return `...${snippet}...`;
+                const snippet = text.substring(start, end);
+                // Escape the document text, then highlight matches (split keeps them at odd indexes)
+                const highlighted = snippet.split(regex).map((part, i) => i % 2
+                    ? `<mark class="bg-yellow-200 dark:bg-yellow-900/50 text-gray-900 dark:text-white rounded px-1 font-bold">${awardAnalyzerEscape(part)}</mark>`
+                    : awardAnalyzerEscape(part)).join('');
+                return `...${highlighted}...`;
             });
             
             textEl.innerHTML = snippets.join('<hr class="my-4 border-gray-200 dark:border-gray-700 border-dashed">');

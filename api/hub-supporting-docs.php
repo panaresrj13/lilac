@@ -3,6 +3,7 @@
 // Focused ONLY on: non-deleted awards whose latest analysis has match_percentage = 100
 
 require_once 'config.php';
+lilac_require_login();
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');

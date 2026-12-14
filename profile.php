@@ -47,332 +47,91 @@ try {
 } catch (Exception $e) {
     error_log('Profile load error: ' . $e->getMessage());
 }
+if (empty($profileData) || !is_array($profileData)) {
+    $profileData = is_array($user) ? $user : [];
+}
+// Never ship credential columns (password hash, reset tokens...) to the browser.
+foreach (array_keys($profileData) as $profileKey) {
+    if (preg_match('/pass|token|secret|otp|verification/i', (string)$profileKey)) {
+        unset($profileData[$profileKey]);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>LILAC - User Profile</title>
-<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-<link rel="stylesheet" href="assets/css/tailwind.css">
-<script>
-        // Apply theme immediately to prevent flash
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-            if (shouldBeDark) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-</script>
-<script src="js/notifications.js"></script>
-<script src="js/notification-sound.js"></script>
-<script src="js/notification-bar.js"></script>
-<script>window.tailwind = window.tailwind || {};</script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": {
-                            DEFAULT: "#137fec",
-                            "50": "#e8f2fe",
-                            "100": "#d1e6fd",
-                            "200": "#a2cbfb",
-                            "300": "#74b1f9",
-                            "400": "#4596f7",
-                            "500": "#137fec",
-                            "600": "#0f66bc",
-                            "700": "#0c4c8d",
-                            "800": "#08335d",
-                            "900": "#04192e"
-                        },
-                        "background-light": "#e8ecf1",
-                        "background-dark": "#0f172a",
-                        "card-light": "#fafbfc",
-                        "card-dark": "#1e293b",
-                        "text-light": "#1e293b",
-                        "text-dark": "#e2e8f0",
-                        "text-muted-light": "#64748b",
-                        "text-muted-dark": "#94a3b8",
-                        "border-light": "#d1d5db",
-                        "border-dark": "#334155",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"]
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.5rem",
-                        "lg": "0.75rem",
-                        "xl": "1rem",
-                        "full": "9999px"
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05)',
-                    }
-                },
-            },
-        }
-    </script>
+<title>User Profile · LILAC</title>
+<?php include __DIR__ . '/includes/app-head.php'; ?>
 <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        .profile-switch-track {
+            position: relative;
+            display: inline-block;
+            width: 3.5rem;
+            height: 1.75rem;
+            border-radius: 9999px;
+            background: #d1d5db;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.2s ease;
         }
-        .material-symbols-outlined.filled {
-            font-variation-settings: 'FILL' 1;
+        .dark .profile-switch-track { background: #4b5563; }
+        .profile-switch-track.is-on { background: #16a34a; }
+        .profile-switch-knob {
+            position: absolute;
+            top: 50%;
+            left: 0.125rem;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 9999px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transform: translateY(-50%);
+            transition: transform 0.2s ease;
         }
-        .sidebar-collapsed .sidebar-text {
-            display: none;
+        .profile-switch-track.is-on .profile-switch-knob { transform: translateX(1.75rem) translateY(-50%); }
+        input:focus-visible + .profile-switch-track { outline: 2px solid #7c3aed; outline-offset: 2px; }
+        .profile-input {
+            width: 100%;
+            height: 2.5rem;
+            padding: 0 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
         }
-        .sidebar-collapsed .sidebar-logo-text {
-            display: none;
-        }
-        .sidebar {
-            width: 16rem;
-            min-width: 16rem;
-            max-width: 16rem;
-            flex-shrink: 0;
-        }
-        .sidebar-collapsed .sidebar {
-            width: 5rem;
-            min-width: 5rem;
-            max-width: 5rem;
-        }
-        .sidebar-collapsed .sidebar-text { display: none; }
-        .sidebar-collapsed .sidebar-logo-text { display: none; }
-        /* Ensure sidebar links are centered when collapsed */
-        .sidebar-collapsed .sidebar-nav-link {
-            justify-content: center;
-            padding-left: 0;
-            padding-right: 0;
-        }
-        .sidebar-collapsed .sidebar-profile-info { display: none; }
-        .sidebar-collapsed .sidebar-profile-picture { display: none; }
-        .sidebar-collapsed .sidebar-toggle-container { justify-content: center; }
-        .sidebar-collapsed .profile-container { justify-content: center; }
-        .sidebar-collapsed .sidebar-toggle-icon-open { display: none; }
-        .sidebar-collapsed .sidebar-toggle-icon-closed { display: block; }
-        .sidebar-toggle-icon-closed { display: none; }
-
-        .page-animate,
-        .page-animate-delay-1,
-        .page-animate-delay-2,
-        .header-animate,
-        .content-animate {
-            opacity: 1 !important;
-            animation: none !important;
-        }
-
-        /* Custom scrollbar styling for all elements */
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-
-        /* Firefox scrollbar styling */
-        html {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-
-        /* Dark mode Firefox scrollbar */
-        .dark * {
-            scrollbar-color: #475569 #1e293b;
-        }
-
-        .dark html {
-            scrollbar-color: #475569 #1e293b;
-        }
-
-        /* WebKit scrollbar styling (Chrome, Safari, Edge) */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        ::-webkit-scrollbar-corner {
-            background: #f1f5f9;
-        }
-
-        /* Dark mode WebKit scrollbar styling */
-        .dark ::-webkit-scrollbar-track {
-            background: #1e293b;
-        }
-
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
-
-        .dark ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
-
-        .dark ::-webkit-scrollbar-corner {
-            background: #1e293b;
-        }
+        .profile-input:focus { outline: none; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.55); }
     </style>
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
-<div class="flex h-screen sidebar-collapsed" id="app-container">
-    <aside class="sidebar bg-card-light dark:bg-card-dark border-r border-border-light dark:border-border-dark flex flex-col fixed h-full z-40 transition-all duration-300">
-        <div class="flex items-center justify-start px-4 h-20 border-b border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center gap-3 overflow-hidden">
-                <img alt="CPU LILAC Logo" class="h-11 w-11 flex-shrink-0" src="./api/get-logo.php?v=1" width="44" height="44" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'; console.error('Logo failed to load:', this.src);"/>
-                <div class="h-11 w-11 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0" style="display: none;" id="logo-fallback">CPU</div>
-                <h1 class="text-xl font-bold text-text-light dark:text-text-dark sidebar-logo-text whitespace-nowrap">LILAC</h1>
-            </div>
-        </div>
-        <nav class="flex-1 px-4 py-6 space-y-2">
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="dashboard.php" title="Dashboard">
-                <span class="material-symbols-outlined flex-shrink-0">dashboard</span>
-                <span class="sidebar-text whitespace-nowrap">Dashboard</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards-hub.php" title="ICONS 2025 Hub">
-                <span class="material-symbols-outlined flex-shrink-0">military_tech</span>
-                <span class="sidebar-text whitespace-nowrap">ICONS 2025</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards.php" title="Awards Progress">
-                <span class="material-symbols-outlined flex-shrink-0">emoji_events</span>
-                <span class="sidebar-text whitespace-nowrap">Awards Progress</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mobility-programs.php" title="Mobility Programs">
-                <span class="material-symbols-outlined flex-shrink-0">map</span>
-                <span class="sidebar-text whitespace-nowrap">Mobility Programs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="events-activities.php" title="Events & Activities">
-                <span class="material-symbols-outlined flex-shrink-0">event</span>
-                <span class="sidebar-text whitespace-nowrap">Events &amp; Activities</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="scheduler.php" title="Scheduler">
-                <span class="material-symbols-outlined flex-shrink-0">calendar_today</span>
-                <span class="sidebar-text whitespace-nowrap">Scheduler</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mou-moa.php" title="MOUs & MOAs">
-                <span class="material-symbols-outlined flex-shrink-0">handshake</span>
-                <span class="sidebar-text whitespace-nowrap">MOUs &amp; MOAs</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="documents.php" title="Documents">
-                <span class="material-symbols-outlined flex-shrink-0">description</span>
-                <span class="sidebar-text whitespace-nowrap">Documents</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="forms.php" title="Forms">
-                <span class="material-symbols-outlined flex-shrink-0">edit_note</span>
-                <span class="sidebar-text whitespace-nowrap">Forms</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="trash.php" title="Trash">
-                <span class="material-symbols-outlined flex-shrink-0">delete</span>
-                <span class="sidebar-text whitespace-nowrap">Trash</span>
-            </a>
-        </nav>
-        <div class="px-4 py-4 border-t border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center justify-between profile-container overflow-hidden">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-10 h-10 rounded-full bg-cover bg-center sidebar-profile-picture flex-shrink-0" style='background-image: url("<?php echo !empty($profileData['profile_picture']) ? htmlspecialchars($profileData['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuC23fvgOSZIK6K5vguUgvVeU1XYFfp1LB3d4zICMvW6bispRl-eHHfnOtSsvRU3MgvmOpSYMCZhcSBIksvjlEHtkGMxuCFsQkuT0suo2-O9n3py7mlzFFETXCOIfvLVGGUj1aaG8ENOeDXXy_ifek2uG3R3--ghDflKvuAm9vrceoK8doav0lNYVbLz1bnWy6REWcrCPuPZZ8upfPqShoQpSDjICl16zMEcRuHzjt05z9cFITLKPdZTfMF-1dLK-klh8UhjeDeE4Q7p'; ?>");'></div>
-                    <div class="sidebar-profile-info overflow-hidden">
-                        <p class="font-semibold text-text-light dark:text-text-dark truncate"><?php echo htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] : $user['username']); ?></p>
-                        <div class="flex gap-3">
-                            <a class="text-sm text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap" href="profile.php">Profile</a>
-                            <span class="text-sm text-gray-400">|</span>
-                            <a class="text-sm text-red-600 dark:text-red-400 hover:underline whitespace-nowrap" href="logout.php">Logout</a>
-                        </div>
-                    </div>
-                </div>
-                <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-background-dark transition-colors flex-shrink-0" id="sidebar-toggle">
-                    <span class="material-symbols-outlined sidebar-toggle-icon-open">chevron_left</span>
-                    <span class="material-symbols-outlined sidebar-toggle-icon-closed hidden">chevron_right</span>
-                </button>
-            </div>
-        </div>
-    </aside>
-    <main class="flex-1 overflow-y-auto transition-all duration-300 ml-64" id="main-content">
-    <header class="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm z-30 px-6 lg:px-8 py-4 border-b border-border-light dark:border-border-dark flex justify-between items-center h-20 overflow-visible header-animate">
-    <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center">
-            <span class="material-symbols-outlined text-white">person</span>
-        </div>
-        <div>
-            <h1 class="text-2xl font-bold text-text-light dark:text-text-dark">User Profile</h1>
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Manage your account information and preferences</p>
-        </div>
-    </div>
-    <div class="flex items-center gap-2">
-					<div class="relative z-[9999]">
-                        <button id="notificationBtn" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200 relative">
-                            <span class="material-symbols-outlined">notifications</span>
-                            <span id="notificationBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-                        </button>
-                        <div id="notificationDropdown" class="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-background-dark rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-[9999] hidden flex flex-col max-h-96">
-                            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-                                <div class="flex items-center justify-between">
-                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
-                                    <a href="#" id="markAllReadBtn" class="text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                                        Mark all read
-                                    </a>
-                                </div>
-                            </div>
-                            
-                            <!-- Scrollable list area -->
-                            <div id="notificationList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700">
-                                <!-- Notifications will be populated here -->
-                            </div>
-                            <div id="noNotifications" class="p-6 text-center text-gray-500 dark:text-gray-400 flex-shrink-0">
-                                <span class="material-symbols-outlined text-4xl mb-2 block">notifications_off</span>
-                                <p>No notifications</p>
-                            </div>
-                            
-                            <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
-                                <button type="button" id="viewAllNotifications" class="w-full text-center text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                                    View all notifications
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200" id="theme-toggle">
-<span class="material-symbols-outlined dark:hidden">light_mode</span>
-<span class="material-symbols-outlined hidden dark:inline">dark_mode</span>
-</button>
-<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-red-100 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 transition-colors duration-200" id="logout-btn" title="Logout">
-<span class="material-symbols-outlined">logout</span>
-</button>
-</div>
-</header>
-<div class="p-6 lg:p-8 content-animate">
+<body class="lilac-app">
+<?php
+$pageTitle = 'User Profile';
+$pageSubtitle = 'Manage your account information and preferences';
+$pageIcon = 'person';
+$pageIconBg = 'linear-gradient(135deg, #0ea5e9, #6366f1)';
+include __DIR__ . '/includes/app-shell-start.php';
+
+$profileRoleLabel = ($profileData['role'] ?? '') === 'admin' ? 'System Administrator' : ucfirst((string)($profileData['role'] ?? 'User'));
+$profileIconTile = 'w-10 h-10 flex-shrink-0 bg-violet-100 dark:bg-violet-900/30 rounded-lg flex items-center justify-center';
+$profileIcon = 'material-symbols-outlined text-violet-600 dark:text-violet-400';
+$profileSecondaryBtn = 'inline-flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-60';
+$profileField = 'profile-input border border-border-light dark:border-border-dark bg-white dark:bg-background-dark text-text-light dark:text-text-dark';
+?>
+<div class="p-6 lg:p-8">
 <div class="max-w-4xl mx-auto">
-<div class="bg-card-light dark:bg-card-dark p-6 sm:p-8 rounded-xl shadow-soft border border-border-light dark:border-border-dark">
+<div class="bg-card-light dark:bg-card-dark p-6 sm:p-8 rounded-xl shadow-sm border border-border-light dark:border-border-dark">
 <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
-<div class="relative">
-<img id="profileAvatar" alt="User Profile Picture" class="w-32 h-32 rounded-full object-cover border-4 border-primary-500/50" src="<?php echo !empty($profileData['profile_picture']) ? htmlspecialchars($profileData['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuC23fvgOSZIK6K5vguUgvVeU1XYFfp1LB3d4zICMvW6bispRl-eHHfnOtSsvRU3MgvmOpSYMCZhcSBIksvjlEHtkGMxuCFsQkuT0suo2-O9n3py7mlzFFETXCOIfvLVGGUj1aaG8ENOeDXXy_ifek2uG3R3--ghDflKvuAm9vrceoK8doav0lNYVbLz1bnWy6REWcrCPuPZZ8upfPqShoQpSDjICl16zMEcRuHzjt05z9cFITLKPdZTfMF-1dLK-klh8UhjeDeE4Q7p'; ?>"/>
-<button id="btnChangeAvatar" class="absolute bottom-1 right-1 bg-primary text-white p-1.5 rounded-full hover:bg-primary-600 transition-colors">
-<span class="material-symbols-outlined text-base">photo_camera</span>
+<div class="relative flex-shrink-0">
+<img id="profileAvatar" alt="Profile picture" class="w-32 h-32 rounded-full object-cover border-4 border-violet-400" src="<?php echo htmlspecialchars($currentUserAvatar); ?>"/>
+<button type="button" id="btnChangeAvatar" class="absolute bottom-1 right-1 bg-violet-600 text-white p-1.5 rounded-full hover:bg-violet-700 transition-colors disabled:opacity-60" title="Change profile picture" aria-label="Change profile picture">
+<span class="material-symbols-outlined text-base" aria-hidden="true">photo_camera</span>
 </button>
 <input id="avatarInput" type="file" accept="image/*" class="hidden"/>
 </div>
-<div class="text-center sm:text-left">
-<h2 id="profileName" class="text-2xl font-bold text-text-light dark:text-text-dark"><?php echo htmlspecialchars($profileData['username'] ?? 'User'); ?></h2>
-<p id="profileRole" class="text-text-muted-light dark:text-text-muted-dark mt-1"><?php echo htmlspecialchars($profileData['role'] === 'admin' ? 'System Administrator' : ucfirst($profileData['role'] ?? 'User')); ?></p>
-<p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">Member since <?php echo isset($profileData['created_at']) ? date('F Y', strtotime($profileData['created_at'])) : 'N/A'; ?></p>
+<div class="text-center sm:text-left min-w-0">
+<h2 id="profileName" class="text-2xl font-bold text-text-light dark:text-text-dark break-words"><?php echo htmlspecialchars($profileData['username'] ?? 'User'); ?></h2>
+<p id="profileRole" class="text-text-muted-light dark:text-text-muted-dark mt-1"><?php echo htmlspecialchars($profileRoleLabel); ?></p>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">Member since <?php echo !empty($profileData['created_at']) ? htmlspecialchars(date('F Y', strtotime($profileData['created_at']))) : 'N/A'; ?></p>
 </div>
 <div class="sm:ml-auto flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-<button id="btnEditProfile" class="flex items-center justify-center gap-2 w-full sm:w-auto bg-primary text-white font-semibold px-4 py-2.5 rounded-lg hover:bg-primary-600 transition-colors duration-200">
-<span class="material-symbols-outlined">edit</span>
+<button type="button" id="btnEditProfile" class="flex items-center justify-center gap-2 w-full sm:w-auto bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+<span class="material-symbols-outlined" aria-hidden="true">edit</span>
 <span>Edit Profile</span>
 </button>
 </div>
@@ -381,55 +140,34 @@ try {
 <div>
 <h3 class="text-lg font-bold text-text-light dark:text-text-dark mb-4">Contact Information</h3>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 flex-shrink-0 bg-primary-50 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-primary-500">email</span>
+<?php foreach ([
+    ['email', 'Email', 'profileEmail', $profileData['email'] ?? 'N/A'],
+    ['badge', 'Username', 'profileUsername', $profileData['username'] ?? 'N/A'],
+    ['work', 'Department', 'profileDepartment', ($profileData['department'] ?? '') !== '' ? $profileData['department'] : 'Not specified'],
+    ['phone', 'Phone', 'profilePhone', ($profileData['phone'] ?? '') !== '' ? $profileData['phone'] : 'Not specified'],
+] as [$fieldIcon, $fieldLabel, $fieldId, $fieldValue]): ?>
+<div class="flex items-center gap-3 min-w-0">
+<div class="<?php echo $profileIconTile; ?>">
+<span class="<?php echo $profileIcon; ?>" aria-hidden="true"><?php echo $fieldIcon; ?></span>
 </div>
-<div>
-<p class="text-sm text-text-muted-light dark:text-text-muted-dark">Email</p>
-<p id="profileEmail" class="font-medium text-text-light dark:text-text-dark"><?php echo htmlspecialchars($profileData['email'] ?? 'N/A'); ?></p>
-</div>
-</div>
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 flex-shrink-0 bg-primary-50 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-primary-500">badge</span>
-</div>
-<div>
-<p class="text-sm text-text-muted-light dark:text-text-muted-dark">Username</p>
-<p id="profileUsername" class="font-medium text-text-light dark:text-text-dark"><?php echo htmlspecialchars($profileData['username'] ?? 'N/A'); ?></p>
+<div class="min-w-0">
+<p class="text-sm text-text-muted-light dark:text-text-muted-dark"><?php echo $fieldLabel; ?></p>
+<p id="<?php echo $fieldId; ?>" class="font-medium text-text-light dark:text-text-dark break-words"><?php echo htmlspecialchars((string)$fieldValue); ?></p>
 </div>
 </div>
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 flex-shrink-0 bg-primary-50 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-primary-500">work</span>
-</div>
-<div>
-<p class="text-sm text-text-muted-light dark:text-text-muted-dark">Department</p>
-<p id="profileDepartment" class="font-medium text-text-light dark:text-text-dark"><?php echo htmlspecialchars($profileData['department'] ?? 'Not specified'); ?></p>
-</div>
-</div>
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 flex-shrink-0 bg-primary-50 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-primary-500">phone</span>
-</div>
-<div>
-<p class="text-sm text-text-muted-light dark:text-text-muted-dark">Phone</p>
-<p id="profilePhone" class="font-medium text-text-light dark:text-text-dark"><?php echo htmlspecialchars($profileData['phone'] ?? 'Not specified'); ?></p>
-</div>
-</div>
+<?php endforeach; ?>
 </div>
 </div>
 <div class="border-t border-border-light dark:border-border-dark my-8"></div>
 <div>
 <h3 class="text-lg font-bold text-text-light dark:text-text-dark mb-4">Notification Preferences</h3>
-<div class="p-4 bg-gray-50 dark:bg-card-dark rounded-lg border border-border-light dark:border-border-dark">
-<div class="mb-4">
-<p class="font-semibold text-text-light dark:text-text-dark mb-2">MOU/MOA Expiration Notifications</p>
+<div class="p-4 sm:p-5 bg-gray-50 dark:bg-background-dark/50 rounded-xl border border-border-light dark:border-border-dark">
+<div>
+<p class="font-semibold text-text-light dark:text-text-dark mb-1">MOU/MOA Expiration Notifications</p>
 <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-4">Set how many days before expiration you want to be notified. Default is 6 months (180 days).</p>
-<div class="flex items-center gap-4 flex-wrap">
-<label class="flex items-center gap-2">
-<span class="text-sm text-text-muted-light dark:text-text-muted-dark">Notification Period:</span>
-<select id="mouNotificationPeriod" class="rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2 text-sm">
+<div class="flex items-center gap-3 flex-wrap">
+<label for="mouNotificationPeriod" class="text-sm text-text-muted-light dark:text-text-muted-dark">Notification period</label>
+<select id="mouNotificationPeriod" class="<?php echo $profileField; ?>" style="width:auto">
 <option value="180" selected>6 months (180 days) - Default</option>
 <option value="210">7 months (210 days)</option>
 <option value="240">8 months (240 days)</option>
@@ -439,110 +177,94 @@ try {
 <option value="365">12 months (365 days)</option>
 <option value="custom">Custom (enter days)</option>
 </select>
-</label>
-<input type="number" id="mouNotificationCustomDays" min="1" max="3650" placeholder="Enter days" class="hidden rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2 text-sm w-32" />
-<button id="btnSaveNotificationPreference" class="flex items-center justify-center gap-2 text-primary-600 dark:text-primary-400 font-semibold px-4 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors duration-200">
-<span class="material-symbols-outlined">save</span>
-<span>Save Preference</span>
+<input type="number" id="mouNotificationCustomDays" min="1" max="3650" placeholder="Enter days" aria-label="Custom number of days" class="hidden <?php echo $profileField; ?>" style="width:8rem" />
+<button type="button" id="btnSaveNotificationPreference" class="<?php echo $profileSecondaryBtn; ?>">
+<span class="material-symbols-outlined text-base" aria-hidden="true">save</span>
+<span>Save</span>
 </button>
 </div>
-<p id="notificationPreferenceStatus" class="text-sm mt-2 hidden"></p>
+<p id="notificationPreferenceStatus" class="text-sm mt-2 hidden" role="status"></p>
 </div>
 <div class="mt-6 pt-6 border-t border-border-light dark:border-border-dark">
-<p class="font-semibold text-text-light dark:text-text-dark mb-2">Days Before Expiry Date</p>
+<p class="font-semibold text-text-light dark:text-text-dark mb-1">Days Before Expiry Date</p>
 <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-4">Set the number of days before expiry date to receive notifications.</p>
-<div class="flex items-center gap-4 flex-wrap">
-<label class="flex items-center gap-2">
-<span class="text-sm text-text-muted-light dark:text-text-muted-dark">Days before expiry:</span>
-<input type="number" id="daysBeforeExpiry" min="1" max="3650" placeholder="Enter days" class="rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2 text-sm w-32" />
-</label>
-<button id="btnSaveDaysBeforeExpiry" class="flex items-center justify-center gap-2 text-primary-600 dark:text-primary-400 font-semibold px-4 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors duration-200">
-<span class="material-symbols-outlined">save</span>
-<span>Save Preference</span>
+<div class="flex items-center gap-3 flex-wrap">
+<label for="daysBeforeExpiry" class="text-sm text-text-muted-light dark:text-text-muted-dark">Days before expiry</label>
+<input type="number" id="daysBeforeExpiry" min="1" max="3650" placeholder="Enter days" class="<?php echo $profileField; ?>" style="width:8rem" />
+<button type="button" id="btnSaveDaysBeforeExpiry" class="<?php echo $profileSecondaryBtn; ?>">
+<span class="material-symbols-outlined text-base" aria-hidden="true">save</span>
+<span>Save</span>
 </button>
 </div>
-<p id="daysBeforeExpiryStatus" class="text-sm mt-2 hidden"></p>
+<p id="daysBeforeExpiryStatus" class="text-sm mt-2 hidden" role="status"></p>
 </div>
 <div class="mt-6 pt-6 border-t border-border-light dark:border-border-dark">
-<p class="font-semibold text-text-light dark:text-text-dark mb-2">All Pages Notifications</p>
+<p class="font-semibold text-text-light dark:text-text-dark mb-1">All Pages Notifications</p>
 <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-4">Enable or disable notifications across all pages in the application.</p>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 flex-shrink-0 bg-primary-50 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-primary-500">notifications</span>
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3 min-w-0">
+<div class="<?php echo $profileIconTile; ?>">
+<span class="<?php echo $profileIcon; ?>" aria-hidden="true">notifications</span>
 </div>
-<div>
+<div class="min-w-0">
 <p class="font-medium text-text-light dark:text-text-dark">Enable Notifications</p>
 <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Show notification badges and alerts on all pages</p>
 </div>
 </div>
-<label class="relative inline-flex items-center cursor-pointer">
-<input type="checkbox" id="notificationsEnabledToggle" class="sr-only peer">
-<span id="toggleContainer" class="relative w-14 h-7 bg-gray-300 dark:bg-gray-600 rounded-full shadow-inner transition-colors duration-300 ease-in-out peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2">
-<span id="toggleKnob" class="absolute top-1/2 left-0.5 w-6 h-6 bg-white rounded-full shadow-md transition-transform duration-300 ease-in-out -translate-y-1/2" style="transform: translateX(0) translateY(-50%);"></span>
-</span>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input type="checkbox" id="notificationsEnabledToggle" class="sr-only" role="switch" aria-label="Enable notifications">
+<span id="toggleContainer" class="profile-switch-track"><span id="toggleKnob" class="profile-switch-knob"></span></span>
 </label>
 </div>
-<p id="notificationsToggleStatus" class="text-sm mt-3 hidden"></p>
+<p id="notificationsToggleStatus" class="text-sm mt-3 hidden" role="status"></p>
 </div>
 <div class="mt-6 pt-6 border-t border-border-light dark:border-border-dark">
-<p class="font-semibold text-text-light dark:text-text-dark mb-2">Notification Sounds</p>
+<p class="font-semibold text-text-light dark:text-text-dark mb-1">Notification Sounds</p>
 <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-4">Enable or disable sound effects for notification alerts.</p>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 flex-shrink-0 bg-primary-50 dark:bg-primary-900/40 rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-primary-500">volume_up</span>
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3 min-w-0">
+<div class="<?php echo $profileIconTile; ?>">
+<span class="<?php echo $profileIcon; ?>" aria-hidden="true">volume_up</span>
 </div>
-<div>
+<div class="min-w-0">
 <p class="font-medium text-text-light dark:text-text-dark">Enable Notification Sounds</p>
 <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Play sound effects when notifications appear</p>
 </div>
 </div>
-<label class="relative inline-flex items-center cursor-pointer">
-<input type="checkbox" id="notificationSoundToggle" class="sr-only peer">
-<span id="soundToggleContainer" class="relative w-14 h-7 bg-gray-300 dark:bg-gray-600 rounded-full shadow-inner transition-colors duration-300 ease-in-out peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2">
-<span id="soundToggleKnob" class="absolute top-1/2 left-0.5 w-6 h-6 bg-white rounded-full shadow-md transition-transform duration-300 ease-in-out -translate-y-1/2" style="transform: translateX(0) translateY(-50%);"></span>
-</span>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input type="checkbox" id="notificationSoundToggle" class="sr-only" role="switch" aria-label="Enable notification sounds">
+<span id="soundToggleContainer" class="profile-switch-track"><span id="soundToggleKnob" class="profile-switch-knob"></span></span>
 </label>
 </div>
+<p id="notificationSoundStatus" class="text-sm mt-3 hidden" role="status"></p>
 <div class="mt-6 pt-6 border-t border-border-light dark:border-border-dark">
-<p class="font-semibold text-text-light dark:text-text-dark mb-2">Sound Selection</p>
+<p class="font-semibold text-text-light dark:text-text-dark mb-1">Sound Selection</p>
 <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-4">Choose which sound to play for notifications.</p>
-<div class="flex items-center gap-4 flex-wrap">
-<label class="flex items-center gap-2">
-<span class="text-sm text-text-muted-light dark:text-text-muted-dark">Notification Sound:</span>
-<div class="relative">
-<select id="notificationSoundSelect" class="rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-4 py-2.5 text-sm min-w-[180px] pr-10 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+<div class="flex items-center gap-3 flex-wrap">
+<label for="notificationSoundSelect" class="text-sm text-text-muted-light dark:text-text-muted-dark">Notification sound</label>
+<select id="notificationSoundSelect" class="<?php echo $profileField; ?> cursor-pointer" style="width:auto;min-width:180px">
 <option value="">Loading sounds...</option>
 </select>
-<span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-muted-light dark:text-text-muted-dark">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-</svg>
-</span>
-</div>
-</label>
-<button id="btnTestSound" class="flex items-center justify-center gap-2 text-primary-600 dark:text-primary-400 font-semibold px-4 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors duration-200">
-<span class="material-symbols-outlined">play_arrow</span>
+<button type="button" id="btnTestSound" class="<?php echo $profileSecondaryBtn; ?>">
+<span class="material-symbols-outlined text-base" aria-hidden="true">play_arrow</span>
 <span>Test Sound</span>
 </button>
 </div>
-<p id="soundSelectStatus" class="text-sm mt-2 hidden"></p>
+<p id="soundSelectStatus" class="text-sm mt-2 hidden" role="status"></p>
 </div>
-<p id="notificationSoundStatus" class="text-sm mt-3 hidden"></p>
 </div>
 </div>
 </div>
 <div class="border-t border-border-light dark:border-border-dark my-8"></div>
 <div>
 <h3 class="text-lg font-bold text-text-light dark:text-text-dark mb-4">Security</h3>
-<div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-card-dark rounded-lg border border-border-light dark:border-border-dark">
+<div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 bg-gray-50 dark:bg-background-dark/50 rounded-xl border border-border-light dark:border-border-dark">
 <div>
 <p class="font-semibold text-text-light dark:text-text-dark">Password</p>
-<p id="passwordChangedAt" class="text-sm text-text-muted-light dark:text-text-muted-dark">Last changed: 3 months ago</p>
+<p class="text-sm text-text-muted-light dark:text-text-muted-dark">Use a strong password you don't use anywhere else.</p>
 </div>
-<button id="btnChangePassword" class="flex items-center justify-center gap-2 text-primary-600 dark:text-primary-400 font-semibold px-4 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors duration-200">
-<span class="material-symbols-outlined">lock_reset</span>
+<button type="button" id="btnChangePassword" class="<?php echo $profileSecondaryBtn; ?>">
+<span class="material-symbols-outlined text-base" aria-hidden="true">lock_reset</span>
 <span>Change Password</span>
 </button>
 </div>
@@ -550,235 +272,94 @@ try {
 </div>
 </div>
 </div>
-</main>
-</div>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
+
 <!-- Edit Profile Modal -->
-<div id="editProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
-    <div class="w-full max-w-lg rounded-xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark shadow-soft">
-        <div class="p-4 border-b border-border-light dark:border-border-dark flex items-center justify-between">
-            <h3 class="font-semibold">Edit Profile</h3>
-            <button id="closeEditProfile" class="p-2 rounded hover:bg-gray-100 dark:hover:bg-white/10"><span class="material-symbols-outlined">close</span></button>
+<div id="editProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+    <div class="w-full max-w-lg max-h-[90vh] flex flex-col rounded-xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark shadow-2xl">
+        <div class="flex-shrink-0 px-5 py-4 border-b border-border-light dark:border-border-dark flex items-center justify-between">
+            <h3 id="editProfileTitle" class="text-lg font-semibold text-text-light dark:text-text-dark">Edit Profile</h3>
+            <button type="button" id="closeEditProfile" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark" aria-label="Close"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         </div>
-        <form id="editProfileForm" class="p-4 space-y-4">
-            <div>
-                <label class="text-sm text-text-muted-light dark:text-text-muted-dark">Username</label>
-                <input id="inputUsername" type="text" class="mt-1 w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2" required />
+        <form id="editProfileForm" class="flex-1 min-h-0 flex flex-col">
+            <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
+                <div>
+                    <label for="inputUsername" class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Username</label>
+                    <input id="inputUsername" type="text" class="<?php echo $profileField; ?>" required autocomplete="username" />
+                </div>
+                <div>
+                    <label for="inputEmail" class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Email</label>
+                    <input id="inputEmail" type="email" class="<?php echo $profileField; ?>" required autocomplete="email" />
+                </div>
+                <div>
+                    <label for="inputDepartment" class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Department</label>
+                    <input id="inputDepartment" type="text" class="<?php echo $profileField; ?>" placeholder="e.g., International Affairs Office" />
+                </div>
+                <div>
+                    <label for="inputPhone" class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">Phone</label>
+                    <input id="inputPhone" type="tel" class="<?php echo $profileField; ?>" placeholder="+63 XXX XXX XXXX" autocomplete="tel" />
+                </div>
             </div>
-            <div>
-                <label class="text-sm text-text-muted-light dark:text-text-muted-dark">Email</label>
-                <input id="inputEmail" type="email" class="mt-1 w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2" required />
-            </div>
-            <div>
-                <label class="text-sm text-text-muted-light dark:text-text-muted-dark">Department</label>
-                <input id="inputDepartment" type="text" class="mt-1 w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2" placeholder="e.g., International Affairs Office" />
-            </div>
-            <div>
-                <label class="text-sm text-text-muted-light dark:text-text-muted-dark">Phone</label>
-                <input id="inputPhone" type="tel" class="mt-1 w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2" placeholder="+63 XXX XXX XXXX" />
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" id="cancelEditProfile" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10">Cancel</button>
-                <button type="submit" id="submitEditProfile" class="px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-600">
+            <div class="flex-shrink-0 flex justify-end gap-2 px-5 py-4 border-t border-border-light dark:border-border-dark">
+                <button type="button" id="cancelEditProfile" class="px-4 py-2 text-sm font-semibold rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:bg-gray-50 dark:hover:bg-slate-700">Cancel</button>
+                <button type="submit" id="submitEditProfile" class="px-4 py-2 text-sm font-semibold rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-60">
                     <span class="flex items-center gap-2">
                         <span class="submit-text">Save Changes</span>
-                        <span class="material-symbols-outlined text-sm hidden loading-icon animate-spin">progress_activity</span>
+                        <span class="material-symbols-outlined text-sm hidden loading-icon animate-spin" aria-hidden="true">progress_activity</span>
                     </span>
                 </button>
             </div>
         </form>
     </div>
-    </div>
+</div>
 
 <!-- Change Password Modal -->
-<div id="changePasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
-    <div class="w-full max-w-md rounded-xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark shadow-soft">
-        <div class="p-4 border-b border-border-light dark:border-border-dark flex items-center justify-between">
-            <h3 class="font-semibold">Change Password</h3>
-            <button id="closeChangePassword" class="p-2 rounded hover:bg-gray-100 dark:hover:bg-white/10"><span class="material-symbols-outlined">close</span></button>
+<div id="changePasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle">
+    <div class="w-full max-w-md max-h-[90vh] flex flex-col rounded-xl bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark shadow-2xl">
+        <div class="flex-shrink-0 px-5 py-4 border-b border-border-light dark:border-border-dark flex items-center justify-between">
+            <h3 id="changePasswordTitle" class="text-lg font-semibold text-text-light dark:text-text-dark">Change Password</h3>
+            <button type="button" id="closeChangePassword" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark" aria-label="Close"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         </div>
-        <form id="changePasswordForm" class="p-4 space-y-4">
-            <div>
-                <label class="text-sm text-text-muted-light dark:text-text-muted-dark">Current Password</label>
-                <div class="relative mt-1">
-                    <input id="currentPassword" type="password" class="w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark pr-10" required />
-                    <button type="button" id="toggleCurrentPwd" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-100 dark:hover:bg-white/10">
-                        <span class="material-symbols-outlined text-base">visibility</span>
-                    </button>
+        <form id="changePasswordForm" class="flex-1 min-h-0 flex flex-col">
+            <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
+                <?php foreach ([
+                    ['currentPassword', 'toggleCurrentPwd', 'Current Password', 'current-password', ''],
+                    ['newPassword', 'toggleNewPwd', 'New Password', 'new-password', ' minlength="8"'],
+                    ['confirmPassword', 'toggleConfirmPwd', 'Confirm Password', 'new-password', ' minlength="8"'],
+                ] as [$pwdId, $pwdToggleId, $pwdLabel, $pwdAuto, $pwdExtra]): ?>
+                <div>
+                    <label for="<?php echo $pwdId; ?>" class="block text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1"><?php echo $pwdLabel; ?></label>
+                    <div class="relative">
+                        <input id="<?php echo $pwdId; ?>" type="password" autocomplete="<?php echo $pwdAuto; ?>"<?php echo $pwdExtra; ?> class="<?php echo $profileField; ?>" style="padding-right:2.75rem" required />
+                        <button type="button" id="<?php echo $pwdToggleId; ?>" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-100 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark" aria-label="Show password">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
+                        </button>
+                    </div>
                 </div>
+                <?php endforeach; ?>
+                <p class="text-xs text-text-muted-light dark:text-text-muted-dark">Passwords must be at least 8 characters.</p>
+                <p id="pwdError" class="text-sm text-red-600 dark:text-red-400 hidden" role="alert">Passwords do not match.</p>
             </div>
-            <div>
-                <label class="text-sm text-text-muted-light dark:text-text-muted-dark">New Password</label>
-                <div class="relative mt-1">
-                    <input id="newPassword" minlength="6" type="password" class="w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark pr-10" required />
-                    <button type="button" id="toggleNewPwd" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-100 dark:hover:bg-white/10">
-                        <span class="material-symbols-outlined text-base">visibility</span>
-                    </button>
-                </div>
-            </div>
-            <div>
-                <label class="text-sm text-text-muted-light dark:text-text-muted-dark">Confirm Password</label>
-                <div class="relative mt-1">
-                    <input id="confirmPassword" minlength="6" type="password" class="w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark pr-10" required />
-                    <button type="button" id="toggleConfirmPwd" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-100 dark:hover:bg-white/10">
-                        <span class="material-symbols-outlined text-base">visibility</span>
-                    </button>
-                </div>
-            </div>
-            <p id="pwdError" class="text-sm text-red-600 hidden">Passwords do not match.</p>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" id="cancelChangePassword" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10">Cancel</button>
-                <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-600">Update</button>
+            <div class="flex-shrink-0 flex justify-end gap-2 px-5 py-4 border-t border-border-light dark:border-border-dark">
+                <button type="button" id="cancelChangePassword" class="px-4 py-2 text-sm font-semibold rounded-lg border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:bg-gray-50 dark:hover:bg-slate-700">Cancel</button>
+                <button type="submit" id="submitChangePassword" class="px-4 py-2 text-sm font-semibold rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-60">Update Password</button>
             </div>
         </form>
     </div>
-    </div>
+</div>
+
 <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const themeToggle = document.getElementById('theme-toggle');
-            const sidebarToggle = document.getElementById('sidebar-toggle');
-            const appContainer = document.getElementById('app-container');
-            const sidebarProfileInfo = document.querySelector('.sidebar-profile-info');
-            const logoutBtn = document.getElementById('logout-btn');
-            const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-            const sidebarTexts = document.querySelectorAll('.sidebar-text');
-            const sidebarLogoText = document.querySelector('.sidebar-logo-text');
-            const sidebarToggleIconOpen = document.querySelector('.sidebar-toggle-icon-open');
-            const sidebarToggleIconClosed = document.querySelector('.sidebar-toggle-icon-closed');
-            const sidebarNavLinks = document.querySelectorAll('.sidebar-nav-link');
-            const profileContainer = document.querySelector('.profile-container');
-            const sidebarToggleContainer = document.querySelector('.sidebar-toggle-container');
-            
-            // Initialize sidebar state
-            const initSidebarState = () => {
-                const savedState = localStorage.getItem('sidebarCollapsed');
-                const mainContent = document.getElementById('main-content');
-                if (savedState === 'false') {
-                    appContainer.classList.remove('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    
-                    if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                    if (sidebarToggleIconOpen) {
-                        sidebarToggleIconOpen.classList.remove('hidden');
-                        sidebarToggleIconOpen.classList.add('block');
-                    }
-                    if (sidebarToggleIconClosed) {
-                        sidebarToggleIconClosed.classList.add('hidden');
-                        sidebarToggleIconClosed.classList.remove('block');
-                    }
-                    sidebarNavLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (sidebarToggleContainer) sidebarToggleContainer.classList.remove('justify-center');
-                } else {
-                    // Default or true
-                    appContainer.classList.add('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    }
-                }
-            };
-            initSidebarState();
-            
-            // Function to toggle sidebar
-            const toggleSidebar = () => {
-                const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
-                const mainContent = document.getElementById('main-content');
-                
-                if (isCollapsed) {
-                    // Expand sidebar
-                    appContainer.classList.remove('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    
-                    if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                    if (sidebarToggleIconOpen) {
-                        sidebarToggleIconOpen.classList.remove('hidden');
-                        sidebarToggleIconOpen.classList.add('block');
-                    }
-                    if (sidebarToggleIconClosed) {
-                        sidebarToggleIconClosed.classList.add('hidden');
-                        sidebarToggleIconClosed.classList.remove('block');
-                    }
-                    sidebarNavLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (sidebarToggleContainer) sidebarToggleContainer.classList.remove('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'false');
-                } else {
-                    // Collapse sidebar
-                    appContainer.classList.add('sidebar-collapsed');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    }
-                    
-                    if (sidebarLogoText) sidebarLogoText.classList.add('hidden');
-                    sidebarTexts.forEach(text => text.classList.add('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.add('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.add('hidden');
-                    if (sidebarToggleIconOpen) {
-                        sidebarToggleIconOpen.classList.add('hidden');
-                        sidebarToggleIconOpen.classList.remove('block');
-                    }
-                    if (sidebarToggleIconClosed) {
-                        sidebarToggleIconClosed.classList.remove('hidden');
-                        sidebarToggleIconClosed.classList.add('block');
-                    }
-                    sidebarNavLinks.forEach(link => link.classList.add('justify-center'));
-                    if (profileContainer) profileContainer.classList.add('justify-center');
-                    if (sidebarToggleContainer) sidebarToggleContainer.classList.add('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'true');
-                }
-                
-                // Force a reflow to ensure layout updates properly
-                void appContainer.offsetHeight;
-            };
-            
-            sidebarToggle.addEventListener('click', toggleSidebar);
-            
-            // Function to toggle dark mode
-            const toggleDarkMode = (enable) => {
-                if (enable) {
-                    document.documentElement.classList.add('dark');
-                    localStorage.setItem('theme', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    localStorage.setItem('theme', 'light');
-                }
-            };
-            
-            // Check for saved theme in localStorage
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                toggleDarkMode(true);
-            } else {
-                toggleDarkMode(false);
-            }
-            
-            // Event listener for theme toggle button
-            themeToggle.addEventListener('click', () => {
-                toggleDarkMode(!document.documentElement.classList.contains('dark'));
-            });
+            const toast = (msg, type) => { if (typeof window.showToast === 'function') window.showToast(msg, type || 'info'); };
             // Profile data from PHP/Database
-            const profileData = <?php echo json_encode($profileData); ?>;
+            const profileData = <?php echo json_encode($profileData ?: new stdClass(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
             const updateUI = (data) => {
                 if (data.username) document.getElementById('profileName').textContent = data.username;
                 if (data.email) document.getElementById('profileEmail').textContent = data.email;
                 if (data.username) document.getElementById('profileUsername').textContent = data.username;
-                if (data.department) document.getElementById('profileDepartment').textContent = data.department || 'Not specified';
-                if (data.phone) document.getElementById('profilePhone').textContent = data.phone || 'Not specified';
+                document.getElementById('profileDepartment').textContent = data.department || 'Not specified';
+                document.getElementById('profilePhone').textContent = data.phone || 'Not specified';
 
                 // Update role display
                 const roleDisplay = data.role === 'admin' ? 'System Administrator' : (data.role ? data.role.charAt(0).toUpperCase() + data.role.slice(1) : 'User');
@@ -806,6 +387,7 @@ try {
                 document.getElementById('inputPhone').value = profileData.phone || '';
                 editModal.classList.remove('hidden');
                 editModal.classList.add('flex');
+                document.getElementById('inputUsername').focus();
             };
 
             const closeEditFn = () => {
@@ -816,6 +398,7 @@ try {
             btnEdit.addEventListener('click', openEdit);
             closeEdit.addEventListener('click', closeEditFn);
             cancelEdit.addEventListener('click', closeEditFn);
+            editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditFn(); });
 
             formEdit.addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -850,15 +433,15 @@ try {
                         // Update local data
                         Object.assign(profileData, updatedData);
                         updateUI(profileData);
+                        // Keep the shared header's user menu in sync
+                        document.querySelectorAll('.lilac-user-email, .lilac-user-panel-head span').forEach(el => { el.textContent = updatedData.email; });
                         closeEditFn();
-                        alert('✓ Profile updated successfully!');
-                        // Reload page to reflect changes
-                        setTimeout(() => location.reload(), 1000);
+                        toast('Profile updated', 'success');
                     } else {
-                        alert('✗ Error: ' + (result.error || 'Failed to update profile'));
+                        toast(result.error || 'Failed to update profile', 'error');
                     }
                 } catch (error) {
-                    alert('✗ Error: ' + error.message);
+                    toast('Could not update profile: ' + error.message, 'error');
                 } finally {
                     submitBtn.disabled = false;
                     submitBtn.querySelector('.submit-text').textContent = 'Save Changes';
@@ -882,13 +465,15 @@ try {
                     
                     // Validate file type
                     if (!file.type.match('image.*')) {
-                        alert('Please select an image file');
+                        toast('Please select an image file', 'error');
+                        avatarInput.value = '';
                         return;
                     }
                     
                     // Validate file size (max 5MB)
                     if (file.size > 5 * 1024 * 1024) {
-                        alert('File size must be less than 5MB');
+                        toast('File size must be less than 5MB', 'error');
+                        avatarInput.value = '';
                         return;
                     }
                     
@@ -913,42 +498,21 @@ try {
                         
                         const result = await response.json();
                         
-                        if (result.success) {
-                            // Update profile avatar image immediately
-                            if (result.profile_picture_url) {
-                                // Add timestamp to prevent caching issues
-                                const timestamp = new Date().getTime();
-                                const imageUrl = result.profile_picture_url + (result.profile_picture_url.includes('?') ? '&' : '?') + 't=' + timestamp;
-                                
-                                profileAvatar.src = imageUrl;
-                                profileAvatar.onerror = function() {
-                                    // If image fails to load, try without timestamp
-                                    this.src = result.profile_picture_url;
-                                };
-                                
-                                // Update sidebar profile picture if it exists
-                                const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-                                if (sidebarProfilePicture) {
-                                    sidebarProfilePicture.style.backgroundImage = `url('${imageUrl}')`;
-                                }
-                                
-                                // Update profile data
-                                profileData.profile_picture = result.profile_picture_url;
-                                
-                                // Force a page refresh after 1 second to ensure all pages show the new picture
-                                setTimeout(() => {
-                                    // Reload the page to ensure database changes are reflected everywhere
-                                    window.location.reload();
-                                }, 1000);
-                            }
-                            
-                            alert('✓ Profile picture updated and saved to database successfully!');
+                        if (result.success && result.profile_picture_url) {
+                            // Cache-bust so the new picture shows immediately everywhere on the page
+                            const imageUrl = result.profile_picture_url + (result.profile_picture_url.includes('?') ? '&' : '?') + 't=' + Date.now();
+                            document.querySelectorAll('#profileAvatar, .lilac-user-avatar, .sidebar-profile-picture').forEach(img => {
+                                img.onerror = () => { img.onerror = null; img.src = result.profile_picture_url; };
+                                img.src = imageUrl;
+                            });
+                            profileData.profile_picture = result.profile_picture_url;
+                            toast('Profile picture updated', 'success');
                         } else {
-                            alert('✗ Error: ' + (result.error || 'Failed to upload profile picture'));
+                            toast(result.error || 'Failed to upload profile picture', 'error');
                         }
                     } catch (error) {
                         console.error('Profile picture upload error:', error);
-                        alert('✗ Error uploading profile picture: ' + error.message + '\n\nPlease try again or contact support if the problem persists.');
+                        toast('Error uploading profile picture: ' + error.message, 'error');
                     } finally {
                         avatarBtn.disabled = false;
                         avatarBtn.querySelector('span').textContent = 'photo_camera';
@@ -964,11 +528,25 @@ try {
             const cancelPwd = document.getElementById('cancelChangePassword');
             const formPwd = document.getElementById('changePasswordForm');
             const pwdError = document.getElementById('pwdError');
-            const openPwd = () => { pwdModal.classList.remove('hidden'); pwdModal.classList.add('flex'); pwdError.classList.add('hidden'); };
-            const closePwdFn = () => { pwdModal.classList.add('hidden'); pwdModal.classList.remove('flex'); };
+            const openPwd = () => {
+                formPwd.reset();
+                pwdError.classList.add('hidden');
+                pwdModal.classList.remove('hidden');
+                pwdModal.classList.add('flex');
+                document.getElementById('currentPassword').focus();
+            };
+            const closePwdFn = () => { pwdModal.classList.add('hidden'); pwdModal.classList.remove('flex'); formPwd.reset(); };
             btnPwd.addEventListener('click', openPwd);
             closePwd.addEventListener('click', closePwdFn);
             cancelPwd.addEventListener('click', closePwdFn);
+            pwdModal.addEventListener('click', (e) => { if (e.target === pwdModal) closePwdFn(); });
+
+            // Escape closes whichever profile modal is open
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (!pwdModal.classList.contains('hidden')) closePwdFn();
+                if (!editModal.classList.contains('hidden')) closeEditFn();
+            });
             const clearPwdInputs = (focusCurrent = true) => {
                 document.getElementById('currentPassword').value = '';
                 document.getElementById('newPassword').value = '';
@@ -984,6 +562,7 @@ try {
                     const isPwd = input.type === 'password';
                     input.type = isPwd ? 'text' : 'password';
                     btn.querySelector('span').textContent = isPwd ? 'visibility_off' : 'visibility';
+                    btn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
                 });
             };
             bindToggle('toggleCurrentPwd', 'currentPassword');
@@ -996,21 +575,23 @@ try {
 
                 const current = document.getElementById('currentPassword').value;
                 const next = document.getElementById('newPassword').value;
-                const confirm = document.getElementById('confirmPassword').value;
+                const confirmValue = document.getElementById('confirmPassword').value;
 
-                if (next !== confirm) {
+                if (next !== confirmValue) {
                     pwdError.textContent = 'Passwords do not match.';
                     pwdError.classList.remove('hidden');
                     clearPwdInputs(false);
                     return;
                 }
 
-                if (next.length < 6) {
-                    pwdError.textContent = 'Password must be at least 6 characters.';
+                if (next.length < 8) {
+                    pwdError.textContent = 'Password must be at least 8 characters.';
                     pwdError.classList.remove('hidden');
                     return;
                 }
 
+                const submitPwdBtn = document.getElementById('submitChangePassword');
+                if (submitPwdBtn) submitPwdBtn.disabled = true;
                 try {
                     const response = await fetch('api/profile.php', {
                         method: 'POST',
@@ -1027,9 +608,8 @@ try {
                     const result = await response.json();
 
                     if (result.success) {
-                        alert('✓ Password changed successfully!');
                         closePwdFn();
-                        formPwd.reset();
+                        toast('Password changed', 'success');
                     } else {
                         pwdError.textContent = result.error || 'Failed to change password';
                         pwdError.classList.remove('hidden');
@@ -1038,20 +618,10 @@ try {
                 } catch (error) {
                     pwdError.textContent = 'Error: ' + error.message;
                     pwdError.classList.remove('hidden');
+                } finally {
+                    if (submitPwdBtn) submitPwdBtn.disabled = false;
                 }
             });
-
-            // Logout functionality
-            if (logoutBtn) {
-                logoutBtn.addEventListener('click', () => {
-                    if (confirm('Are you sure you want to logout?')) {
-                        localStorage.removeItem('isAuthenticated');
-                        localStorage.removeItem('userData');
-                        sessionStorage.clear();
-                        window.location.href = 'index.php';
-                    }
-                });
-            }
 
             // MOU/MOA Notification Preference
             const mouNotificationPeriod = document.getElementById('mouNotificationPeriod');
@@ -1277,22 +847,7 @@ try {
 
             // Update toggle visual state
             function updateToggleVisualState(toggle, isEnabled) {
-                const toggleContainer = document.getElementById('toggleContainer');
-                const knob = document.getElementById('toggleKnob');
-                
-                if (toggleContainer && knob) {
-                    if (isEnabled) {
-                        // ON state: green background, knob on the right
-                        toggleContainer.classList.remove('bg-gray-300', 'dark:bg-gray-600');
-                        toggleContainer.classList.add('bg-green-500', 'dark:bg-green-600');
-                        knob.style.transform = 'translateX(1.75rem) translateY(-50%)'; // Move to right, keep centered vertically
-                    } else {
-                        // OFF state: gray background, knob on the left
-                        toggleContainer.classList.remove('bg-green-500', 'dark:bg-green-600');
-                        toggleContainer.classList.add('bg-gray-300', 'dark:bg-gray-600');
-                        knob.style.transform = 'translateX(0) translateY(-50%)'; // Move to left, keep centered vertically
-                    }
-                }
+                document.getElementById('toggleContainer')?.classList.toggle('is-on', !!isEnabled);
             }
 
             // Save notifications enabled preference
@@ -1332,10 +887,9 @@ try {
                                 notificationsToggleStatus.classList.add('hidden');
                             }, 3000);
 
-                            // Update notification badge visibility immediately
-                            if (window.updateNotificationBadge) {
-                                await window.updateNotificationBadge();
-                            }
+                            // Refresh the shared bell so it reflects the new setting right away
+                            if (window.areNotificationsEnabled && window.areNotificationsEnabled.reset) window.areNotificationsEnabled.reset();
+                            if (typeof window.loadNotifications === 'function') window.loadNotifications();
                         } else {
                             notificationsToggleStatus.textContent = '✗ Error: ' + (result.error || 'Failed to save preference');
                             notificationsToggleStatus.className = 'text-sm mt-3 text-red-600 dark:text-red-400';
@@ -1366,19 +920,7 @@ try {
 
             // Update sound toggle visual state
             function updateSoundToggleVisualState(toggle, isEnabled) {
-                if (soundToggleContainer && soundToggleKnob) {
-                    if (isEnabled) {
-                        // ON state: green background, knob on the right
-                        soundToggleContainer.classList.remove('bg-gray-300', 'dark:bg-gray-600');
-                        soundToggleContainer.classList.add('bg-green-500', 'dark:bg-green-600');
-                        soundToggleKnob.style.transform = 'translateX(1.75rem) translateY(-50%)';
-                    } else {
-                        // OFF state: gray background, knob on the left
-                        soundToggleContainer.classList.remove('bg-green-500', 'dark:bg-green-600');
-                        soundToggleContainer.classList.add('bg-gray-300', 'dark:bg-gray-600');
-                        soundToggleKnob.style.transform = 'translateX(0) translateY(-50%)';
-                    }
-                }
+                soundToggleContainer?.classList.toggle('is-on', !!isEnabled);
             }
 
             // Load notification sound preference on page load
@@ -1595,7 +1137,7 @@ try {
                             try {
                                 await window.NotificationSound.unlock();
                             } catch (unlockError) {
-                                console.log('Audio unlock attempted:', unlockError);
+                                /* audio unlock is best-effort */
                             }
                         }
                         
@@ -1663,1105 +1205,5 @@ try {
             loadAudioFiles();
         });
     </script>
-
-<script>
-const API_BASE = 'api/profile.php';
-const AUTH_TOKEN = '<?php echo $token; ?>';
-
-window.updateProfile = async function(profileData) {
-    try {
-        const response = await fetch(API_BASE + '?action=update', {
-            method: 'POST',
-            headers: {
-                'Authorization': 'Bearer ' + AUTH_TOKEN,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(profileData)
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            alert('✓ Profile updated successfully!');
-            if (typeof loadProfile === 'function') loadProfile();
-            return true;
-        } else {
-            alert('✗ Error: ' + (result.error || 'Update failed'));
-            return false;
-        }
-    } catch (error) {
-        alert('✗ Error: ' + error.message);
-        return false;
-    }
-};
-
-window.changePassword = async function(currentPassword, newPassword) {
-    try {
-        const response = await fetch(API_BASE + '?action=change_password', {
-            method: 'POST',
-            headers: {
-                'Authorization': 'Bearer ' + AUTH_TOKEN,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                current_password: currentPassword,
-                new_password: newPassword
-            })
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            alert('✓ Password changed successfully!');
-            return true;
-        } else {
-            alert('✗ Error: ' + (result.error || 'Password change failed'));
-            return false;
-        }
-    } catch (error) {
-        alert('✗ Error: ' + error.message);
-        return false;
-    }
-};
-
-window.loadProfile = async function() {
-    try {
-        const response = await fetch(API_BASE + '?action=get', {
-            method: 'GET',
-            headers: {
-                'Authorization': 'Bearer ' + AUTH_TOKEN
-            }
-        });
-
-        const result = await response.json();
-
-        if (result.success && result.profile) {
-            renderProfile(result.profile);
-        }
-    } catch (error) {
-        console.error('Load profile error:', error);
-    }
-};
-
-function renderProfile(profile) {
-    const usernameEl = document.getElementById('profileUsername');
-    const emailEl = document.getElementById('profileEmail');
-    const roleEl = document.getElementById('profileRole');
-
-    if (usernameEl) usernameEl.textContent = profile.username || '';
-    if (emailEl) emailEl.textContent = profile.email || '';
-    if (roleEl) roleEl.textContent = profile.role || '';
-}
-</script>
-
-<!-- Notification System -->
-<script>
-    // Define MOU renewal handlers globally BEFORE the notification system
-    // Handle Renew button - opens MOU/MOA modal
-    window.handleRenewMou = function(notificationId, entryId) {
-        console.log('handleRenewMou called with:', { notificationId, entryId });
-        if (!entryId) {
-            console.error('No entry ID provided');
-            alert('Error: No entry ID found');
-            return;
-        }
-        
-        // Navigate to mou-moa page with entry parameter to open modal
-        console.log('Navigating to mou-moa.php?entry=' + entryId);
-        window.location.href = `mou-moa.php?entry=${entryId}`;
-    };
-    
-    // Handle Renewed button - marks as renewed and removes notification
-    window.handleMouRenewed = async function(notificationId) {
-        console.log('handleMouRenewed called with notificationId:', notificationId);
-        
-        if (!notificationId) {
-            console.error('No notification ID provided');
-            alert('Error: No notification ID found');
-            return;
-        }
-        
-        try {
-            console.log('Sending renewal confirmation request...');
-            const response = await fetch('api/notifications.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    action: 'confirm_mou_renewal',
-                    notification_id: notificationId,
-                    renewal_status: 'renewed'
-                })
-            });
-            
-            console.log('Response status:', response.status);
-            const data = await response.json();
-            console.log('Response data:', data);
-            
-            if (data.success) {
-                console.log('Successfully marked as renewed');
-                // Reload notifications to reflect the confirmation
-                // We'll need to call the loadNotifications function from the notification system
-                if (window.loadNotifications) {
-                    await window.loadNotifications();
-                }
-                if (window.updateNotificationBadge) {
-                    await window.updateNotificationBadge();
-                }
-                
-                // Show success message
-                if (typeof showToast === 'function') {
-                    showToast('MOU/MOA marked as renewed. Notification removed.', 'success');
-                } else {
-                    alert('MOU/MOA marked as renewed. Notification removed.');
-                }
-                
-                // Reload the page to refresh notifications if functions aren't available
-                if (!window.loadNotifications) {
-                    setTimeout(() => location.reload(), 1000);
-                }
-            } else {
-                console.error('Failed to confirm MOU renewal:', data.error);
-                alert('Failed to mark as renewed: ' + (data.error || 'Unknown error'));
-            }
-        } catch (error) {
-            console.error('Error confirming MOU renewal:', error);
-            alert('Error marking as renewed: ' + error.message);
-        }
-    };
-    
-    // Notification System - Reusable for all pages
-    (function() {
-        const notificationBtn = document.getElementById('notificationBtn');
-        const notificationDropdown = document.getElementById('notificationDropdown');
-        const notificationBadge = document.getElementById('notificationBadge');
-        const notificationList = document.getElementById('notificationList');
-        const noNotifications = document.getElementById('noNotifications');
-        const markAllReadBtn = document.getElementById('markAllReadBtn');
-        const viewAllNotifications = document.getElementById('viewAllNotifications');
-        
-        if (!notificationBtn || !notificationDropdown) return; // Exit if elements don't exist
-        
-        let notifications = [];
-        
-        if (notificationList) {
-            notificationList.addEventListener('click', handleNotificationListClick);
-            notificationList.addEventListener('keydown', handleNotificationListKeydown);
-        }
-        
-        // Toggle dropdown
-        notificationBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            notificationDropdown.classList.toggle('hidden');
-            if (!notificationDropdown.classList.contains('hidden')) {
-                loadNotifications();
-            }
-        });
-        
-        // Create all notifications modal if it doesn't exist
-        function createAllNotificationsModal() {
-            if (document.getElementById('allNotificationsModal')) {
-                return; // Modal already exists
-            }
-            
-            const modalHTML = `
-                <div id="allNotificationsModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm hidden">
-                    <div class="w-full max-w-4xl bg-card-light dark:bg-card-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh] border border-border-light dark:border-border-dark">
-                        <!-- Modal Header -->
-                        <div class="p-6 border-b border-border-light dark:border-border-dark flex-shrink-0">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <h3 class="text-xl font-semibold text-text-light dark:text-text-dark">All Notifications</h3>
-                                    <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">Manage your MOU/MOA notifications</p>
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <button id="markAllReadModalBtn" class="px-4 py-2 text-sm font-medium text-primary bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30">
-                                        Mark All Read
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Filter Tabs -->
-                        <div class="px-6 py-4 border-b border-border-light dark:border-border-dark flex-shrink-0">
-                            <div class="flex space-x-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-                                <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm" data-filter="all">
-                                    All
-                                </button>
-                                <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 dark:text-gray-400" data-filter="critical">
-                                    Critical
-                                </button>
-                                <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 dark:text-gray-400" data-filter="unread">
-                                    Unread
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <!-- Notifications List -->
-                        <div id="allNotificationsList" class="flex-1 overflow-y-auto p-6">
-                            <div class="text-center py-12">
-                                <span class="material-symbols-outlined text-6xl text-text-muted-light dark:text-text-muted-dark mb-4 block">notifications_off</span>
-                                <p class="text-text-muted-light dark:text-text-muted-dark text-lg">Loading notifications...</p>
-                            </div>
-                        </div>
-                        
-                        <!-- Modal Footer -->
-                        <div class="p-6 border-t border-border-light dark:border-border-dark flex-shrink-0">
-                            <div class="flex items-center justify-between">
-                                <div class="text-sm text-text-muted-light dark:text-text-muted-dark">
-                                    <span id="notificationsCount">0</span> notifications
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <button id="clearOldNotifications" class="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">
-                                        Clear All
-                                    </button>
-                                    <button id="closeAllNotificationsModalBtn2" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            document.body.insertAdjacentHTML('beforeend', modalHTML);
-            setupAllNotificationsModalEvents();
-        }
-        
-        // Store notifications for filtering
-        let allNotificationsData = [];
-        
-        // Setup event listeners for the all notifications modal
-        function setupAllNotificationsModalEvents() {
-            const modal = document.getElementById('allNotificationsModal');
-            if (!modal) return;
-            
-            const closeBtn = document.getElementById('closeAllNotificationsModalBtn');
-            const closeBtn2 = document.getElementById('closeAllNotificationsModalBtn2');
-            const markAllReadBtn = document.getElementById('markAllReadModalBtn');
-            const clearOldBtn = document.getElementById('clearOldNotifications');
-            const tabs = document.querySelectorAll('.notification-tab');
-            
-            // Close modal handlers
-            [closeBtn, closeBtn2].forEach(btn => {
-                if (btn) {
-                    btn.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        closeAllNotificationsModal();
-                    });
-                }
-            });
-            
-            // Close modal when clicking outside
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    closeAllNotificationsModal();
-                }
-            });
-            
-            // Close modal with Escape key
-            const escapeHandler = function(e) {
-                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-                    closeAllNotificationsModal();
-                }
-            };
-            document.addEventListener('keydown', escapeHandler);
-            
-            // Mark all as read
-            if (markAllReadBtn) {
-                markAllReadBtn.addEventListener('click', async function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    try {
-                        const response = await fetch('api/notifications.php', {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ action: 'mark_all_read' })
-                        });
-                        const data = await response.json();
-                        if (data.success) {
-                            await loadAllNotificationsIntoModal();
-                            if (typeof updateNotificationBadge === 'function') {
-                                await updateNotificationBadge();
-                            }
-                        }
-                    } catch (error) {
-                        console.error('Error marking all as read:', error);
-                    }
-                });
-            }
-            
-            // Clear all notifications
-            let isClearingAll = false;
-            if (clearOldBtn) {
-                clearOldBtn.addEventListener('click', async function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
-                    if (isClearingAll) return;
-                    isClearingAll = true;
-                    
-                    try {
-                        // Mark all as read (clear visually)
-                        const response = await fetch('api/notifications.php', {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ action: 'mark_all_read' })
-                        });
-                        if (response.ok) {
-                            await loadAllNotificationsIntoModal();
-                            if (typeof updateNotificationBadge === 'function') {
-                                await updateNotificationBadge();
-                            }
-                        }
-                    } catch (error) {
-                        console.error('Error clearing notifications:', error);
-                    } finally {
-                        isClearingAll = false;
-                    }
-                });
-            }
-            
-            // Tab filtering
-            if (tabs && tabs.length > 0) {
-                tabs.forEach(tab => {
-                    tab.addEventListener('click', function() {
-                        // Update active tab
-                        tabs.forEach(t => {
-                            t.classList.remove('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                            t.classList.add('text-gray-600', 'dark:text-gray-400');
-                        });
-                        
-                        this.classList.remove('text-gray-600', 'dark:text-gray-400');
-                        this.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                        
-                        // Filter notifications
-                        const filter = this.dataset.filter;
-                        filterAllNotifications(filter);
-                    });
-                });
-            }
-        }
-        
-        // Filter notifications
-        function filterAllNotifications(filter) {
-            const modalList = document.getElementById('allNotificationsList');
-            if (!modalList) return;
-            
-            let filteredNotifications = allNotificationsData;
-            
-            if (filter === 'unread') {
-                filteredNotifications = allNotificationsData.filter(n => !n.is_read);
-            } else if (filter === 'critical') {
-                filteredNotifications = allNotificationsData.filter(n => 
-                    n.type === 'mou_expired' || 
-                    (n.type === 'mou_expiring_soon' && n.mou_days_until_expiry !== undefined && n.mou_days_until_expiry <= 3)
-                );
-            }
-            
-            // Re-render filtered notifications
-            renderNotifications(filteredNotifications);
-        }
-        
-        // Render notifications in modal
-        function renderNotificationsInModal(notifications) {
-            const modalList = document.getElementById('allNotificationsList');
-            const countElement = document.getElementById('notificationsCount');
-            
-            if (!modalList) return;
-            
-            if (countElement) {
-                countElement.textContent = notifications.length;
-            }
-            
-            if (notifications.length === 0) {
-                modalList.innerHTML = `
-                    <div class="text-center py-12">
-                        <span class="material-symbols-outlined text-6xl text-gray-400 dark:text-gray-600 mb-4 block">notifications_off</span>
-                        <p class="text-gray-500 dark:text-gray-400 text-lg">No notifications</p>
-                    </div>
-                `;
-                return;
-            }
-            
-            modalList.innerHTML = notifications.map(notif => {
-                const timeAgo = getTimeAgo(notif.created_at);
-                const icon = getNotificationIcon(notif.type);
-                const bgColor = getNotificationBgColor(notif.type);
-                const targetUrl = getNotificationUrl(notif);
-                const urlAttribute = targetUrl ? ` data-url="${encodeURIComponent(targetUrl)}"` : '';
-                const isMouNotification = notif.related_type === 'mou_moa';
-                const isConfirmed = notif.is_confirmed || false;
-                
-                // Add Renew/Renewed buttons for MOU notifications that aren't confirmed
-                let actionButtons = '';
-                if (isMouNotification && !isConfirmed) {
-                    actionButtons = `
-                        <div class="mt-3 flex gap-2">
-                            <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'renewed', ${notif.related_id})" 
-                                    class="px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">check_circle</span>
-                                Renewed
-                            </button>
-                            <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'not_renewed', ${notif.related_id})" 
-                                    class="px-3 py-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">cancel</span>
-                                Not Renewed
-                            </button>
-                        </div>
-                    `;
-                } else if (isMouNotification && isConfirmed) {
-                    const statusText = notif.mou_renewal_status === 'renewed' ? 'Renewed' : 'Not Renewed';
-                    const statusColor = notif.mou_renewal_status === 'renewed' ? 'text-green-500' : 'text-red-500';
-                    actionButtons = `
-                        <div class="mt-2">
-                            <p class="text-xs ${statusColor} font-medium flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">${notif.mou_renewal_status === 'renewed' ? 'check_circle' : 'cancel'}</span>
-                                Status: ${statusText}
-                            </p>
-                        </div>
-                    `;
-                }
-                
-                const actionHint = targetUrl && !isMouNotification ? '<p class="text-xs text-primary mt-2 font-semibold flex items-center gap-1">Open related record<span class="material-symbols-outlined text-sm">arrow_outward</span></p>' : '';
-                
-                return `
-                    <div class="p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors ${notif.is_read ? 'opacity-60' : ''}" 
-                         data-notification-id="${notif.id}"${urlAttribute}>
-                        <div class="flex items-start gap-3">
-                            <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                                <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-medium text-gray-900 dark:text-white">${escapeHtml(notif.title)}</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
-                                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">${timeAgo}</p>
-                                ${actionHint}
-                                ${actionButtons}
-                            </div>
-                            ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            
-            // Add click handlers for notifications in modal
-            modalList.querySelectorAll('[data-notification-id]').forEach(item => {
-                item.addEventListener('click', async function(e) {
-                    if (e.target.closest('button')) return;
-                    
-                    const notificationId = item.getAttribute('data-notification-id');
-                    const url = item.getAttribute('data-url');
-                    
-                    // Mark as read
-                    try {
-                        await fetch(`api/notifications.php?id=${notificationId}`, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ action: 'mark_read' })
-                        });
-                        
-                        if (typeof updateNotificationBadge === 'function') {
-                            await updateNotificationBadge();
-                        }
-                        
-                        // Navigate if URL exists
-                        if (url) {
-                            closeAllNotificationsModal();
-                            window.location.href = decodeURIComponent(url);
-                        } else {
-                            // Reload notifications
-                            await loadAllNotificationsIntoModal();
-                        }
-                    } catch (error) {
-                        console.error('Error handling notification click:', error);
-                    }
-                });
-            });
-        }
-        
-        // Show all notifications modal
-        function showAllNotificationsModal() {
-            createAllNotificationsModal();
-            const modal = document.getElementById('allNotificationsModal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                loadAllNotificationsIntoModal();
-            }
-        }
-        
-        // Close all notifications modal
-        function closeAllNotificationsModal() {
-            const modal = document.getElementById('allNotificationsModal');
-            if (modal) {
-                modal.classList.add('hidden');
-            }
-        }
-        
-        // Load all notifications into the modal
-        async function loadAllNotificationsIntoModal() {
-            const modalList = document.getElementById('allNotificationsList');
-            const countElement = document.getElementById('notificationsCount');
-            
-            if (!modalList) return;
-            
-            try {
-                const response = await fetch('api/notifications.php');
-                const data = await response.json();
-                
-                if (data.notifications && Array.isArray(data.notifications)) {
-                    let allNotifications = data.notifications;
-                    
-                    // Sort by created_at (most recent first)
-                    allNotifications.sort((a, b) => {
-                        const dateA = new Date(a.created_at);
-                        const dateB = new Date(b.created_at);
-                        return dateB - dateA;
-                    });
-                    
-                    // Store notifications for filtering
-                    allNotificationsData = allNotifications;
-                    
-                    // Render notifications
-                    renderNotificationsInModal(allNotifications);
-                } else {
-                    allNotificationsData = [];
-                    if (countElement) {
-                        countElement.textContent = 0;
-                    }
-                    modalList.innerHTML = `
-                        <div class="text-center py-12">
-                            <span class="material-symbols-outlined text-6xl text-gray-400 dark:text-gray-600 mb-4 block">notifications_off</span>
-                            <p class="text-gray-500 dark:text-gray-400 text-lg">No notifications</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading notifications into modal:', error);
-                modalList.innerHTML = `
-                    <div class="text-center py-12">
-                        <p class="text-red-500">Error loading notifications. Please try again.</p>
-                    </div>
-                `;
-            }
-        }
-        
-        // View all notifications - open modal
-        if (viewAllNotifications) {
-            viewAllNotifications.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
-                // Close dropdown first
-                if (notificationDropdown) {
-                    notificationDropdown.classList.add('hidden');
-                }
-                showAllNotificationsModal();
-            }, true); // Use capture phase to ensure it runs first
-        }
-        
-        // Close dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!notificationBtn.contains(e.target) && !notificationDropdown.contains(e.target)) {
-                notificationDropdown.classList.add('hidden');
-            }
-        });
-        
-        // Check for new notifications and create them
-        async function checkNotifications() {
-            try {
-                const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-                if (!enabled) {
-                    // Notifications disabled - skip checking
-                    return;
-                }
-
-                const response = await fetch('api/notifications.php?action=check');
-                const data = await response.json();
-                if (data.success) {
-                    console.log('Notifications checked:', data);
-                }
-            } catch (error) {
-                console.error('Error checking notifications:', error);
-            }
-        }
-        
-        // Load notifications from API
-        async function loadNotifications() {
-            try {
-                const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-                if (!enabled) {
-                    // Notifications disabled - clear display and hide badge
-                    notifications = [];
-                    updateNotificationDisplay();
-                    if (notificationBadge) {
-                        notificationBadge.classList.add('hidden');
-                    }
-                    return;
-                }
-
-                const response = await fetch('api/notifications.php');
-                const data = await response.json();
-                if (data.notifications) {
-                    const previousNotifications = notifications || [];
-                    notifications = data.notifications;
-                    updateNotificationDisplay();
-                    updateNotificationBadge();
-                    
-                    // Process notifications for bars and sounds
-                    if (window.processNotificationsForBars) {
-                        window.processNotificationsForBars(notifications, previousNotifications);
-                    }
-                    
-                    // Play sound for new MOU/MOA notifications
-                    const newNotifications = previousNotifications.length > 0 
-                        ? notifications.filter(n => !previousNotifications.some(p => p.id === n.id))
-                        : notifications;
-                    
-                    if (window.NotificationSound && window.NotificationSound.checkAndPlay) {
-                        window.NotificationSound.checkAndPlay(newNotifications);
-                    } else if (window.checkAndPlayMouNotificationSound) {
-                        window.checkAndPlayMouNotificationSound(newNotifications);
-                    }
-                }
-            } catch (error) {
-                console.error('Error loading notifications:', error);
-            }
-        }
-        
-        // Get unread count
-        async function updateNotificationBadge() {
-            try {
-                // Get badge element dynamically to avoid scope issues
-                const badge = document.getElementById('notificationBadge');
-                
-                const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-                if (!enabled) {
-                    // Notifications disabled - hide badge
-                    if (badge) {
-                        badge.classList.add('hidden');
-                    }
-                    return;
-                }
-
-                const response = await fetch('api/notifications.php?action=count');
-                if (!response.ok) {
-                    console.error('Failed to get notification count:', response.status, response.statusText);
-                    return;
-                }
-                const data = await response.json();
-                const count = data.count || 0;
-                
-                if (badge) {
-                    if (count > 0) {
-                        badge.textContent = count > 99 ? '99+' : count;
-                        badge.classList.remove('hidden');
-                    } else {
-                        badge.classList.add('hidden');
-                    }
-                } else {
-                    console.warn('Notification badge element not found');
-                }
-            } catch (error) {
-                console.error('Error updating notification badge:', error);
-            }
-        }
-        
-        // Update notification display
-        function updateNotificationDisplay() {
-            if (!notificationList) return;
-            
-            if (notifications.length === 0) {
-                if (noNotifications) {
-                    noNotifications.classList.remove('hidden');
-                }
-                notificationList.innerHTML = '';
-                return;
-            }
-            
-            if (noNotifications) {
-                noNotifications.classList.add('hidden');
-            }
-            
-            notificationList.innerHTML = notifications.map(notif => {
-                const timeAgo = getTimeAgo(notif.created_at);
-                const icon = getNotificationIcon(notif.type);
-                const bgColor = getNotificationBgColor(notif.type);
-                const targetUrl = getNotificationUrl(notif);
-                const urlAttribute = targetUrl ? ` data-url="${encodeURIComponent(targetUrl)}"` : '';
-                const isMouNotification = notif.related_type === 'mou_moa';
-                const isConfirmed = notif.is_confirmed || false;
-                
-                // Show confirmation buttons for MOU notifications that haven't been confirmed
-                let confirmationButtons = '';
-                if (isMouNotification && !isConfirmed) {
-                    confirmationButtons = `
-                        <div class="mt-3 flex gap-2">
-                            <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'renewed', ${notif.related_id})" 
-                                    class="px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">check_circle</span>
-                                Renewed
-                            </button>
-                            <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'not_renewed', ${notif.related_id})" 
-                                    class="px-3 py-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">cancel</span>
-                                Not Renewed
-                            </button>
-                        </div>
-                    `;
-                } else if (isMouNotification && isConfirmed) {
-                    const statusText = notif.mou_renewal_status === 'renewed' ? 'Renewed' : 'Not Renewed';
-                    const statusColor = notif.mou_renewal_status === 'renewed' ? 'text-green-500' : 'text-red-500';
-                    confirmationButtons = `
-                        <div class="mt-2">
-                            <p class="text-xs ${statusColor} font-medium flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">${notif.mou_renewal_status === 'renewed' ? 'check_circle' : 'cancel'}</span>
-                                Status: ${statusText}
-                            </p>
-                        </div>
-                    `;
-                }
-                
-                const actionHint = targetUrl && !isMouNotification ? '<p class="text-xs text-primary mt-2 font-semibold flex items-center gap-1">Open related record<span class="material-symbols-outlined text-sm">arrow_outward</span></p>' : '';
-                
-                return `
-                    <div class="p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background-dark ${notif.is_read ? 'opacity-60' : ''}" 
-                         role="button"
-                         tabindex="0"
-                         data-id="${notif.id}"
-                         data-notification-id="${notif.id}"${urlAttribute}>
-                        <div class="flex items-start gap-3">
-                            <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                                <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-medium text-gray-900 dark:text-white">${escapeHtml(notif.title)}</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
-                                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">${timeAgo}</p>
-                                ${actionHint}
-                                ${confirmationButtons}
-                            </div>
-                            ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-        
-        function handleNotificationListClick(event) {
-            // Check if clicked on a button
-            const renewBtn = event.target.closest('.renew-mou-btn');
-            const renewedBtn = event.target.closest('.renewed-mou-btn');
-            
-            if (renewBtn) {
-                event.stopPropagation();
-                event.preventDefault();
-                const notificationId = renewBtn.getAttribute('data-notification-id');
-                const entryId = renewBtn.getAttribute('data-entry-id');
-                console.log('Renew button clicked:', { notificationId, entryId, btn: renewBtn });
-                
-                if (!entryId) {
-                    console.error('Entry ID not found in button data attributes');
-                    alert('Error: Entry ID not found');
-                    return;
-                }
-                
-                if (window.handleRenewMou) {
-                    console.log('Calling handleRenewMou');
-                    window.handleRenewMou(notificationId, entryId);
-                } else {
-                    console.error('handleRenewMou function not found on window object');
-                    console.log('Available window functions:', Object.keys(window).filter(k => k.includes('handle') || k.includes('Renew')));
-                    alert('Error: Renew function not available. Please refresh the page.');
-                }
-                return;
-            }
-            
-            if (renewedBtn) {
-                event.stopPropagation();
-                event.preventDefault();
-                const notificationId = renewedBtn.getAttribute('data-notification-id');
-                const entryId = renewedBtn.getAttribute('data-entry-id');
-                console.log('Renewed button clicked:', { notificationId, entryId, btn: renewedBtn });
-                
-                if (!notificationId) {
-                    console.error('Notification ID not found in button data attributes');
-                    alert('Error: Notification ID not found');
-                    return;
-                }
-
-                if (typeof window.openMouRenewalFlow === 'function') {
-                    window.openMouRenewalFlow(notificationId, entryId);
-                } else if (window.handleMouRenewed) {
-                    // Fallback to old behavior (confirm renewed) if helper is missing
-                    console.log('openMouRenewalFlow not found, falling back to handleMouRenewed');
-                    window.handleMouRenewed(notificationId);
-                } else {
-                    console.error('No Renewed handler available');
-                    alert('Error: Renewed action not available. Please refresh the page.');
-                }
-                return;
-            }
-            
-            const target = event.target.closest('[data-notification-id]');
-            if (!target) return;
-            event.preventDefault();
-            handleNotificationSelection(target);
-        }
-        
-        function handleNotificationListKeydown(event) {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            const target = event.target.closest('[data-notification-id]');
-            if (!target) return;
-            event.preventDefault();
-            handleNotificationSelection(target);
-        }
-        
-        async function handleNotificationSelection(element) {
-            const notificationId = Number(element.dataset.notificationId);
-            if (!notificationId) return;
-            
-            await markNotificationAsRead(notificationId);
-            
-            const targetUrl = decodeUrlAttribute(element.dataset.url);
-            if (targetUrl) {
-                if (notificationDropdown) {
-                    notificationDropdown.classList.add('hidden');
-                }
-                window.location.href = targetUrl;
-            }
-        }
-        
-        // Mark notification as read
-        window.markNotificationAsRead = async function(id) {
-            try {
-                const response = await fetch(`api/notifications.php?id=${id}`, {
-                    method: 'PUT'
-                });
-                const data = await response.json();
-                if (data.success) {
-                    const notif = notifications.find(n => n.id === id);
-                    if (notif) {
-                        notif.is_read = true;
-                        updateNotificationDisplay();
-                        updateNotificationBadge();
-                    }
-                    return true;
-                }
-                return false;
-            } catch (error) {
-                console.error('Error marking notification as read:', error);
-                return false;
-            }
-        };
-        
-        // Mark all as read
-        if (markAllReadBtn) {
-            markAllReadBtn.addEventListener('click', async () => {
-                try {
-                    const response = await fetch('api/notifications.php', {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ action: 'mark_all_read' })
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        notifications.forEach(n => n.is_read = true);
-                        updateNotificationDisplay();
-                        updateNotificationBadge();
-                    }
-                } catch (error) {
-                    console.error('Error marking all as read:', error);
-                }
-            });
-        }
-        
-        // Helper functions
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-        
-        function getTimeAgo(dateString) {
-            const date = new Date(dateString);
-            const now = new Date();
-            const diffInSeconds = Math.floor((now - date) / 1000);
-            
-            if (diffInSeconds < 60) return 'Just now';
-            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-            if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-            return date.toLocaleDateString();
-        }
-        
-        function getNotificationIcon(type) {
-            const icons = {
-                'mou_expiring': 'schedule',
-                'mou_expired': 'warning',
-                'event_upcoming': 'event',
-                'event_today': 'today',
-                'system': 'info'
-            };
-            return icons[type] || 'notifications';
-        }
-        
-        function getNotificationBgColor(type) {
-            const colors = {
-                'mou_expiring': 'bg-yellow-500',
-                'mou_expired': 'bg-red-500',
-                'event_upcoming': 'bg-blue-500',
-                'event_today': 'bg-green-500',
-                'system': 'bg-gray-500'
-            };
-            return colors[type] || 'bg-gray-500';
-        }
-        
-        function getNotificationUrl(notif) {
-            if (!notif || !notif.related_type || !notif.related_id) {
-                return '';
-            }
-            
-            const encodedId = encodeURIComponent(notif.related_id);
-            
-            if (notif.related_type === 'mou_moa') {
-                return `mou-moa.php?entry=${encodedId}`;
-            }
-            
-            if (notif.related_type === 'event') {
-                return `events-activities.php?event=${encodedId}`;
-            }
-            
-            if (notif.related_type === 'schedule') {
-                return `scheduler.php`;
-            }
-            
-            return '';
-        }
-        
-        function decodeUrlAttribute(value) {
-            if (!value) return '';
-            try {
-                return decodeURIComponent(value);
-            } catch (error) {
-                console.warn('Unable to decode notification URL attribute:', error);
-                return value;
-            }
-        }
-        
-        async function refreshNotificationIndicators() {
-            try {
-                const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-                if (!enabled) {
-                    // Notifications disabled - hide badge and skip checking
-                    if (notificationBadge) {
-                        notificationBadge.classList.add('hidden');
-                    }
-                    return;
-                }
-
-                await checkNotifications();
-                await updateNotificationBadge();
-            } catch (error) {
-                console.error('Error refreshing notification indicators:', error);
-            }
-        }
-        
-        // Handle Renew button - opens MOU/MOA modal
-        window.handleRenewMou = function(notificationId, entryId) {
-            console.log('handleRenewMou called with:', { notificationId, entryId });
-            if (!entryId) {
-                console.error('No entry ID provided');
-                alert('Error: No entry ID found');
-                return;
-            }
-            
-            // Navigate to mou-moa page with entry parameter to open modal
-            console.log('Navigating to mou-moa.php?entry=' + entryId);
-            window.location.href = `mou-moa.php?entry=${entryId}`;
-        };
-        
-        // Handle Renewed button - marks as renewed and removes notification
-        window.handleMouRenewed = async function(notificationId) {
-            console.log('handleMouRenewed called with notificationId:', notificationId);
-            
-            if (!notificationId) {
-                console.error('No notification ID provided');
-                alert('Error: No notification ID found');
-                return;
-            }
-            
-            try {
-                console.log('Sending renewal confirmation request...');
-                const response = await fetch('api/notifications.php', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        action: 'confirm_mou_renewal',
-                        notification_id: notificationId,
-                        renewal_status: 'renewed'
-                    })
-                });
-                
-                console.log('Response status:', response.status);
-                const data = await response.json();
-                console.log('Response data:', data);
-                
-                if (data.success) {
-                    console.log('Successfully marked as renewed');
-                    // Reload notifications to reflect the confirmation
-                    if (typeof loadNotifications === 'function') {
-                        await loadNotifications();
-                    }
-                    if (typeof updateNotificationBadge === 'function') {
-                        await updateNotificationBadge();
-                    }
-                    
-                    // Show success message
-                    if (typeof showToast === 'function') {
-                        showToast('MOU/MOA marked as renewed. Notification removed.', 'success');
-                    } else {
-                        alert('MOU/MOA marked as renewed. Notification removed.');
-                    }
-                } else {
-                    console.error('Failed to confirm MOU renewal:', data.error);
-                    alert('Failed to mark as renewed: ' + (data.error || 'Unknown error'));
-                }
-            } catch (error) {
-                console.error('Error confirming MOU renewal:', error);
-                alert('Error marking as renewed: ' + error.message);
-            }
-        };
-        
-        // Initialize: Check for notifications and load them
-        document.addEventListener('DOMContentLoaded', () => {
-            // Update badge immediately on page load
-            updateNotificationBadge();
-            
-            refreshNotificationIndicators();
-            
-            // Refresh notifications every 5 minutes
-            setInterval(() => {
-                refreshNotificationIndicators();
-            }, 5 * 60 * 1000);
-            
-            // Update badge every 30 seconds for real-time updates
-            setInterval(() => {
-                updateNotificationBadge();
-            }, 30000);
-        });
-    })();
-</script>
-
-</body></html>
+</body>
+</html>

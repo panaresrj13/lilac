@@ -6,9 +6,9 @@ if (!isset($_SESSION['user_id'])) {
 }
 $user = $_SESSION['user'];
 $token = $_SESSION['token'];
-$isAdmin = $user['role'] === 'admin';
 
 require_once __DIR__ . '/api/config.php';
+$isAdmin = lilac_is_admin();
 
 // Refresh user data from database to ensure profile picture is up to date
 try {
@@ -69,149 +69,51 @@ try {
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>LILAC Calendar</title>
-<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-<link rel="stylesheet" href="assets/css/tailwind.css">
-<script>
-        // Apply theme immediately to prevent flash
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-            if (shouldBeDark) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-</script>
-<script src="js/notifications.js"></script>
-<script src="js/notification-sound.js"></script>
-<script src="js/notification-bar.js"></script>
+<title>Scheduler · LILAC</title>
+<?php include __DIR__ . '/includes/app-head.php'; ?>
 <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        /* Calendar month cells: size to the viewport so a full month fits without page scrolling on laptop screens */
+        .cal-cell { height: clamp(4rem, calc((100dvh - 17.5rem) / 6), 7.5rem); }
+        @media (max-width: 640px) { .cal-cell { height: 4.25rem; } }
+        /* Two-column layout (mini calendar + month grid) from 1280px; stacked below */
+        @media (min-width: 1280px) {
+            .sched-layout { align-items: flex-start; }
+            .sched-aside { width: 14rem; }
+            .sched-aside-grid { grid-template-columns: minmax(0, 1fr); }
+            .sched-myevents { border-top: 1px solid; padding-top: 1rem; }
         }
-        .material-symbols-outlined.filled {
-            font-variation-settings: 'FILL' 1;
-        }
-        .sidebar-collapsed .sidebar-text {
-            display: none;
-        }
-        .sidebar-collapsed .sidebar-logo-text {
-            display: none;
-        }
-        .sidebar {
-            width: 16rem;
-            min-width: 16rem;
-            max-width: 16rem;
-            flex-shrink: 0;
-        }
-        .sidebar-collapsed .sidebar {
-            width: 5rem;
-            min-width: 5rem;
-            max-width: 5rem;
-        }
-        .sidebar-collapsed .sidebar-profile-info {
-            display: none;
-        }
-        .sidebar-collapsed .sidebar-profile-picture {
-            display: none;
-        }
-        /* Add styles for expanded sidebar */
-        .sidebar-expanded .sidebar-profile-picture {
-            display: block;
-        }
-        .sidebar-expanded .sidebar-profile-info {
-            display: block;
-        }
-        main {
-            flex: 1;
-            position: relative;
-            z-index: 10;
-        }
-        .sidebar-collapsed main {
-            margin-left: 5rem !important;
-        }
-        .sidebar-expanded main {
-            margin-left: 16rem !important;
-        }
-        .main-content {
-            padding-left: 0;
-        }
-        /* Restore navbar original offset without affecting main content */
-        .sidebar-collapsed header {
-            margin-left: 2rem;
-        }
-        .sidebar-expanded header {
-            margin-left: 2rem !important;
-        }
-        .sidebar-collapsed .sidebar-toggle-icon-open {
-            display: none;
-        }
-        .sidebar-collapsed .sidebar-toggle-icon-closed {
-            display: block;
-        }
-        .sidebar-toggle-icon-closed {
-            display: none;
-        }
-        .sidebar-collapsed .sidebar-nav-link {
-            justify-content: center;
-        }
-        .sidebar-collapsed .sidebar-toggle-container {
-            justify-content: center;
-        }
-        .sidebar-collapsed .profile-container {
-            justify-content: center;
-        }
-        .sidebar {
-            width: 16rem;
-            min-width: 16rem;
-            max-width: 16rem;
-            flex-shrink: 0;
-        }
-        .sidebar-collapsed .sidebar {
-            width: 5rem;
-            min-width: 5rem;
-            max-width: 5rem;
-        }
-        .sidebar-collapsed .sidebar-profile-info {
-            display: none;
-        }
-        .sidebar-collapsed .sidebar-profile-picture {
-            display: none;
-        }
+        .sched-myevents { border-color: #e2e8f0; }
+        .dark .sched-myevents { border-color: #334155; }
+        #mainCalendarGrid .event-bar { font-size: 11px !important; padding: 1px 6px; }
 
-        .page-animate,
-        .page-animate-delay-1,
-        .page-animate-delay-2,
-        .header-animate,
-        .content-animate {
-            opacity: 1 !important;
-            animation: none !important;
-        }
+        /* Create/Edit schedule modal */
+        #createModalCard .sched-label { display:block; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#64748b; margin-bottom:6px; }
+        #createModalCard .sched-input { display:block; width:100%; min-width:0; background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; font-size:14px; color:#334155; outline:none; }
+        #createModalCard .sched-title { font-size:16px; font-weight:500; padding:10px 12px; }
+        #createModalCard .sched-invalid { border-color:#ef4444 !important; box-shadow:0 0 0 1px #ef4444 !important; }
+        #createModalCard select.sched-input { padding-right:32px; }
+        #createModalCard .sched-input:focus { border-color: var(--color-primary, #3b82f6); box-shadow: 0 0 0 1px var(--color-primary, #3b82f6); }
+        #createModalCard .sched-time-row { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; }
+        #createModalCard .sched-extra-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; }
+        #createModalCard .sched-attach { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+        #createModalCard .sched-attach:hover, #createModalCard .sched-attach.border-primary { border-color:#3b82f6; color:#3b82f6; }
+        #createModalCard .sched-type-group { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:4px; background:#f1f5f9; border-radius:10px; }
+        #createModalCard .event-type-tag { display:flex; align-items:center; justify-content:center; gap:6px; padding:8px 6px; border-radius:7px; font-size:13px; font-weight:500; color:#475569; cursor:pointer; transition:background .15s,color .15s,box-shadow .15s; }
+        #createModalCard .event-type-tag .material-symbols-outlined { font-size:18px; }
+        #createModalCard .event-type-tag:hover { color:#0f172a; }
+        #createModalCard .event-type-tag.active { background:#fff; color:#2563eb; font-weight:600; box-shadow:0 1px 3px rgba(15,23,42,.12); }
+        .dark #createModalCard .sched-label { color:#94a3b8; }
+        .dark #createModalCard .sched-input { background-color:rgba(30,41,59,.5); border-color:#334155; color:#e2e8f0; }
+        .dark #createModalCard .sched-type-group { background:rgba(30,41,59,.7); }
+        .dark #createModalCard .event-type-tag { color:#94a3b8; }
+        .dark #createModalCard .event-type-tag:hover { color:#e2e8f0; }
+        .dark #createModalCard .event-type-tag.active { background:#0f172a; color:#60a5fa; }
         /* Draggable modal helpers */
         #createModal.dragging { align-items: flex-start; justify-content: flex-start; }
         #createModalHeader { cursor: move; }
         .dragging * { user-select: none; }
 
-        /* Create Event Modal - ensure dark mode styling (override forms plugin and any white backgrounds) */
-        .dark #createModalCard {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-        }
-        .dark #createModalCard .flex-1.overflow-y-auto {
-            background-color: transparent;
-        }
-        .dark #createModalHeader {
-            border-color: #334155 !important;
-        }
-        .dark #createModalCard > div:last-child {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-        }
-        /* Override @tailwindcss/forms white backgrounds on inputs inside create modal */
+        /* Create Event Modal - dark mode (override forms plugin white backgrounds) */
         .dark #createModalCard input[type="text"],
         .dark #createModalCard select,
         .dark #createModalCard textarea {
@@ -220,21 +122,16 @@ try {
             color: #e2e8f0 !important;
         }
         .dark #createModalCard input::placeholder,
-        .dark #createModalCard textarea::placeholder {
-            color: #94a3b8 !important;
-        }
+        .dark #createModalCard textarea::placeholder { color: #94a3b8 !important; }
 
-        /* Time Picker Modal - center on screen and ensure dark mode styling */
+        /* Time Picker Modal - centred */
         #timePickerModal {
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
-            left: 0 !important;
-            right: 0 !important;
-            top: 0 !important;
-            bottom: 0 !important;
+            inset: 0 !important;
         }
-        /* When Upcoming Event modal is open: only show that modal - hide everything else that could overlap */
+        /* While the Upcoming Event modal is open, hide the other overlays */
         body.attendance-modal-open #timePickerModal,
         body.attendance-modal-open #datePickerModal,
         body.attendance-modal-open #createModal,
@@ -244,22 +141,8 @@ try {
             pointer-events: none !important;
             opacity: 0 !important;
         }
-        /* Ensure attendance modal content is isolated and only shows: event icon, title, subtitle, date/time, question, No, Yes */
-        #eventAttendanceModal #attendanceModalContent,
-        #eventAttendanceModal .p-6 {
-            overflow: hidden !important;
-        }
-        #eventAttendanceModal #attendanceModalButtons {
-            flex-wrap: nowrap !important;
-        }
-        #timePickerModal > div {
-            margin-left: auto !important;
-            margin-right: auto !important;
-        }
-        .dark #timePickerModal > div {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-        }
+        #eventAttendanceModal #attendanceModalButtons { flex-wrap: nowrap !important; }
+        #timePickerModal > div { margin-left: auto !important; margin-right: auto !important; }
         .dark #timePickerModal input#timeInput,
         .dark #timePickerModal select {
             background-color: rgba(30, 41, 59, 0.5) !important;
@@ -271,323 +154,75 @@ try {
             text-align-last: center;
             appearance: none !important;
             -webkit-appearance: none !important;
-            -moz-appearance: none !important;
             background-image: none !important;
-            background-position: unset !important;
-            background-repeat: unset !important;
-            background-size: unset !important;
         }
-        
-
-        /* Custom scrollbar styling for all elements */
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
-        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; }
-
-        /* Firefox scrollbar styling */
-        html {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-
-        /* Dark mode Firefox scrollbar */
-        .dark * {
-            scrollbar-color: #475569 #1e293b;
-        }
-
-        .dark html {
-            scrollbar-color: #475569 #1e293b;
-        }
-
-        /* WebKit scrollbar styling (Chrome, Safari, Edge) */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-            transition: background-color 0.2s ease;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        ::-webkit-scrollbar-corner {
-            background: #f1f5f9;
-        }
-
-        /* Dark mode WebKit scrollbar styling */
-        .dark ::-webkit-scrollbar-track {
-            background: #1e293b;
-        }
-
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
-
-        .dark ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
-
-        .dark ::-webkit-scrollbar-corner {
-            background: #1e293b;
-        }
-
-        /* Fix for active sidebar link in dark mode - ensure dark gradient overrides light gradient */
-        .dark .sidebar-nav-link.bg-gradient-to-r {
-            background-image: linear-gradient(to right, rgba(88, 28, 135, 0.4), rgba(67, 56, 202, 0.4)) !important;
-        }
-  </style>
+</style>
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
-<div class="flex h-screen sidebar-collapsed" id="app-container">
-<aside class="sidebar bg-card-light dark:bg-card-dark border-r border-border-light dark:border-border-dark flex flex-col fixed h-full z-50 transition-all duration-300">
-<div class="flex items-center justify-start px-4 h-20 border-b border-border-light dark:border-border-dark flex-shrink-0">
-<div class="flex items-center gap-3 overflow-hidden">
-<img alt="CPU LILAC Logo" class="h-11 w-11 flex-shrink-0" src="./api/get-logo.php?v=1" width="44" height="44" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'; console.error('Logo failed to load:', this.src);"/>
-<div class="h-11 w-11 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0" style="display: none;" id="logo-fallback">CPU</div>
-<h1 class="text-xl font-bold text-text-light dark:text-text-dark sidebar-logo-text whitespace-nowrap">LILAC</h1>
-</div>
-</div>
-<nav class="flex-1 px-4 py-6 space-y-2">
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="dashboard.php" title="Dashboard">
-<span class="material-symbols-outlined flex-shrink-0">dashboard</span>
-<span class="sidebar-text whitespace-nowrap">Dashboard</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards-hub.php" title="ICONS 2025 Hub">
-<span class="material-symbols-outlined flex-shrink-0">military_tech</span>
-<span class="sidebar-text whitespace-nowrap">ICONS 2025</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards.php" title="Awards Progress">
-<span class="material-symbols-outlined flex-shrink-0">emoji_events</span>
-<span class="sidebar-text whitespace-nowrap">Awards Progress</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mobility-programs.php" title="Mobility Programs">
-<span class="material-symbols-outlined flex-shrink-0">map</span>
-<span class="sidebar-text whitespace-nowrap">Mobility Programs</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="events-activities.php" title="Events & Activities">
-<span class="material-symbols-outlined flex-shrink-0">event</span>
-<span class="sidebar-text whitespace-nowrap">Events &amp; Activities</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/40 dark:to-indigo-900/40 text-purple-600 dark:text-purple-400 font-semibold sidebar-nav-link border border-purple-200 dark:border-purple-800 shadow-sm" href="scheduler.php" title="Scheduler">
-<span class="material-symbols-outlined filled flex-shrink-0">calendar_today</span>
-<span class="sidebar-text whitespace-nowrap">Scheduler</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mou-moa.php" title="MOUs & MOAs">
-<span class="material-symbols-outlined flex-shrink-0">handshake</span>
-<span class="sidebar-text whitespace-nowrap">MOUs &amp; MOAs</span>
-</a>
-
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="documents.php" title="Documents">
-<span class="material-symbols-outlined flex-shrink-0">description</span>
-<span class="sidebar-text whitespace-nowrap">Documents</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="forms.php" title="Forms">
-<span class="material-symbols-outlined flex-shrink-0">edit_note</span>
-<span class="sidebar-text whitespace-nowrap">Forms</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="trash.php" title="Trash">
-<span class="material-symbols-outlined flex-shrink-0">delete</span>
-<span class="sidebar-text whitespace-nowrap">Trash</span>
-</a>
-</nav>
-<div class="px-4 py-4 border-t border-border-light dark:border-border-dark flex-shrink-0">
-<div class="flex items-center justify-between profile-container overflow-hidden">
-<div class="flex items-center gap-3 overflow-hidden">
-<div class="w-10 h-10 rounded-full bg-cover bg-center sidebar-profile-picture flex-shrink-0" style='background-image: url("<?php echo !empty($user['profile_picture']) ? htmlspecialchars($user['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuC23fvgOSZIK6K5vguUgvVeU1XYFfp1LB3d4zICMvW6bispRl-eHHfnOtSsvRU3MgvmOpSYMCZhcSBIksvjlEHtkGMxuCFsQkuT0suo2-O9n3py7mlzFFETXCOIfvLVGGUj1aaG8ENOeDXXy_ifek2uG3R3--ghDflKvuAm9vrceoK8doav0lNYVbLz1bnWy6REWcrCPuPZZ8upfPqShoQpSDjICl16zMEcRuHzjt05z9cFITLKPdZTfMF-1dLK-klh8UhjeDeE4Q7p'; ?>");'></div>
-<div class="sidebar-profile-info overflow-hidden">
-<p class="font-semibold text-text-light dark:text-text-dark truncate"><?php echo htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] : $user['username']); ?></p>
-<div class="flex gap-3">
-<a class="text-sm text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap" href="profile.php">Profile</a>
-<span class="text-sm text-gray-400">|</span>
-<a class="text-sm text-red-600 dark:text-red-400 hover:underline whitespace-nowrap" href="logout.php">Logout</a>
-</div>
-</div>
-</div>
-<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-background-dark transition-colors flex-shrink-0" id="sidebar-toggle">
-<span class="material-symbols-outlined sidebar-toggle-icon-open">chevron_left</span>
-<span class="material-symbols-outlined sidebar-toggle-icon-closed hidden">chevron_right</span>
-</button>
-</div>
-</div>
-</aside>
-<main class="flex-1 overflow-y-auto transition-all duration-300 ml-64" id="main-content">
-<header class="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm z-30 px-0 lg:px-2 py-4 border-b border-border-light dark:border-border-dark flex justify-between items-center h-20 overflow-visible header-animate">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-white">calendar_today</span>
-</div>
-<div>
-<h1 class="text-2xl font-bold text-text-light dark:text-text-dark">Scheduler</h1>
-<p class="text-sm text-text-muted-light dark:text-text-muted-dark">Manage and view scheduled events and important dates</p>
-</div>
-</div>
-<div class="flex items-center gap-2">
-					<div class="relative z-[9999]">
-                        <button id="notificationBtn" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200 relative">
-                            <span class="material-symbols-outlined">notifications</span>
-                            <span id="notificationBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-                        </button>
-                        <div id="notificationDropdown" class="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-background-dark rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-[9999] hidden flex flex-col max-h-96">
-                            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-                                <div class="flex items-center justify-between">
-                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
-                                    <a href="#" id="markAllReadBtn" class="text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                                        Mark all read
-                                    </a>
-                                </div>
-                            </div>
-                            
-                            <!-- Scrollable list area -->
-                            <div id="notificationList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700">
-                                <!-- Notifications will be populated here -->
-                            </div>
-                            <div id="noNotifications" class="p-6 text-center text-gray-500 dark:text-gray-400 flex-shrink-0">
-                                <span class="material-symbols-outlined text-4xl mb-2 block">notifications_off</span>
-                                <p>No notifications</p>
-                            </div>
-                            
-                            <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
-                                <button type="button" id="viewAllNotifications" class="w-full text-center text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                                    View all notifications
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200" id="theme-toggle">
-<span class="material-symbols-outlined dark:hidden">light_mode</span>
-<span class="material-symbols-outlined hidden dark:inline">dark_mode</span>
-</button>
-</div>
-</header>
-<div class="p-2 content-animate">
-<div class="max-w-none">
-<!-- Preserve existing schedulerTest main content below -->
-<div class="flex-1 flex p-3 space-x-2">
-<div class="w-56 flex-shrink-0 flex flex-col space-y-4">
-<button class="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors mt-4" onclick="openCreateModal()">
+<body class="lilac-app">
+<?php
+$pageTitle = 'Scheduler';
+$pageSubtitle = 'Manage and view scheduled events and important dates';
+$pageIcon = 'calendar_month';
+$pageIconBg = 'linear-gradient(135deg, #0ea5e9, #2563eb)';
+include __DIR__ . '/includes/app-shell-start.php';
+?>
+<div class="p-6 lg:p-8">
+<div class="sched-layout flex flex-col xl:flex-row gap-6">
+<div class="sched-aside w-full flex-shrink-0 flex flex-col gap-4 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm p-4">
+<button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-lg shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2" onclick="startNewEvent()">
 <span class="material-symbols-outlined text-base">add</span>
 <span>Create</span>
 </button>
-<div class="p-2">
-<div class="flex items-center justify-between mb-1">
-<h3 id="sidebarMonthDisplay" class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark">October 2025</h3>
-<div class="flex items-center space-x-1">
-<button id="sidebarPrevBtn" class="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-200 flex items-center justify-center">
-<span class="material-symbols-outlined text-xs text-gray-600 dark:text-gray-400 hover:text-white dark:hover:text-gray-800">chevron_left</span>
+<div class="sched-aside-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<div class="flex items-center justify-between mb-2">
+<h3 id="sidebarMonthDisplay" class="text-sm font-semibold text-text-light dark:text-text-dark"></h3>
+<div class="flex items-center gap-1">
+<button type="button" id="sidebarPrevBtn" class="w-7 h-7 rounded-full flex items-center justify-center text-text-muted-light dark:text-text-muted-dark hover:bg-gray-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-label="Previous month">
+<span class="material-symbols-outlined text-lg">chevron_left</span>
 </button>
-<button id="sidebarNextBtn" class="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-200 flex items-center justify-center">
-<span class="material-symbols-outlined text-xs text-gray-600 dark:text-gray-400 hover:text-white dark:hover:text-gray-800">chevron_right</span>
+<button type="button" id="sidebarNextBtn" class="w-7 h-7 rounded-full flex items-center justify-center text-text-muted-light dark:text-text-muted-dark hover:bg-gray-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-label="Next month">
+<span class="material-symbols-outlined text-lg">chevron_right</span>
 </button>
 </div>
 </div>
-<div class="grid grid-cols-7 gap-1 text-center text-xs text-gray-600 dark:text-gray-400 mb-1">
-<span>S</span>
-<span>M</span>
-<span>T</span>
-<span>W</span>
-<span>T</span>
-<span>F</span>
-<span>S</span>
+<div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-text-muted-light dark:text-text-muted-dark mb-1">
+<span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
 </div>
-<div id="sidebarCalendarGrid" class="grid grid-cols-7">
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">28</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">29</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-blue-600 dark:text-blue-400 font-semibold hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">30</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">
-<span class="bg-blue-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-semibold">1</span>
+<div id="sidebarCalendarGrid" class="grid grid-cols-7 text-text-light dark:text-text-dark"></div>
 </div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">2</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">3</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">4</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">5</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">6</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">7</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">
-<span class="bg-blue-100 text-blue-600 rounded-full w-5 h-5 flex items-center justify-center text-xs">8</span>
-</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">9</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">10</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">11</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">12</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">13</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">14</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">15</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">16</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">17</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">18</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">19</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">20</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">21</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">22</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">23</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">24</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">25</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">26</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">27</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">28</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">29</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">30</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">31</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">1</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">2</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">3</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">4</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">5</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">6</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">7</div>
-<div class="h-8 p-1 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer">8</div>
-</div>
-<div class="mt-4 pt-4 border-t border-border-light dark:border-border-dark">
-<div class="flex items-center justify-between">
-                 <h4 class="font-medium text-text-muted-light dark:text-text-muted-dark">My Events</h4>
-</div>
-<div id="myEventsList" class="mt-2 space-y-2 text-sm"></div>
+<div class="sched-myevents min-w-0">
+<h4 class="text-sm font-semibold text-text-light dark:text-text-dark">My Events</h4>
+<div id="myEventsList" class="mt-2 space-y-1 text-sm max-h-80 overflow-y-auto"></div>
 </div>
 </div>
 </div>
-<div class="flex-1 bg-card-light dark:bg-card-dark p-6 rounded-lg shadow">
-<div class="flex items-center justify-between mb-6">
-<div class="flex items-center space-x-4">
-<span class="material-symbols-outlined text-muted-light dark:text-muted-dark">calendar_month</span>
-<div class="flex items-center space-x-1">
-<button id="mainPrevBtn" class="p-1 rounded-md hover:bg-background-light dark:hover:bg-card-dark text-muted-light dark:text-muted-dark">
+<div class="flex-1 min-w-0 w-full bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm p-4 sm:p-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-2 min-w-0">
+<div class="flex items-center gap-1">
+<button type="button" id="mainPrevBtn" class="w-7 h-7 rounded-full flex items-center justify-center text-text-muted-light dark:text-text-muted-dark hover:bg-gray-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-label="Previous month">
 <span class="material-symbols-outlined">chevron_left</span>
 </button>
-<button id="mainNextBtn" class="p-1 rounded-md hover:bg-background-light dark:hover:bg-card-dark text-muted-light dark:text-muted-dark">
+<button type="button" id="mainNextBtn" class="w-7 h-7 rounded-full flex items-center justify-center text-text-muted-light dark:text-text-muted-dark hover:bg-gray-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-label="Next month">
 <span class="material-symbols-outlined">chevron_right</span>
 </button>
 </div>
-<h3 id="mainMonthDisplay" class="text-xl font-medium text-text-light dark:text-text-dark">October 2025</h3>
+<h3 id="mainMonthDisplay" class="text-lg sm:text-xl font-semibold text-text-light dark:text-text-dark truncate"></h3>
 </div>
-<div class="flex items-center space-x-4">
-<button id="todayBtn" class="px-4 py-1.5 rounded-full border border-border-light bg-card-light text-text-light text-sm font-medium hover:bg-gray-50 dark:bg-background-dark/50 dark:text-text-dark dark:border-border-dark dark:hover:bg-card-dark">Today</button>
+<div class="flex items-center gap-2">
+<button type="button" id="todayBtn" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-sm font-medium text-text-light dark:text-text-dark hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">Today</button>
 <div class="relative">
-<button id="viewBtn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-text-light bg-card-light border border-border-light rounded-full hover:bg-gray-50 dark:bg-background-dark/50 dark:text-text-dark dark:border-border-dark dark:hover:bg-card-dark">
+<button type="button" id="viewBtn" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-sm font-medium text-text-light dark:text-text-dark hover:bg-gray-50 dark:hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-haspopup="true">
 <span id="viewBtnLabel">Month</span>
 <span class="material-symbols-outlined text-base">expand_more</span>
 </button>
-<div id="viewDropdown" class="absolute right-0 mt-2 w-40 bg-card-light dark:bg-background-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50 hidden overflow-hidden">
-<button data-view="Month" class="w-full text-left px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-gray-800">Month</button>
-<button data-view="Week" class="w-full text-left px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-gray-800">Week</button>
-<button data-view="Day" class="w-full text-left px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-gray-800">Day</button>
+<div id="viewDropdown" class="absolute right-0 mt-2 w-36 bg-card-light dark:bg-card-dark rounded-lg shadow-lg border border-border-light dark:border-border-dark z-50 hidden overflow-hidden py-1">
+<button type="button" data-view="Month" class="w-full text-left px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-white/5">Month</button>
+<button type="button" data-view="Week" class="w-full text-left px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-white/5">Week</button>
+<button type="button" data-view="Day" class="w-full text-left px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-white/5">Day</button>
 </div>
 </div>
-
 </div>
 </div>
 <!-- Main Calendar Grid - Dynamically Generated -->
@@ -611,24 +246,26 @@ try {
         <div></div>
     </div>
     <!-- Full-width divider line under the timezone label -->
-    <div class="h-px bg-gray-200"></div>
+    <div class="h-px bg-gray-200 dark:bg-gray-700"></div>
     <!-- 24h grid -->
     <div id="dayHoursGrid" class="grid grid-cols-[80px_1fr]"></div>
     
 </div>
 
 <!-- Week Calendar Container (hidden by default) -->
-<div id="weekCalendarContainer" class="hidden border border-border-light dark:border-border-dark rounded-lg overflow-hidden">
+<div id="weekCalendarContainer" class="hidden border border-border-light dark:border-border-dark rounded-lg overflow-x-auto">
+    <div class="min-w-[640px]">
     <div class="bg-card-light dark:bg-card-dark">
         <div id="weekHeader" class="grid" style="grid-template-columns: 80px repeat(7, 1fr);"></div>
     </div>
     <div class="h-px bg-gray-200 dark:bg-gray-700"></div>
     <div id="weekGrid" class="grid" style="grid-template-columns: 80px repeat(7, 1fr);"></div>
+    </div>
 </div>
-
-<script>
-// Event Details Modal (inserted outside other modals so it can open independently)
-</script>
+</div>
+</div>
+</div>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
 
 <!-- Event Details Modal -->
 <div id="eventDetailModal" class="fixed inset-0 bg-black/30 hidden items-center justify-center z-[9999] flex">
@@ -693,9 +330,6 @@ try {
     </div>
 </div>
 
-<script>
-// Context menu for calendar events
-</script>
 
 <!-- Event Attendance Confirmation Modal -->
 <div id="eventAttendanceModal" class="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-[10002] hidden">
@@ -799,11 +433,11 @@ try {
 
 <!-- Event Context Menu -->
 <div id="eventContextMenu" class="fixed z-[10000] hidden bg-white dark:bg-card-dark rounded-xl shadow-xl border border-gray-200 dark:border-border-dark w-56 select-none overflow-hidden">
-    <button id="ctxDelete" class="w-full text-left px-2 py-1.5 flex items-center gap-2 hover:bg-gray-100 bg-gray-50 rounded-t-xl">
-        <span class="material-symbols-outlined text-gray-600">delete</span>
-        <span class="text-gray-800">Delete</span>
+    <button type="button" id="ctxDelete" class="w-full text-left px-3 py-2 flex items-center gap-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-t-xl">
+        <span class="material-symbols-outlined text-[20px]">delete</span>
+        <span class="text-sm font-medium">Delete</span>
     </button>
-    <div class="h-px bg-gray-200"></div>
+    <div class="h-px bg-gray-200 dark:bg-gray-700"></div>
     <div class="px-2 py-1.5 rounded-b-xl">
         <div class="grid grid-cols-6 gap-2">
             <button class="w-5 h-5 rounded-full bg-red-500 cursor-pointer" data-color-choice="bg-red-500" title="Tomato"></button>
@@ -824,168 +458,6 @@ try {
 
 <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const themeToggle = document.getElementById('theme-toggle');
-            const sidebarToggle = document.getElementById('sidebar-toggle');
-            const appContainer = document.getElementById('app-container');
-            const sidebar = document.querySelector('.sidebar');
-            const mainContent = document.querySelector('main');
-            const sidebarLogoText = document.querySelector('.sidebar-logo-text');
-            const sidebarTexts = document.querySelectorAll('.sidebar-text');
-            const sidebarProfileInfo = document.querySelector('.sidebar-profile-info');
-            const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-            const openIcon = document.querySelector('.sidebar-toggle-icon-open');
-            const closedIcon = document.querySelector('.sidebar-toggle-icon-closed');
-            const navLinks = document.querySelectorAll('.sidebar-nav-link');
-            const profileContainer = document.querySelector('.profile-container');
-            const toggleContainer = document.querySelector('.sidebar-toggle-container');
-            
-            // Initialize sidebar from saved state (shared with other pages)
-            const initSidebarState = () => {
-                const savedState = localStorage.getItem('sidebarCollapsed');
-                const isCollapsed = savedState !== 'false'; // default collapsed
-                const mainContent = document.getElementById('main-content');
-                
-                if (!isCollapsed) {
-                    // Expanded state
-                    appContainer.classList.remove('sidebar-collapsed');
-                    appContainer.classList.add('sidebar-expanded');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                    if (openIcon) {
-                        openIcon.classList.remove('hidden');
-                        openIcon.classList.add('block');
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.add('hidden');
-                        closedIcon.classList.remove('block');
-                    }
-                    navLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (toggleContainer) toggleContainer.classList.remove('justify-center');
-                } else {
-                    // Collapsed state
-                    appContainer.classList.add('sidebar-collapsed');
-                    appContainer.classList.remove('sidebar-expanded');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    }
-                    if (sidebarLogoText) sidebarLogoText.classList.add('hidden');
-                    sidebarTexts.forEach(text => text.classList.add('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.add('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.add('hidden');
-                    if (openIcon) {
-                        openIcon.classList.add('hidden');
-                        openIcon.classList.remove('block');
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.remove('hidden');
-                        closedIcon.classList.add('block');
-                    }
-                    navLinks.forEach(link => link.classList.add('justify-center'));
-                    if (profileContainer) profileContainer.classList.add('justify-center');
-                    if (toggleContainer) toggleContainer.classList.add('justify-center');
-                }
-            };
-            initSidebarState();
-            
-            // Function to toggle sidebar and persist state
-            const toggleSidebar = () => {
-                const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
-                const mainContent = document.getElementById('main-content');
-                
-                if (isCollapsed) {
-                    // Expand sidebar
-                    appContainer.classList.remove('sidebar-collapsed');
-                    appContainer.classList.add('sidebar-expanded');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                    if (openIcon) {
-                        openIcon.classList.remove('hidden');
-                        openIcon.classList.add('block');
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.add('hidden');
-                        closedIcon.classList.remove('block');
-                    }
-                    navLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (toggleContainer) toggleContainer.classList.remove('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'false');
-                } else {
-                    // Collapse sidebar
-                    appContainer.classList.add('sidebar-collapsed');
-                    appContainer.classList.remove('sidebar-expanded');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    }
-                    if (sidebarLogoText) sidebarLogoText.classList.add('hidden');
-                    sidebarTexts.forEach(text => text.classList.add('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.add('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.add('hidden');
-                    if (openIcon) {
-                        openIcon.classList.add('hidden');
-                        openIcon.classList.remove('block');
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.remove('hidden');
-                        closedIcon.classList.add('block');
-                    }
-                    navLinks.forEach(link => link.classList.add('justify-center'));
-                    if (profileContainer) profileContainer.classList.add('justify-center');
-                    if (toggleContainer) toggleContainer.classList.add('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'true');
-                }
-                
-                // Force a reflow to ensure layout updates properly
-                void appContainer.offsetHeight;
-            };
-            
-            if (sidebarToggle) {
-                sidebarToggle.addEventListener('click', toggleSidebar);
-            }
-            
-            // Function to toggle dark mode
-            const toggleDarkMode = (enable) => {
-                if (enable) {
-                    document.documentElement.classList.add('dark');
-                    localStorage.setItem('theme', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    localStorage.setItem('theme', 'light');
-                }
-                // Force a re-render to ensure all elements update
-                document.body.offsetHeight;
-            };
-            
-            // Check for saved theme in localStorage
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                toggleDarkMode(true);
-            } else {
-                toggleDarkMode(false);
-            }
-            
-            // Event listener for theme toggle button
-            themeToggle.addEventListener('click', () => {
-                const isCurrentlyDark = document.documentElement.classList.contains('dark');
-                toggleDarkMode(!isCurrentlyDark);
-            });
-
             // Location Autocomplete for Scheduler
             let schedulerAutocompleteService = null;
             const schedulerLocationInput = document.getElementById('locationInput');
@@ -1037,7 +509,6 @@ try {
                     return;
                 }
 
-                console.log('Searching for:', query); // Debug log
                 
                 // Always show fallback suggestions first for immediate response
                 showSchedulerFallbackSuggestions(query);
@@ -1081,7 +552,6 @@ try {
                                 }
                                 // If no Iloilo predictions, keep fallback suggestions
                             } else {
-                                console.log('Places API status:', status);
                                 // Keep fallback suggestions if API fails
                             }
                         });
@@ -1089,7 +559,6 @@ try {
 
                 } catch (error) {
                     // Silently fail - fallback suggestions are already shown
-                    console.log('Scheduler Places API unavailable, using fallback suggestions');
                 }
             };
 
@@ -1098,13 +567,13 @@ try {
                 
                 predictions.slice(0, 5).forEach((prediction, index) => {
                     const suggestionItem = document.createElement('div');
-                    suggestionItem.className = 'flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors select-none';
+                    suggestionItem.className = 'flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 cursor-pointer transition-colors select-none';
                     suggestionItem.style.pointerEvents = 'auto';
                     suggestionItem.innerHTML = `
                         <span class="material-symbols-outlined text-gray-500 text-sm">place</span>
                         <div class="flex-1">
-                            <p class="text-sm font-medium text-gray-900">${prediction.structured_formatting.main_text}</p>
-                            <p class="text-xs text-gray-500">${prediction.structured_formatting.secondary_text}</p>
+                            <p class="text-sm font-medium text-text-light dark:text-text-dark">${escapeHtml(prediction.structured_formatting.main_text)}</p>
+                            <p class="text-xs text-text-muted-light dark:text-text-muted-dark">${escapeHtml(prediction.structured_formatting.secondary_text || '')}</p>
                         </div>
                     `;
                     
@@ -1131,7 +600,6 @@ try {
             };
 
             const showSchedulerFallbackSuggestions = (query) => {
-                console.log('Showing ILOILO-ONLY fallback suggestions for:', query); // Debug log
                 
                 // STRICT ILOILO-ONLY LOCATIONS - No other provinces or cities
                 const commonLocations = [
@@ -1196,18 +664,17 @@ try {
                     location.toLowerCase().includes(query.toLowerCase())
                 );
 
-                console.log('Filtered results:', filtered.length, 'for query:', query); // Debug log
 
                 if (filtered.length > 0) {
                     schedulerSuggestionsList.innerHTML = '';
                     filtered.slice(0, 8).forEach(location => {
                         const suggestionItem = document.createElement('div');
-                        suggestionItem.className = 'flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors select-none';
+                        suggestionItem.className = 'flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 cursor-pointer transition-colors select-none';
                         suggestionItem.style.pointerEvents = 'auto';
                         suggestionItem.innerHTML = `
                             <span class="material-symbols-outlined text-gray-500 text-sm">place</span>
                             <div class="flex-1">
-                                <p class="text-sm font-medium text-gray-900">${location}</p>
+                                <p class="text-sm font-medium text-text-light dark:text-text-dark">${escapeHtml(location)}</p>
                                 <p class="text-xs text-gray-500">Suggested location</p>
                             </div>
                         `;
@@ -1299,230 +766,108 @@ try {
  </script>
  
 <!-- Create Event Modal -->
-<div id="createModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden" style="background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px);">
+<div id="createModal" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 hidden" style="background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px);">
     <div id="createModalCard" class="bg-card-light dark:bg-card-dark w-full max-w-md rounded-xl shadow-2xl overflow-hidden border border-border-light dark:border-border-dark flex flex-col max-h-[85vh]">
-        <!-- Modal Header -->
-        <div id="createModalHeader" class="flex items-center justify-between px-4 py-3 border-b border-border-light dark:border-border-dark">
-            <div class="flex-1">
-                <input autofocus="" class="w-full text-xl font-semibold bg-transparent border-0 border-none focus:ring-0 focus:outline-none focus:border-0 text-text-light dark:text-text-dark placeholder-slate-400 dark:placeholder-slate-500 px-0 outline-none" placeholder="Add title" type="text" id="eventTitle" name="eventTitle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="border: none !important; outline: none !important; box-shadow: none !important;"/>
-            </div>
-            <button onclick="closeCreateModal(); return false;" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-400 transition-colors cursor-pointer" data-no-drag type="button">
+        <!-- Header: title -->
+        <div id="createModalHeader" class="flex items-center gap-2 px-5 pt-4 pb-3 border-b border-border-light dark:border-border-dark">
+            <h2 id="createModalHeading" class="flex-1 min-w-0 text-lg font-semibold text-text-light dark:text-text-dark">New schedule</h2>
+            <button onclick="closeCreateModal(); return false;" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-400 transition-colors cursor-pointer" data-no-drag type="button" aria-label="Close">
                 <span class="material-symbols-outlined text-lg">close</span>
             </button>
         </div>
-        
-        <!-- Modal Content -->
-        <div class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
-            <!-- Date and Time Section -->
-            <section class="space-y-3">
-                <div class="flex items-start space-x-3">
-                    <span class="material-symbols-outlined text-slate-400 mt-1 text-lg">schedule</span>
-                    <div class="flex-1 space-y-2">
-                        <div class="grid grid-cols-1 gap-2">
-                            <input type="text" id="eventDateInput" placeholder="00/00/0000" class="w-full bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer" readonly onclick="toggleTimePicker('date'); this.blur(); return false;" onfocus="toggleTimePicker('date'); this.blur(); return false;"/>
-                            <input type="hidden" id="eventDateIso" />
-                            <div class="flex items-center space-x-2">
-                                <input type="text" id="startTimeInput" readonly class="flex-1 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer text-slate-700 dark:text-slate-200" placeholder="Start time" onclick="toggleTimePicker('start'); return false;" onfocus="this.blur(); toggleTimePicker('start'); return false;"/>
-                                <span class="text-slate-400 text-xs font-medium">to</span>
-                                <input type="text" id="endTimeInput" readonly class="flex-1 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer text-slate-700 dark:text-slate-200" placeholder="End time" onclick="toggleTimePicker('end'); return false;" onfocus="this.blur(); toggleTimePicker('end'); return false;"/>
-                            </div>
-                        </div>
-                        <div class="relative">
-                            <select id="repeatSelect" class="w-full bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none text-slate-700 dark:text-slate-300" onchange="selectRepeatOption(this.value)">
-                                <option value="Does not repeat">Does not repeat</option>
-                                <option value="Daily">Daily</option>
-                                <option value="Weekly on Thursday">Weekly on Thursday</option>
-                                <option value="Monthly">Monthly</option>
-                                <option value="Custom...">Custom...</option>
-                            </select>
-                            <!-- Keep old repeat button and dropdown for compatibility -->
-                            <button onclick="toggleRepeatDropdown()" id="repeatButton" class="hidden">Doesn't repeat</button>
-                            <div id="repeatDropdown" class="hidden absolute top-full left-0 mt-2 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg shadow-lg z-10 min-w-48">
-                                <div class="py-1">
-                                    <div class="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" onclick="selectRepeatOption('Does not repeat')">Does not repeat</div>
-                                    <div class="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" onclick="selectRepeatOption('Daily')">Daily</div>
-                                    <div class="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" onclick="selectRepeatOption('Weekly on Wednesday')">Weekly on Wednesday</div>
-                                    <div class="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" onclick="selectRepeatOption('Monthly on the first Wednesday')">Monthly on the first Wednesday</div>
-                                    <div class="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" onclick="selectRepeatOption('Annually on October 1')">Annually on October 1</div>
-                                    <div class="px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" onclick="selectRepeatOption('Every weekday (Monday to Friday)')">Every weekday (Monday to Friday)</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+
+        <!-- Body -->
+        <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
+            <!-- Title -->
+            <div>
+                <label class="sched-label" for="eventTitle">Title</label>
+                <input type="text" id="eventTitle" name="eventTitle" class="sched-input sched-title" placeholder="e.g. Partner university meeting" autocomplete="off" spellcheck="false" oninput="this.classList.remove('sched-invalid')"/>
+            </div>
+
+            <!-- Type -->
+            <div>
+                <label class="sched-label">Type</label>
+                <div class="sched-type-group" role="radiogroup" aria-label="Schedule type">
+                    <button type="button" class="event-type-tag" data-type="Meeting" role="radio"><span class="material-symbols-outlined">groups</span>Meeting</button>
+                    <button type="button" class="event-type-tag" data-type="Conference" role="radio"><span class="material-symbols-outlined">co_present</span>Conference</button>
+                    <button type="button" class="event-type-tag active" data-type="Event" role="radio"><span class="material-symbols-outlined">event</span>Event</button>
                 </div>
-            </section>
-            
-            <!-- Location Section -->
-            <section class="flex items-center space-x-3">
-                <span class="material-symbols-outlined text-slate-400 text-lg">location_on</span>
-                <div class="flex-1 relative">
-                    <input type="text" id="locationInput" name="locationInput" placeholder="Add location or meeting link" class="w-full bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none placeholder-slate-400" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
-                    <div id="schedulerLocationSuggestions" class="hidden absolute top-full left-0 right-0 mt-1 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark shadow-lg max-h-48 overflow-y-auto z-50">
-                        <div id="schedulerSuggestionsList" class="p-2 space-y-1">
-                            <!-- Location suggestions will appear here -->
-                        </div>
-                    </div>
-                    <span id="locationText" class="hidden">Add location</span>
-                </div>
-            </section>
-            
-            <!-- Description Section -->
-            <section class="flex items-start space-x-3">
-                <span class="material-symbols-outlined text-slate-400 mt-1.5 text-lg">notes</span>
-                <div class="flex-1">
-                    <textarea id="descriptionInput" name="descriptionInput" class="w-full bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none text-slate-700 dark:text-slate-300 resize-none" placeholder="Add description" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-                    <span id="descriptionText" class="hidden">Add description or a Google Drive attachment</span>
-                </div>
-            </section>
-            
-            <!-- Event Type Section -->
-            <section class="flex items-center space-x-3">
-                <span class="material-symbols-outlined text-slate-400 text-lg">label</span>
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" class="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold border border-primary/20 event-type-tag active cursor-pointer" data-type="Event">Event</button>
-                    <button type="button" class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors event-type-tag cursor-pointer" data-type="Task">Task</button>
-                    <button type="button" class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors event-type-tag cursor-pointer" data-type="Meeting">Meeting</button>
-                </div>
-                <!-- Hidden select for compatibility with existing JavaScript -->
-                <select id="eventTypeSelect" class="hidden">
-                    <option value="Event" selected>Event</option>
-                    <option value="Task">Task</option>
+                <select id="eventTypeSelect" class="hidden" aria-hidden="true" tabindex="-1">
                     <option value="Meeting">Meeting</option>
+                    <option value="Conference">Conference</option>
+                    <option value="Event" selected>Event</option>
                 </select>
-            </section>
-            
-            <!-- Reminders and Attachments Section -->
-            <section class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                <!-- Reminders -->
-                <div class="flex items-center space-x-3">
-                    <span class="material-symbols-outlined text-slate-400 text-lg">notifications_active</span>
-                    <div class="flex-1 flex items-center space-x-2">
-                        <div class="flex-1 relative">
-                            <button id="reminderButton" class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 flex items-center justify-between cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" onclick="toggleReminderDropdown()">
-                                <span id="reminderText" class="text-xs text-slate-600 dark:text-slate-400">30 minutes before</span>
-                                <span class="material-symbols-outlined text-slate-400 text-sm">expand_more</span>
-                            </button>
-                            <!-- Reminder Dropdown -->
-                            <div id="reminderDropdown" class="hidden absolute top-full left-0 mt-2 bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-lg shadow-xl z-20 w-full max-h-80 overflow-y-auto">
-                                <div class="py-2">
-                                    <div class="px-4 py-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">Remind me</div>
-                                    
-                                    <!-- Time-based reminders -->
-                                    <div class="py-1">
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="At time of event" onclick="selectReminder('At time of event')">
-                                            <span>At time of event</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="5 minutes before" onclick="selectReminder('5 minutes before')">
-                                            <span>5 minutes before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="10 minutes before" onclick="selectReminder('10 minutes before')">
-                                            <span>10 minutes before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="15 minutes before" onclick="selectReminder('15 minutes before')">
-                                            <span>15 minutes before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="30 minutes before" onclick="selectReminder('30 minutes before')">
-                                            <span>30 minutes before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Hour-based reminders -->
-                                    <div class="py-1 border-t border-slate-100 dark:border-slate-800">
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="1 hour before" onclick="selectReminder('1 hour before')">
-                                            <span>1 hour before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="2 hours before" onclick="selectReminder('2 hours before')">
-                                            <span>2 hours before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Day-based reminders -->
-                                    <div class="py-1 border-t border-slate-100 dark:border-slate-800">
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="1 day before" onclick="selectReminder('1 day before')">
-                                            <span>1 day before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="2 days before" onclick="selectReminder('2 days before')">
-                                            <span>2 days before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="1 week before" onclick="selectReminder('1 week before')">
-                                            <span>1 week before</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-blue-600 dark:text-blue-400 text-base">check</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- None option -->
-                                    <div class="py-1 border-t border-slate-100 dark:border-slate-800">
-                                        <div class="px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer transition-colors flex items-center justify-between reminder-option" data-value="None" onclick="selectReminder('None')">
-                                            <span class="text-red-600 dark:text-red-400">None</span>
-                                            <span class="reminder-check hidden material-symbols-outlined text-red-600 dark:text-red-400 text-base">check</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <button type="button" id="reminderAddBtn" class="p-1.5 text-primary hover:bg-primary/5 rounded-full transition-colors cursor-pointer" onclick="event.stopPropagation(); toggleReminderDropdown();">
-                            <span class="material-symbols-outlined text-sm">add</span>
-                        </button>
+            </div>
+
+            <!-- When -->
+            <div>
+                <label class="sched-label" for="eventDateInput">When</label>
+                <input type="text" id="eventDateInput" placeholder="Pick a date" class="sched-input cursor-pointer" readonly onclick="toggleTimePicker('date'); this.blur(); return false;" onfocus="toggleTimePicker('date'); this.blur(); return false;"/>
+                <input type="hidden" id="eventDateIso" />
+                <div class="sched-time-row mt-2">
+                    <input type="text" id="startTimeInput" readonly class="sched-input cursor-pointer" placeholder="Start" onclick="toggleTimePicker('start'); return false;" onfocus="this.blur(); toggleTimePicker('start'); return false;"/>
+                    <span class="text-slate-400 text-xs">to</span>
+                    <input type="text" id="endTimeInput" readonly class="sched-input cursor-pointer" placeholder="End" onclick="toggleTimePicker('end'); return false;" onfocus="this.blur(); toggleTimePicker('end'); return false;"/>
+                </div>
+            </div>
+
+            <!-- Where -->
+            <div>
+                <label class="sched-label" for="locationInput">Where</label>
+                <div class="relative">
+                    <input type="text" id="locationInput" name="locationInput" placeholder="Room, venue or meeting link" class="sched-input" autocomplete="off" spellcheck="false"/>
+                    <div id="schedulerLocationSuggestions" class="hidden absolute top-full left-0 right-0 mt-1 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark shadow-lg max-h-48 overflow-y-auto z-50">
+                        <div id="schedulerSuggestionsList" class="p-2 space-y-1"></div>
                     </div>
                 </div>
-                
-                <!-- Attachments -->
-                <div class="flex items-start space-x-3">
-                    <span class="material-symbols-outlined text-slate-400 mt-1.5 text-lg">attach_file</span>
-                    <div class="flex-1">
-                        <!-- Hidden file input that is triggered by clicking the dropzone -->
-                        <input 
-                            id="eventAttachmentsInput" 
-                            type="file" 
-                            class="hidden" 
-                            multiple 
-                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                        />
-                        <div 
-                            id="attachmentsDropzone"
-                            class="flex items-center p-3 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50/50 dark:bg-slate-800/20 hover:border-primary/50 transition-colors cursor-pointer group"
-                            tabindex="0"
-                            role="button"
-                            aria-label="Add attachments"
-                        >
-                            <div class="w-7 h-7 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center mr-2 shadow-sm group-hover:text-primary transition-colors">
-                                <span class="material-symbols-outlined text-base">upload</span>
-                            </div>
-                            <div>
-                                <p class="text-xs font-medium">Add attachments</p>
-                                <p class="text-[10px] text-slate-400">PDF, JPG, DOCX (Max 10MB)</p>
-                            </div>
-                        </div>
-                        <!-- Selected attachments preview -->
-                        <div id="attachmentsList" class="mt-2 space-y-1 text-[10px] text-slate-600 dark:text-slate-300"></div>
+            </div>
+
+            <!-- Notes -->
+            <div>
+                <label class="sched-label" for="descriptionInput">Notes <span class="normal-case font-normal text-slate-400">(optional)</span></label>
+                <textarea id="descriptionInput" name="descriptionInput" class="sched-input resize-none" placeholder="Agenda, details, who's attending…" rows="2" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Reminder + attachments -->
+            <div class="sched-extra-row">
+                <div>
+                    <label class="sched-label" for="reminderSelect">Remind me</label>
+                    <select id="reminderSelect" class="sched-input" onchange="selectReminder(this.value)">
+                        <option value="None">No reminder</option>
+                        <option value="At time of event">At start time</option>
+                        <option value="15 minutes before">15 minutes before</option>
+                        <option value="30 minutes before" selected>30 minutes before</option>
+                        <option value="1 hour before">1 hour before</option>
+                        <option value="1 day before">1 day before</option>
+                    </select>
+                    <span id="reminderText" class="hidden">30 minutes before</span>
+                </div>
+                <div>
+                    <label class="sched-label">Files</label>
+                    <input id="eventAttachmentsInput" type="file" class="hidden" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
+                    <div id="attachmentsDropzone" class="sched-input sched-attach cursor-pointer" tabindex="0" role="button" aria-label="Attach files" title="PDF, JPG, PNG, DOCX — max 10MB each">
+                        <span class="material-symbols-outlined text-base">attach_file</span>
+                        <span>Attach</span>
                     </div>
                 </div>
-            </section>
+            </div>
+            <div id="attachmentsList" class="space-y-1 text-xs text-slate-600 dark:text-slate-300 empty:hidden"></div>
         </div>
-        
-        <!-- Modal Footer -->
-        <div class="px-4 py-3 border-t border-border-light dark:border-border-dark flex items-center justify-end space-x-2 bg-card-light dark:bg-card-dark">
-            <button type="button" class="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer" onclick="closeCreateModal(); return false;">
+
+        <!-- Footer -->
+        <div class="px-5 py-3 border-t border-border-light dark:border-border-dark flex items-center justify-end gap-2 bg-card-light dark:bg-card-dark">
+            <button type="button" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer" onclick="closeCreateModal(); return false;">
                 Cancel
             </button>
-            <button type="button" class="px-6 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-md shadow-primary/20 transition-all transform active:scale-[0.98] cursor-pointer" onclick="if(typeof saveEvent === 'function') { saveEvent(); } else { console.error('saveEvent function not found'); } return false;">
-                Save Event
+            <button type="button" class="px-6 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-md shadow-primary/20 transition-all active:scale-[0.98] cursor-pointer" onclick="saveEvent(); return false;">
+                Save
             </button>
         </div>
     </div>
 </div>
  
 <!-- Date Picker Calendar Popup -->
-<div id="datePickerModal" class="fixed flex items-center justify-center z-[60] hidden" style="background: transparent;">
+<div id="datePickerModal" class="fixed flex items-center justify-center z-[10000] hidden" style="background: transparent;">
     <div class="bg-white dark:bg-card-dark rounded-lg shadow-xl w-full max-w-sm mx-4 relative z-10" style="pointer-events: auto;">
          <!-- Calendar Content -->
          <div class="p-4">
@@ -1566,7 +911,7 @@ try {
  </div>
  
 <!-- Time Picker Popup - hidden by default; only shown when user is in Create/Edit Event modal and clicks time -->
-<div id="timePickerModal" class="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 hidden" style="display: none !important;">
+<div id="timePickerModal" class="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-[10000] hidden" style="display: none !important;">
     <div class="bg-card-light dark:bg-card-dark rounded-lg shadow-xl w-full max-w-xs mx-4 border border-border-light dark:border-border-dark">
         <!-- Time Picker Header -->
         <div class="p-4 border-b border-border-light dark:border-border-dark">
@@ -1670,6 +1015,9 @@ let sidebarCalendarDate = new Date(now.getFullYear(), now.getMonth(), 1); // Cur
   if (startTimeInput && !startTimeInput.value) startTimeInput.value = '2:00pm';
   if (endTimeInput && !endTimeInput.value) endTimeInput.value = '3:30pm';
    
+   const heading = document.getElementById('createModalHeading');
+   if (heading) heading.textContent = isEditingExisting ? 'Edit schedule' : 'New schedule';
+
    // Reset reminder to default if not editing
    if (!isEditingExisting) {
        const reminderText = document.getElementById('reminderText');
@@ -1705,6 +1053,56 @@ let sidebarCalendarDate = new Date(now.getFullYear(), now.getMonth(), 1); // Cur
 
 // Make closeCreateModal globally accessible
 window.closeCreateModal = closeCreateModal;
+
+// "Create" button: always start from a clean form. Previously a cancelled edit left
+// isEditingExisting = true and the old values in place, so "Create" silently edited the old event.
+function startNewEvent() {
+    isEditingExisting = false;
+    currentOpenedEventId = null;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('eventTitle', '');
+    document.getElementById('eventTitle')?.classList.remove('sched-invalid');
+    setVal('eventDateIso', '');
+    setVal('startTimeInput', '');
+    setVal('endTimeInput', '');
+    setVal('locationInput', '');
+    setVal('descriptionInput', '');
+    setEventType('Event');
+    selectReminder('30 minutes before');
+    const fileInput = document.getElementById('eventAttachmentsInput');
+    if (fileInput) fileInput.value = '';
+    const attachmentsList = document.getElementById('attachmentsList');
+    if (attachmentsList) attachmentsList.innerHTML = '';
+    currentEventAttachments = [];
+    openCreateModal();
+    setTimeout(() => { const t = document.getElementById('eventTitle'); if (t) t.focus(); }, 50);
+}
+window.startNewEvent = startNewEvent;
+
+function closeEventDetailModal() {
+    const modal = document.getElementById('eventDetailModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+}
+window.closeEventDetailModal = closeEventDetailModal;
+
+// Escape closes the top-most open overlay (the attendance question stays until answered)
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const isOpen = (id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && el.style.display !== 'none'; };
+    const ctx = document.getElementById('eventContextMenu');
+    if (ctx && !ctx.classList.contains('hidden')) { ctx.classList.add('hidden'); ctx.style.display = 'none'; return; }
+    if (isOpen('timePickerModal')) { closeTimePickerModal(); return; }
+    if (isOpen('datePickerModal')) { closeDatePickerModal(); return; }
+    if (isOpen('createModal')) { closeCreateModal(); return; }
+    if (isOpen('eventDetailModal')) { closeEventDetailModal(); return; }
+    ['notAttendingModal', 'attendanceConfirmedModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); el.style.removeProperty('z-index'); }
+    });
+});
  
  let currentTimeType = 'start'; // Track which time button was clicked
  
@@ -1948,7 +1346,7 @@ function renderTimePicker() {
  // Convert 24h (e.g. "14:00") to 12h display (e.g. "2:00pm") for form population
  function time24ToDisplay(val) {
      if (!val || typeof val !== 'string') return val || '';
-     const m = val.trim().match(/^(\d{1,2}):(\d{2})$/);
+     const m = val.trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
      if (m) {
          let h = parseInt(m[1], 10);
          const min = parseInt(m[2], 10) || 0;
@@ -1959,6 +1357,18 @@ function renderTimePicker() {
      return val; // already in display format
  }
  
+ // "2:30pm" -> "14:30:00" (the schedules.scheduled_time column is a SQL TIME; the display
+ // string made MySQL reject the insert with "Database error occurred")
+ function displayTo24h(val) {
+     const m = String(val || '').trim().match(/^(\d{1,2}):(\d{2})\s*(am|pm)?$/i);
+     if (!m) return null;
+     let h = parseInt(m[1], 10);
+     const ap = (m[3] || '').toLowerCase();
+     if (ap === 'pm' && h !== 12) h += 12;
+     if (ap === 'am' && h === 12) h = 0;
+     return `${String(h).padStart(2, '0')}:${m[2]}:00`;
+ }
+
  function selectTime(timeString) {
      if (currentTimeType === 'start') {
          const el = document.getElementById('startTimeInput');
@@ -2142,29 +1552,6 @@ async function editTimeZone() {
     }
 }
  
- function toggleRepeatDropdown() {
-     const dropdown = document.getElementById('repeatDropdown');
-     dropdown.classList.toggle('hidden');
- }
- 
-function selectRepeatOption(option) {
-    // Update select element if it exists
-    const repeatSelect = document.getElementById('repeatSelect');
-    if (repeatSelect) {
-        repeatSelect.value = option;
-    }
-    // Update button if it exists (for backward compatibility)
-    const repeatButton = document.getElementById('repeatButton');
-    if (repeatButton) {
-        repeatButton.textContent = option;
-    }
-    // Hide dropdown if it exists
-    const repeatDropdown = document.getElementById('repeatDropdown');
-    if (repeatDropdown) {
-        repeatDropdown.classList.add('hidden');
-    }
-}
- 
  function editLocation() {
      const locationText = document.getElementById('locationText');
      const locationInput = document.getElementById('locationInput');
@@ -2216,13 +1603,35 @@ function selectRepeatOption(option) {
 async function editMoreOptions() {
     const options = await showPrompt('Enter additional options (visibility, notifications, etc.):', 'Additional Options', '');
     if (options !== null && options.trim() !== '') {
-        console.log('More options set to:', options.trim());
         showToast('Options saved: ' + options.trim(), 'success');
     }
 }
  
 // Global events storage - load from local storage or initialize empty array
-let events = JSON.parse(localStorage.getItem('calendarEvents') || '[]');
+// Events come from the server only (api/scheduler.php). The old 'calendarEvents' localStorage copy
+// showed stale / deleted / other users' events before the server answered, so it is no longer used.
+let events = [];
+let eventsLoaded = false; // true once the server list has been loaded at least once
+try { localStorage.removeItem('calendarEvents'); } catch (_) {}
+
+// Per-schedule colour (chosen from the context menu) – the API has no colour column, so keep it client-side.
+function getScheduleColors() {
+    try { return JSON.parse(localStorage.getItem('scheduleColors') || '{}') || {}; } catch (_) { return {}; }
+}
+function saveScheduleColor(id, color) {
+    const map = getScheduleColors();
+    map[String(id)] = color;
+    try { localStorage.setItem('scheduleColors', JSON.stringify(map)); } catch (_) {}
+}
+
+// Ask the shell to re-check/re-load notifications (e.g. after a schedule was created or changed).
+function refreshShellNotifications() {
+    setTimeout(() => {
+        fetch('api/notifications.php?action=check', { credentials: 'same-origin' })
+            .catch(() => {})
+            .then(() => { if (typeof window.loadNotifications === 'function') window.loadNotifications(); });
+    }, 500);
+}
 
 // Track attachments selected for the event being edited/created (File objects in the browser)
 let currentEventAttachments = [];
@@ -2235,11 +1644,9 @@ let ctxTargetEventId = null;
 
 // Make saveEvent globally accessible
 window.saveEvent = function() {
-     console.log('Save button clicked!'); // Debug log
      
      try {
         const title = document.getElementById('eventTitle').value;
-         console.log('Title:', title); // Debug log
          
         // Get date and time from new inputs or fallback to old buttons
         const dateInput = document.getElementById('eventDateInput'); // display
@@ -2311,39 +1718,28 @@ window.saveEvent = function() {
         const eventType = (document.getElementById('eventTypeSelect') && document.getElementById('eventTypeSelect').value) || 'Event';
         const reminder = (document.getElementById('reminderText') && document.getElementById('reminderText').textContent) || '30 minutes before';
          
-        console.log('Form data:', { title, startTime, endTime, date, location, description, eventType, reminder }); // Debug log
          
          if (!title.trim()) {
-             showToast('Please enter a title for the event', 'warning');
+             showToast('Please enter a title', 'warning');
+             const titleEl = document.getElementById('eventTitle');
+             if (titleEl) { titleEl.classList.add('sched-invalid'); titleEl.focus(); }
              return;
          }
          
-         // Get selected color from color picker button
-         const colorButton = document.querySelector('button[onclick="toggleColorPicker()"]');
-         console.log('Color button found:', colorButton); // Debug log
-         
-         let selectedColor = 'bg-blue-500'; // Default color
-         if (colorButton) {
-             const colorClass = colorButton.className.match(/bg-\w+-\d+|bg-transparent/);
-             selectedColor = colorClass ? colorClass[0] : 'bg-blue-500';
-         }
-         console.log('Selected color:', selectedColor); // Debug log
+         const selectedColor = SCHEDULE_TYPE_COLORS[eventType] || 'bg-blue-500';
          
         // If we didn't get dayNumber/scheduledDate from the ISO date input, derive it from legacy display string
         if (dayNumber == null) {
             const dn = date && typeof date === 'string' ? date.match(/\d{1,2}/) : null;
             dayNumber = dn ? parseInt(dn[0], 10) : 1;
         }
-        console.log('Day number:', dayNumber); // Debug log
 
         // If scheduledDate wasn't set from the ISO input, parse the legacy display string
         if (!scheduledDate) {
             try {
-                console.log('Original date string:', date); // Debug log
 
                 // Remove day name prefix if present (e.g., "Friday, " or "Friday,")
                 let dateToParse = (date || '').replace(/^[A-Za-z]+,\s*/i, '').trim();
-                console.log('Date after removing day name:', dateToParse); // Debug log
 
                 // Parse the date: "15 November 2025" or "15 November"
                 const dateMatch = dateToParse.match(/^(\d{1,2})\s+(\w+)(?:\s+(\d{4}))?$/);
@@ -2429,13 +1825,9 @@ window.saveEvent = function() {
             }));
         }
          
-         console.log('Event data created:', eventData); // Debug log
          
-        console.log('Events array:', events); // Debug log
          
         // Save to local storage so events persist after refresh
-         localStorage.setItem('calendarEvents', JSON.stringify(events));
-         console.log('Events saved to local storage'); // Debug log
          
          // Also save to database via API
          if (scheduledDate) {
@@ -2443,7 +1835,10 @@ window.saveEvent = function() {
                  title: title.trim(),
                  description: description !== 'Add description or a Google Drive attachment' ? description : '',
                  scheduled_date: scheduledDate,
-                 start_time: startTime,
+                 start_time: displayTo24h(startTime),
+                 end_time: endTime ? displayTo24h(endTime) : '',
+                 event_type: eventType,
+                 location: location !== 'Add location' ? (location || '') : '',
                  reminder: reminder, // Include reminder in database save
                  status: 'scheduled'
              };
@@ -2460,26 +1855,10 @@ window.saveEvent = function() {
                  // Update existing schedule
                 updateSchedule(currentOpenedEventId, scheduleData).then(success => {
                     if (success) {
-                        console.log('Schedule updated in database');
-                        // Reload schedules from database
-                        if (typeof loadSchedules === 'function') {
-                            loadSchedules();
-                        }
-                        
-                        // Check for notifications after updating schedule
-                        setTimeout(async () => {
-                            if (typeof checkNotifications === 'function') {
-                                await checkNotifications();
-                            }
-                            // Reload notifications to display them immediately
-                            if (typeof loadNotifications === 'function') {
-                                await loadNotifications();
-                            }
-                            // Update badge
-                            if (typeof updateNotificationBadge === 'function') {
-                                await updateNotificationBadge();
-                            }
-                        }, 500);
+                        refreshShellNotifications();
+                    } else {
+                        // Save failed: re-sync with the server so the unsaved local copy disappears
+                        loadSchedules();
                     }
                 }).catch(error => {
                     console.error('Error updating schedule in database:', error);
@@ -2488,26 +1867,10 @@ window.saveEvent = function() {
                  // Create new schedule (and upload any selected attachments); pass eventData.id so reminder can be re-keyed to DB id
                 createSchedule(scheduleData, attachmentFiles, eventData.id).then(success => {
                     if (success) {
-                        console.log('Schedule saved to database');
-                        // Reload schedules from database
-                        if (typeof loadSchedules === 'function') {
-                            loadSchedules();
-                        }
-                        
-                        // Check for notifications after creating schedule
-                        setTimeout(async () => {
-                            if (typeof checkNotifications === 'function') {
-                                await checkNotifications();
-                            }
-                            // Reload notifications to display them immediately
-                            if (typeof loadNotifications === 'function') {
-                                await loadNotifications();
-                            }
-                            // Update badge
-                            if (typeof updateNotificationBadge === 'function') {
-                                await updateNotificationBadge();
-                            }
-                        }, 500);
+                        refreshShellNotifications();
+                    } else {
+                        // Save failed: re-sync with the server so the unsaved local copy disappears
+                        loadSchedules();
                     }
                 }).catch(error => {
                     console.error('Error saving schedule to database:', error);
@@ -2518,7 +1881,6 @@ window.saveEvent = function() {
         // Update calendar display
         renderEventsOnCalendar();
         renderMyEvents();
-         console.log('Calendar rendered'); // Debug log
          
         // Check for today's events after adding/updating event
         setTimeout(() => {
@@ -2556,7 +1918,6 @@ function renderEventsOnCalendar() {
    const displayYear = currentCalendarDate.getFullYear();
    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
    
-   console.log('🔄 Rendering events on calendar. Display month/year:', displayMonth + 1, displayYear, 'Total events:', events.length);
      
    // Add events to their respective days (filtered by month/year)
    events.forEach(event => {
@@ -2572,23 +1933,11 @@ function renderEventsOnCalendar() {
            eventYear = yearMatch ? parseInt(yearMatch[0]) : displayYear;
        }
        
-       console.log('  Checking event:', { 
-           title: event.title, 
-           eventMonth: eventMonth + 1, 
-           eventYear, 
-           eventDayNumber: event.dayNumber,
-           displayMonth: displayMonth + 1, 
-           displayYear,
-           matches: eventMonth === displayMonth && eventYear === displayYear
-       });
-       
        // Skip events not in the currently displayed month/year
        if (eventMonth !== displayMonth || eventYear !== displayYear) {
-           console.log('  ⏭️ Skipping event (not in current month/year)');
            return;
        }
        
-       console.log('  ✅ Event matches current month/year, rendering...');
 
        // Render in main calendar grid only
        mainDayCells.forEach(cell => {
@@ -2936,7 +2285,7 @@ function openEventDetail(event) {
     // Display event type
     const detailTypeContainer = document.getElementById('detailTypeContainer');
     const detailType = document.getElementById('detailType');
-    if (event.type && event.type !== 'Event') {
+    if (event.type) {
         detailType.textContent = event.type;
         detailTypeContainer.classList.remove('hidden');
     } else {
@@ -3119,7 +2468,7 @@ function openEventDetail(event) {
          
          // Small calendar button
          const button = document.createElement('button');
-         button.className = 'h-10 text-center text-sm text-gray-400 dark:text-gray-500 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer';
+         button.className = 'h-10 text-center text-sm text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg cursor-pointer';
          button.textContent = day;
         button.dataset.monthType = 'prev';
          button.style.pointerEvents = 'auto';
@@ -3137,7 +2486,7 @@ function openEventDetail(event) {
          
         // Main calendar cell
         const cellDiv = document.createElement('div');
-        cellDiv.className = 'h-28 border-r border-b border-border-light dark:border-border-dark flex flex-col items-start pt-2 px-1 text-muted-light dark:text-muted-dark overflow-hidden';
+        cellDiv.className = 'cal-cell border-r border-b border-border-light dark:border-border-dark flex flex-col items-start pt-2 px-1 text-muted-light dark:text-muted-dark overflow-hidden';
         cellDiv.innerHTML = `<span class="text-xs mx-auto">${day}</span>`;
         cellDiv.dataset.monthType = 'prev';
          mainCalendarGrid.appendChild(cellDiv);
@@ -3148,7 +2497,7 @@ function openEventDetail(event) {
      for (let day = 1; day <= daysInMonth; day++) {
         // Small calendar button
          const button = document.createElement('button');
-         button.className = 'h-10 text-center text-sm hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer';
+         button.className = 'h-10 text-center text-sm hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg cursor-pointer';
          button.textContent = day;
         button.dataset.monthType = 'current';
          button.style.pointerEvents = 'auto';
@@ -3169,7 +2518,7 @@ function openEventDetail(event) {
          const isToday = today.getDate() === day && today.getMonth() === currentMonth && today.getFullYear() === currentYear;
          
         // Use consistent structure for all dates to ensure proper event alignment
-        cellDiv.className = 'h-28 border-r border-b border-border-light dark:border-border-dark flex flex-col items-start pt-2 px-1 overflow-hidden';
+        cellDiv.className = 'cal-cell border-r border-b border-border-light dark:border-border-dark flex flex-col items-start pt-2 px-1 overflow-hidden';
         
         if (isToday) {
            cellDiv.innerHTML = `
@@ -3193,7 +2542,7 @@ function openEventDetail(event) {
      for (let day = 1; day <= remainingCells; day++) {
         // Small calendar button
          const button = document.createElement('button');
-         button.className = 'h-10 text-center text-sm text-gray-400 dark:text-gray-500 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg cursor-pointer';
+         button.className = 'h-10 text-center text-sm text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg cursor-pointer';
          button.textContent = day;
         button.dataset.monthType = 'next';
          button.style.pointerEvents = 'auto';
@@ -3211,7 +2560,7 @@ function openEventDetail(event) {
          
         // Main calendar cell
         const cellDiv = document.createElement('div');
-        cellDiv.className = 'h-28 border-r border-b border-border-light dark:border-border-dark flex flex-col items-start pt-2 px-1 text-muted-light dark:text-muted-dark overflow-hidden';
+        cellDiv.className = 'cal-cell border-r border-b border-border-light dark:border-border-dark flex flex-col items-start pt-2 px-1 text-muted-light dark:text-muted-dark overflow-hidden';
         cellDiv.innerHTML = `<span class="text-xs mx-auto">${day}</span>`;
         cellDiv.dataset.monthType = 'next';
          mainCalendarGrid.appendChild(cellDiv);
@@ -3242,7 +2591,7 @@ function renderSidebarCalendar() {
     for (let i = startingDayOfWeek - 1; i >= 0; i--) {
         const day = daysInPrevMonth - i;
         const button = document.createElement('button');
-        button.className = 'h-8 text-center text-[12px] text-gray-400 dark:text-gray-500 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg';
+        button.className = 'h-8 text-center text-[12px] text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg';
         button.textContent = day;
         button.dataset.monthType = 'prev';
         button.onclick = () => selectDate(button);
@@ -3252,7 +2601,7 @@ function renderSidebarCalendar() {
     // Current month
     for (let day = 1; day <= daysInMonth; day++) {
         const button = document.createElement('button');
-        button.className = 'h-8 text-center text-[12px] hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg';
+        button.className = 'h-8 text-center text-[12px] hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg';
         button.textContent = day;
         button.dataset.monthType = 'current';
         button.onclick = () => selectDate(button);
@@ -3263,7 +2612,7 @@ function renderSidebarCalendar() {
     const remainingCells = 42 - (startingDayOfWeek + daysInMonth);
     for (let day = 1; day <= remainingCells; day++) {
         const button = document.createElement('button');
-        button.className = 'h-8 text-center text-[12px] text-gray-400 dark:text-gray-500 hover:bg-gray-800 dark:hover:bg-gray-200 hover:text-white dark:hover:text-gray-800 rounded-lg';
+        button.className = 'h-8 text-center text-[12px] text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg';
         button.textContent = day;
         button.dataset.monthType = 'next';
         button.onclick = () => selectDate(button);
@@ -3294,8 +2643,11 @@ function renderSidebarCalendar() {
      const monthType = dateElement.dataset.monthType || 'current';
      
      // Get the correct month and year based on the month type
-     const currentMonth = currentCalendarDate.getMonth();
-     const currentYear = currentCalendarDate.getFullYear();
+     // (the sidebar mini calendar can be paged independently, so use its own month)
+     const sidebarGrid = document.getElementById('sidebarCalendarGrid');
+     const baseDate = (sidebarGrid && sidebarGrid.contains(dateElement)) ? sidebarCalendarDate : currentCalendarDate;
+     const currentMonth = baseDate.getMonth();
+     const currentYear = baseDate.getFullYear();
      let selectedMonth = currentMonth;
      let selectedYear = currentYear;
      
@@ -3434,7 +2786,6 @@ document.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
-        console.log('Close button clicked, closing date picker modal');
         closeDatePickerModal(e);
         return false;
     }
@@ -3476,63 +2827,9 @@ document.addEventListener('click', function(e) {
          });
      }
      
-     // Event type tag buttons
+     // Type selector (Meeting / Conference / Event)
      document.querySelectorAll('.event-type-tag').forEach(button => {
-         button.addEventListener('click', function() {
-             // Remove active class from all buttons
-             document.querySelectorAll('.event-type-tag').forEach(btn => {
-                 btn.classList.remove('active', 'bg-primary/10', 'text-primary', 'border-primary/20', 'font-semibold');
-                 btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-400', 'border-slate-200', 'dark:border-slate-700', 'font-medium');
-             });
-             // Add active class to clicked button
-             this.classList.add('active', 'bg-primary/10', 'text-primary', 'border-primary/20', 'font-semibold');
-             this.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-400', 'border-slate-200', 'dark:border-slate-700', 'font-medium');
-             // Update hidden select
-             const eventTypeSelect = document.getElementById('eventTypeSelect');
-             if (eventTypeSelect) {
-                 eventTypeSelect.value = this.getAttribute('data-type');
-             }
-         });
-     });
-     
-     // Repeat select handler
-     const repeatSelect = document.getElementById('repeatSelect');
-     if (repeatSelect) {
-         repeatSelect.addEventListener('change', function() {
-             selectRepeatOption(this.value);
-         });
-     }
-     
-     // Close repeat dropdown when clicking outside
-     document.addEventListener('click', function(e) {
-         const repeatDropdown = document.getElementById('repeatDropdown');
-         const repeatButton = document.getElementById('repeatButton');
-         if (!repeatDropdown.contains(e.target) && !repeatButton.contains(e.target)) {
-             repeatDropdown.classList.add('hidden');
-         }
-         
-     // Close color picker when clicking outside
-     const colorPicker = document.getElementById('colorPicker');
-     const colorButton = document.querySelector('button[onclick="toggleColorPicker()"]');
-     if (colorPicker && colorButton && !colorPicker.contains(e.target) && !colorButton.contains(e.target)) {
-         colorPicker.classList.add('hidden');
-     }
-     
-     // Close notification dropdown when clicking outside
-     const notificationDropdown = document.getElementById('notificationDropdown');
-     const notificationButton = document.querySelector('div[onclick="toggleNotificationDropdown()"]');
-     if (notificationDropdown && notificationButton && !notificationDropdown.contains(e.target) && !notificationButton.contains(e.target)) {
-         notificationDropdown.classList.add('hidden');
-     }
-     
-     // Close reminder dropdown when clicking outside (don't close when clicking the + button)
-     const reminderDropdown = document.getElementById('reminderDropdown');
-     const reminderButton = document.getElementById('reminderButton');
-     const reminderAddBtn = document.getElementById('reminderAddBtn');
-     const inReminderArea = reminderDropdown && (reminderDropdown.contains(e.target) || (reminderButton && reminderButton.contains(e.target)) || (reminderAddBtn && reminderAddBtn.contains(e.target)));
-     if (reminderDropdown && !inReminderArea) {
-         reminderDropdown.classList.add('hidden');
-     }
+         button.addEventListener('click', () => setEventType(button.getAttribute('data-type')));
      });
      
     // Hook up main and sidebar navigation buttons
@@ -3714,11 +3011,8 @@ document.addEventListener('click', function(e) {
         if (locationText) locationText.textContent = evt.location ? evt.location : 'Add location';
         const descriptionText = document.getElementById('descriptionText');
         if (descriptionText) descriptionText.textContent = evt.description ? evt.description : 'Add description or a Google Drive attachment';
-        // Reminder
-        const reminderText = document.getElementById('reminderText');
-        if (reminderText) {
-            reminderText.textContent = evt.reminder || '30 minutes before';
-        }
+        setEventType(evt.type || 'Event');
+        selectReminder(evt.reminder || '30 minutes before');
         // Color button
         const colorBtn = document.querySelector('button[onclick="toggleColorPicker()"]');
         if (colorBtn && evt.color) {
@@ -3785,11 +3079,8 @@ document.addEventListener('click', function(e) {
         if (locationText) locationText.textContent = evt.location ? evt.location : 'Add location';
         const descriptionText = document.getElementById('descriptionText');
         if (descriptionText) descriptionText.textContent = evt.description ? evt.description : 'Add description or a Google Drive attachment';
-        // Reminder
-        const reminderText = document.getElementById('reminderText');
-        if (reminderText) {
-            reminderText.textContent = evt.reminder || '30 minutes before';
-        }
+        setEventType(evt.type || 'Event');
+        selectReminder(evt.reminder || '30 minutes before');
         // Color button
         const colorBtn = document.querySelector('button[onclick="toggleColorPicker()"]');
         if (colorBtn && evt.color) {
@@ -3803,26 +3094,11 @@ document.addEventListener('click', function(e) {
         isEditingExisting = true;
         openCreateModal();
         
-        // Update reminder dropdown visual state and focus
         setTimeout(() => {
-            const currentReminder = evt.reminder || '30 minutes before';
-            const reminderOptions = document.querySelectorAll('.reminder-option');
-            reminderOptions.forEach(opt => {
-                const check = opt.querySelector('.reminder-check');
-                if (opt.getAttribute('data-value') === currentReminder) {
-                    opt.classList.add('bg-blue-50', 'dark:bg-blue-900/20');
-                    if (check) check.classList.remove('hidden');
-                } else {
-                    opt.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
-                    if (check) check.classList.add('hidden');
-                }
-            });
-            
-            const reminderButton = document.getElementById('reminderButton');
-            if (reminderButton) {
-                reminderButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                // Open the reminder dropdown
-                toggleReminderDropdown();
+            const reminderSelect = document.getElementById('reminderSelect');
+            if (reminderSelect) {
+                reminderSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                reminderSelect.focus();
             }
         }, 150);
     });
@@ -3836,164 +3112,16 @@ document.addEventListener('click', function(e) {
         newDeleteBtn.addEventListener('click', async function(e) {
             e.stopPropagation();
             e.preventDefault();
-            
-            console.log('🗑️ Delete button clicked, currentOpenedEventId:', currentOpenedEventId);
-            
             if (currentOpenedEventId == null) {
-                console.warn('No event ID to delete');
                 showToast('No event selected to delete', 'error');
                 return;
             }
-            
-            // Use native confirm for reliability
-            const confirmed = window.confirm('Are you sure you want to delete this schedule?');
-            console.log('Confirmation result:', confirmed);
-            
-            if (!confirmed) {
-                console.log('Delete cancelled by user');
-                return;
-            }
-            
-            console.log('✅ User confirmed deletion, proceeding...');
-            
-            try {
-                console.log('Proceeding with delete, ID:', currentOpenedEventId);
-                console.log('Current events array length:', events.length);
-                
-                let deleted = false;
-                
-                // First, try to delete from database (database is source of truth)
-                if (typeof API_BASE !== 'undefined' && typeof AUTH_TOKEN !== 'undefined') {
-                    try {
-                        console.log('Attempting API delete for ID:', currentOpenedEventId);
-                        const deleteUrl = API_BASE + '?id=' + encodeURIComponent(currentOpenedEventId);
-                        console.log('Delete URL:', deleteUrl);
-                        
-                        const response = await fetch(deleteUrl, {
-                            method: 'DELETE',
-                            headers: {
-                                'Authorization': 'Bearer ' + AUTH_TOKEN,
-                                'Content-Type': 'application/json'
-                            }
-                        });
-                        
-                        console.log('API response status:', response.status);
-                        const responseText = await response.text();
-                        console.log('API response text:', responseText);
-                        
-                        if (response.ok) {
-                            let result;
-                            try {
-                                result = JSON.parse(responseText);
-                                console.log('API delete result:', result);
-                                if (result.success) {
-                                    deleted = true;
-                                    console.log('✅ Successfully deleted from database');
-                                } else {
-                                    console.warn('⚠️ Database delete returned success: false', result);
-                                }
-                            } catch (e) {
-                                console.error('Failed to parse API response as JSON:', e);
-                                console.log('Raw response:', responseText);
-                                // If response is OK but not JSON, assume success
-                                if (response.status === 200 || response.status === 204) {
-                                    deleted = true;
-                                    console.log('✅ Delete successful (non-JSON response)');
-                                }
-                            }
-                        } else {
-                            console.warn('⚠️ API delete failed with status:', response.status, responseText);
-                        }
-                    } catch (apiError) {
-                        console.error('❌ API delete error:', apiError);
-                        showToast('Error deleting from database: ' + apiError.message, 'error');
-                    }
-                } else {
-                    console.warn('API_BASE or AUTH_TOKEN not defined');
-                }
-                
-                // Also delete from localStorage if it exists there (for locally created events)
-                const eventIndex = events.findIndex(ev => {
-                    const evId = String(ev.id);
-                    const targetId = String(currentOpenedEventId);
-                    return evId === targetId;
-                });
-                
-                if (eventIndex !== -1) {
-                    console.log('Found event in localStorage, removing...');
-                    events.splice(eventIndex, 1);
-                    localStorage.setItem('calendarEvents', JSON.stringify(events));
-                    deleted = true;
-                    console.log('✅ Removed from localStorage');
-                } else {
-                    console.log('Event not found in localStorage (may be database-only)');
-                }
-                
-                // Close modal and remove any overlays - do this FIRST before reloading
-                if (detailModal) {
-                    detailModal.classList.add('hidden');
-                    detailModal.classList.remove('flex');
-                    detailModal.style.display = 'none';
-                    detailModal.style.visibility = 'hidden';
-                }
-                
-                // Close attendance modal if it's open for this deleted event
-                const attendanceModal = document.getElementById('eventAttendanceModal');
-                if (attendanceModal && attendanceModal.dataset.eventId === String(currentOpenedEventId)) {
-                    attendanceModal.classList.add('hidden');
-                    document.body.classList.remove('attendance-modal-open');
-                }
-                
-                // Also remove any confirmation modals that might be lingering
-                const confirmModal = document.getElementById('confirmModal');
-                if (confirmModal) {
-                    confirmModal.remove();
-                }
-                
-                // Force remove any backdrop overlays (the grey background)
-                document.querySelectorAll('[class*="bg-black"][class*="fixed"][class*="inset-0"]').forEach(overlay => {
-                    const id = overlay.id;
-                    // Don't remove active modals, only stale ones
-                    if (!id || (id !== 'createModal' && id !== 'timePickerModal' && id !== 'datePickerModal' && id !== 'eventDetailModal')) {
-                        if (overlay.classList.contains('bg-black') || overlay.classList.contains('bg-black/30') || overlay.classList.contains('bg-black/50')) {
-                            overlay.style.display = 'none';
-                            overlay.style.visibility = 'hidden';
-                            overlay.classList.add('hidden');
-                        }
-                    }
-                });
-                
-                currentOpenedEventId = null;
-                
-                // Reload from database to get updated list (this will update the calendar display)
-                if (typeof loadSchedules === 'function') {
-                    console.log('Reloading schedules from database...');
-                    try {
-                        await loadSchedules();
-                        console.log('✅ Schedules reloaded');
-                    } catch (loadError) {
-                        console.error('Error reloading schedules:', loadError);
-                        // Still update display manually
-                        renderEventsOnCalendar();
-                        renderMyEvents();
-                    }
-                } else {
-                    // Fallback: update display manually
-                    console.log('loadSchedules not available, updating display manually...');
-                    renderEventsOnCalendar();
-                    renderMyEvents();
-                }
-                
-                if (deleted) {
-                    showDeleteSuccessModal();
-                } else {
-                    showToast('Event removed from display', 'info');
-                }
-                console.log('✅ Delete process completed');
-            } catch (error) {
-                console.error('❌ Error in delete process:', error);
-                showToast('Error: ' + (error.message || 'Failed to delete schedule'), 'error');
-            }
+            const targetId = currentOpenedEventId;
+            const confirmed = await showConfirm('Delete this schedule? This cannot be undone.', 'Delete schedule', 'Delete', 'Cancel');
+            if (!confirmed) return;
+            closeEventDetailModal();
+            currentOpenedEventId = null;
+            await window.deleteSchedule(targetId);
         });
     }
     if (detailModal) detailModal.addEventListener('click', (e) => {
@@ -4049,65 +3177,12 @@ document.addEventListener('click', function(e) {
    const ctxDelete = document.getElementById('ctxDelete');
   if (ctxDelete) ctxDelete.addEventListener('click', async () => {
       if (!ctxTargetEventId) return;
-      // Direct delete without confirmation modal / dark overlay
-       try {
-           console.log('Attempting to delete schedule with ID:', ctxTargetEventId);
-           
-           // Delete from database via API
-           const response = await fetch(API_BASE + '?id=' + encodeURIComponent(ctxTargetEventId), {
-               method: 'DELETE',
-               headers: {
-                   'Authorization': 'Bearer ' + AUTH_TOKEN,
-                   'Content-Type': 'application/json'
-               }
-           });
-           
-           console.log('Delete response status:', response.status);
-           const responseText = await response.text();
-           console.log('Delete response text:', responseText);
-           
-           let result;
-           try {
-               result = JSON.parse(responseText);
-           } catch (e) {
-               console.error('Failed to parse JSON response:', e);
-               showToast('Error: Server returned invalid response. Check console for details.', 'error');
-               return;
-           }
-           
-           console.log('Delete result:', result);
-           
-           if (result.success) {
-               // Close attendance modal if it's open for this deleted event
-               const attendanceModal = document.getElementById('eventAttendanceModal');
-               if (attendanceModal && attendanceModal.dataset.eventId === String(ctxTargetEventId)) {
-                   attendanceModal.classList.add('hidden');
-                   document.body.classList.remove('attendance-modal-open');
-               }
-               
-               showDeleteSuccessModal();
-               
-               // Reload directly from database (single source of truth)
-               // No localStorage manipulation - database is authoritative
-               if (typeof loadSchedules === 'function') {
-                   await loadSchedules();
-               } else {
-                   // Fallback: reload page
-                   window.location.reload();
-               }
-               
-               // Close context menu
-               ctxMenu.classList.add('hidden');
-               ctxMenu.style.display = 'none';
-           } else {
-               const errorMsg = result.error || result.message || 'Failed to delete schedule';
-               console.error('Delete failed:', errorMsg);
-               showToast('Error: ' + errorMsg, 'error');
-           }
-       } catch (error) {
-           console.error('Error deleting schedule:', error);
-           showToast('Error: ' + error.message, 'error');
-       }
+      const targetId = ctxTargetEventId;
+      ctxMenu.classList.add('hidden');
+      ctxMenu.style.display = 'none';
+      const ok = await showConfirm('Delete this schedule? This cannot be undone.', 'Delete schedule', 'Delete', 'Cancel');
+      if (!ok) return;
+      await window.deleteSchedule(targetId);
    });
    // Color choices (apply and persist with tooltip names)
    ctxMenu.querySelectorAll('[data-color-choice]').forEach(btn => {
@@ -4116,7 +3191,7 @@ document.addEventListener('click', function(e) {
            const idx = events.findIndex(ev => String(ev.id) === String(ctxTargetEventId));
            if (idx !== -1) {
                events[idx].color = color;
-               localStorage.setItem('calendarEvents', JSON.stringify(events));
+               saveScheduleColor(events[idx].id, color);
                renderEventsOnCalendar();
               renderMyEvents();
            }
@@ -4126,207 +3201,43 @@ document.addEventListener('click', function(e) {
    });
  });
  
- // Toggle user settings panel
-function toggleUserSettings() {
-    const userSettingsPanel = document.getElementById('userSettingsPanel');
-    if (userSettingsPanel) {
-        userSettingsPanel.classList.toggle('hidden');
-    }
-}
- 
- // Toggle color picker
- function toggleColorPicker() {
-     const colorPicker = document.getElementById('colorPicker');
-     colorPicker.classList.toggle('hidden');
- }
- 
- // Toggle notification dropdown
- function toggleNotificationDropdown() {
-     const notificationDropdown = document.getElementById('notificationDropdown');
-     notificationDropdown.classList.toggle('hidden');
- }
- 
-// Select notification option
-function selectNotification(option) {
-    // Replace "Add notification" text with the selected option
-    const addNotificationElement = document.querySelector('div[onclick="toggleNotificationDropdown()"]');
-    
-    // Handle "Days before expiry" option
-    if (option === 'Days before expiry') {
-        addNotificationElement.innerHTML = `
-            <div class="flex items-center gap-2">
-                <span class="text-sm text-gray-700 dark:text-gray-300">Days before expiry:</span>
-                <input type="number" id="notificationDaysInput" min="1" max="365" placeholder="Enter days" class="w-20 px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-100" value="" />
-                <button onclick="saveNotificationDays()" class="px-2 py-1 text-xs bg-primary text-white rounded hover:bg-primary/90">Save</button>
-            </div>
-            
-            <!-- Notification Dropdown -->
-            <div id="notificationDropdown" class="hidden absolute bottom-6 left-0 bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 min-w-48">
-                <div class="py-2">
-                    <div class="px-4 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">When the event starts</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('5 minutes before')">5 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('10 minutes before')">10 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('15 minutes before')">15 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('30 minutes before')">30 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('1 hour before')">1 hour before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('1 day before')">1 day before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('Days before expiry')">Days before expiry</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('Custom...')">Custom...</div>
-                </div>
-            </div>
-        `;
-        // Focus on the input field and add Enter key handler
-        setTimeout(() => {
-            const input = document.getElementById('notificationDaysInput');
-            if (input) {
-                input.focus();
-                input.addEventListener('keypress', function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        saveNotificationDays();
-                    }
-                });
-            }
-        }, 100);
-    } else {
-        addNotificationElement.innerHTML = `
-            ${option}
-            
-            <!-- Notification Dropdown -->
-            <div id="notificationDropdown" class="hidden absolute bottom-6 left-0 bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 min-w-48">
-                <div class="py-2">
-                    <div class="px-4 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">When the event starts</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('5 minutes before')">5 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('10 minutes before')">10 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('15 minutes before')">15 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('30 minutes before')">30 minutes before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('1 hour before')">1 hour before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('1 day before')">1 day before</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('Days before expiry')">Days before expiry</div>
-                    <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('Custom...')">Custom...</div>
-                </div>
-            </div>
-        `;
-    }
-    
-   // Close dropdown
-   const notificationDropdown = document.getElementById('notificationDropdown');
-   notificationDropdown.classList.add('hidden');
-}
-
-// Save notification days before expiry
-function saveNotificationDays() {
-    const input = document.getElementById('notificationDaysInput');
-    const days = parseInt(input.value);
-    
-    if (!days || days < 1 || days > 365) {
-        alert('Please enter a valid number of days (1-365)');
-        return;
-    }
-    
-    const addNotificationElement = document.querySelector('div[onclick="toggleNotificationDropdown()"]');
-    addNotificationElement.innerHTML = `
-        <span class="text-sm text-gray-700 dark:text-gray-300">${days} days before expiry</span>
-        
-        <!-- Notification Dropdown -->
-        <div id="notificationDropdown" class="hidden absolute bottom-6 left-0 bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 min-w-48">
-            <div class="py-2">
-                <div class="px-4 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">When the event starts</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('5 minutes before')">5 minutes before</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('10 minutes before')">10 minutes before</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('15 minutes before')">15 minutes before</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('30 minutes before')">30 minutes before</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('1 hour before')">1 hour before</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('1 day before')">1 day before</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('Days before expiry')">Days before expiry</div>
-                <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" onclick="selectNotification('Custom...')">Custom...</div>
-            </div>
-        </div>
-    `;
-    
-    // Store the notification preference (you can save this to your event data)
-    if (typeof window.currentEventData !== 'undefined') {
-        window.currentEventData.notificationDaysBeforeExpiry = days;
-    }
-}
-
-// Toggle reminder dropdown
-function toggleReminderDropdown() {
-    const reminderDropdown = document.getElementById('reminderDropdown');
-    if (reminderDropdown) {
-        reminderDropdown.classList.toggle('hidden');
-    }
-}
-
-// Select reminder option
+// Reminder: a plain <select>; #reminderText mirrors the value for older code paths
 function selectReminder(option) {
-    const reminderText = document.getElementById('reminderText');
-    if (reminderText) {
-        reminderText.textContent = option;
-    }
-    
-    // Update visual selection in dropdown
-    const reminderOptions = document.querySelectorAll('.reminder-option');
-    reminderOptions.forEach(opt => {
-        const check = opt.querySelector('.reminder-check');
-        if (opt.getAttribute('data-value') === option) {
-            opt.classList.add('bg-blue-50', 'dark:bg-blue-900/20');
-            if (check) check.classList.remove('hidden');
-        } else {
-            opt.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
-            if (check) check.classList.add('hidden');
+    option = option || '30 minutes before';
+    const select = document.getElementById('reminderSelect');
+    if (select) {
+        // Keep reminders saved with older options (e.g. "2 days before") selectable when editing
+        if (![...select.options].some(o => o.value === option)) {
+            select.add(new Option(option, option));
         }
-    });
-    
-    // Close the dropdown
-    toggleReminderDropdown();
+        select.value = option;
+    }
+    const reminderText = document.getElementById('reminderText');
+    if (reminderText) reminderText.textContent = option;
 }
+window.selectReminder = selectReminder;
 
-// Select color from picker
-function selectColor(colorName, element) {
-     const colorButton = document.querySelector('button[onclick="toggleColorPicker()"]');
-     const colorPicker = document.getElementById('colorPicker');
-     
-     // Remove previous checkmark
-     const previousCheckmark = colorPicker.querySelector('.checkmark');
-     if (previousCheckmark) {
-         previousCheckmark.remove();
-     }
-     
-     // Add checkmark to selected color
-     const checkmark = document.createElement('div');
-     checkmark.className = 'checkmark absolute top-0 left-0 w-full h-full flex items-center justify-center';
-     checkmark.innerHTML = '<span class="material-symbols-outlined text-white text-xs">check</span>';
-     element.appendChild(checkmark);
-     
-     // Update button color
-     const colorMap = {
-         'red': 'bg-red-500',
-         'orange': 'bg-orange-500',
-         'green': 'bg-green-400',
-         'blue': 'bg-blue-400',
-         'purple': 'bg-purple-400',
-         'gray': 'bg-gray-400',
-         'pink': 'bg-pink-300',
-         'yellow': 'bg-yellow-400',
-         'darkgreen': 'bg-green-600',
-         'darkblue': 'bg-blue-600',
-         'darkpurple': 'bg-purple-600',
-         'transparent': 'bg-transparent border-2 border-gray-300'
-     };
-     
-     // Remove all color classes and add new one
-     colorButton.className = colorButton.className.replace(/bg-\w+-\d+|border-\d+/, '');
-     colorButton.className += ` ${colorMap[colorName]}`;
-     
-     // Close color picker
-     colorPicker.classList.add('hidden');
- }
+const SCHEDULE_TYPES = ['Meeting', 'Conference', 'Event'];
+const SCHEDULE_TYPE_COLORS = { Meeting: 'bg-blue-500', Conference: 'bg-violet-500', Event: 'bg-emerald-500' };
+
+// Type selector: highlight the chosen button and mirror it into #eventTypeSelect
+function setEventType(type) {
+    if (!SCHEDULE_TYPES.includes(type)) type = 'Event';
+    document.querySelectorAll('.event-type-tag').forEach(btn => {
+        const on = btn.getAttribute('data-type') === type;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    const select = document.getElementById('eventTypeSelect');
+    if (select) select.value = type;
+}
+window.setEventType = setEventType;
+
  </script>
  
 <script>
 const API_BASE = 'api/scheduler.php';
-const AUTH_TOKEN = '<?php echo $token; ?>';
+const AUTH_TOKEN = <?php echo json_encode((string) $token, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 const ATTACHMENTS_API = 'api/scheduler-attachments.php';
 
 /**
@@ -4407,20 +3318,7 @@ window.createSchedule = async function(scheduleData, attachmentFiles = []) {
 
             if (typeof loadSchedules === 'function') loadSchedules();
 
-            // Check for notifications after creating schedule (including schedule notifications)
-            setTimeout(async () => {
-                if (typeof checkNotifications === 'function') {
-                    await checkNotifications();
-                }
-                // Reload notifications to display them immediately
-                if (typeof loadNotifications === 'function') {
-                    await loadNotifications();
-                }
-                // Update badge
-                if (typeof updateNotificationBadge === 'function') {
-                    await updateNotificationBadge();
-                }
-            }, 500);
+            refreshShellNotifications();
 
             // Clear attachment input and preview after successful save
             const attachmentInput = document.getElementById('eventAttachmentsInput');
@@ -4447,9 +3345,7 @@ window.createSchedule = async function(scheduleData, attachmentFiles = []) {
 window.loadSchedules = async function() {
     try {
         // Clear events array FIRST to prevent showing stale data
-        console.log('🔄 Loading schedules from database...');
         events = [];
-        localStorage.setItem('calendarEvents', JSON.stringify(events));
         // Clear the calendar display immediately
         renderEventsOnCalendar();
         renderMyEvents();
@@ -4466,13 +3362,10 @@ window.loadSchedules = async function() {
         if (result.success) {
             // Handle both empty array and undefined/null cases
             const schedules = result.schedules || [];
-            console.log('✅ Loaded schedules from database:', schedules.length);
             
             if (schedules.length === 0) {
-                // No schedules in database - ensure events array is empty
-                console.log('ℹ️ No schedules found in database, clearing events');
                 events = [];
-                localStorage.setItem('calendarEvents', JSON.stringify(events));
+                eventsLoaded = true;
                 
                 // Clean up all reminders since there are no events
                 if (typeof cleanupRemindersForDeletedEvents === 'function') {
@@ -4481,11 +3374,6 @@ window.loadSchedules = async function() {
                 
                 renderEventsOnCalendar();
                 renderMyEvents();
-                
-                // Clear schedules container if it exists
-                if (typeof renderSchedules === 'function') {
-                    renderSchedules([]);
-                }
                 
                 return [];
             }
@@ -4512,42 +3400,27 @@ window.loadSchedules = async function() {
                     id: schedule.id, // Use database ID
                     title: schedule.title,
                     description: schedule.description || '',
-                    location: '', // Location is separate from description
+                    location: schedule.location || '',
+                    type: schedule.event_type || 'Event',
+                    endTime: schedule.end_time ? time24ToDisplay(schedule.end_time) : '',
                     date: `${dayNames[scheduleDate.getDay()]}, ${day} ${monthNames[month]} ${year}`,
                     dayNumber: day,
                     month: month,
                     year: year,
-                    startTime: schedule.scheduled_time || '',
+                    startTime: time24ToDisplay(schedule.scheduled_time || ''),
                     scheduled_time: schedule.scheduled_time || '', // Keep for compatibility
                     time: schedule.scheduled_time || '', // Keep for compatibility
-                    color: 'bg-blue-500', // Default color
+                    color: SCHEDULE_TYPE_COLORS[schedule.event_type] || 'bg-blue-500',
                     dbId: schedule.id // Store database ID for reference
                 };
-                
-                console.log('✅ Converted schedule to event:', { 
-                    id: schedule.id, 
-                    title: schedule.title,
-                    dateStr, 
-                    year, 
-                    month: month + 1, 
-                    day,
-                    eventMonth: month,
-                    eventYear: year,
-                    eventDayNumber: day,
-                    eventDate: eventObj.date
-                });
                 
                 return eventObj;
             });
             
-            console.log('✅ Total events after conversion:', dbSchedules.length);
-            console.log('✅ Events array:', dbSchedules);
             
-            // Replace localStorage events with database schedules
             events = dbSchedules;
-            localStorage.setItem('calendarEvents', JSON.stringify(events));
+            eventsLoaded = true;
             
-            console.log('✅ Events array updated, current calendar month/year:', currentCalendarDate.getMonth() + 1, currentCalendarDate.getFullYear());
             
             // Clean up reminders for deleted events
             if (typeof cleanupRemindersForDeletedEvents === 'function') {
@@ -4558,24 +3431,17 @@ window.loadSchedules = async function() {
             renderEventsOnCalendar();
             renderMyEvents();
             
-            // Also render in schedules container if it exists
-            if (typeof renderSchedules === 'function') {
-                renderSchedules(schedules);
-            }
-            
             // Check for today's events and show attendance confirmation modal
             setTimeout(() => {
                 checkTodaysEvents();
             }, 500);
             
-            console.log('✅ Calendar re-rendered with schedules');
             
             return schedules;
         } else {
             console.error('❌ Failed to load schedules:', result);
             // On error, keep events cleared to avoid showing stale data
             events = [];
-            localStorage.setItem('calendarEvents', JSON.stringify(events));
             renderEventsOnCalendar();
             renderMyEvents();
         }
@@ -4583,7 +3449,6 @@ window.loadSchedules = async function() {
         console.error('Load schedules error:', error);
         // On error, keep events cleared to avoid showing stale data
         events = [];
-        localStorage.setItem('calendarEvents', JSON.stringify(events));
         renderEventsOnCalendar();
         renderMyEvents();
     }
@@ -4594,7 +3459,6 @@ window.deleteSchedule = async function(scheduleId) {
         showToast('Error: Schedule ID is missing', 'error');
         return;
     }
-    console.log('Attempting to delete schedule with ID:', scheduleId);
     
     try {
         // Delete from database via API (accepts either ?action=delete&id=X or just ?id=X)
@@ -4606,9 +3470,7 @@ window.deleteSchedule = async function(scheduleId) {
             }
         });
 
-        console.log('Delete response status:', response.status);
         const responseText = await response.text();
-        console.log('Delete response text:', responseText);
         
         let result;
         try {
@@ -4619,7 +3481,6 @@ window.deleteSchedule = async function(scheduleId) {
             return;
         }
         
-        console.log('Delete result:', result);
 
         if (result.success) {
             // Close attendance modal if it's open for this deleted event
@@ -4677,57 +3538,13 @@ window.updateSchedule = async function(scheduleId, scheduleData) {
     }
 };
 
-function renderSchedules(schedules) {
-    const container = document.getElementById('schedulesContainer');
-    if (!container) return;
-
-    if (schedules.length === 0) {
-        container.innerHTML = '<p class="text-center text-text-muted-light dark:text-text-muted-dark">No schedules found</p>';
-        return;
-    }
-
-    container.innerHTML = schedules.map(schedule => `
-        <div class="schedule-card p-4 border border-border-light dark:border-border-dark rounded-lg">
-            <h3 class="font-semibold">${escapeHtml(schedule.title)}</h3>
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark">${escapeHtml(schedule.description || '')}</p>
-            <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">${schedule.scheduled_date} ${schedule.scheduled_time || ''}</p>
-            <div class="mt-2 flex gap-2">
-                <button onclick="editSchedule(${schedule.id})" class="text-sm text-primary hover:underline">Edit</button>
-                <button onclick="deleteSchedule(${schedule.id})" class="text-sm text-red-500 hover:underline">Delete</button>
-            </div>
-        </div>
-    `).join('');
-}
-
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
 // Load schedules from database on page load (database is single source of truth)
 document.addEventListener('DOMContentLoaded', async function() {
     // Load schedules from database first to populate calendar
     if (typeof loadSchedules === 'function') {
         await loadSchedules();
     }
-    
-    try {
-        const profile = JSON.parse(localStorage.getItem('lilac_profile'));
-        if (profile && profile.avatar) {
-            const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-            if (sidebarProfilePicture) {
-                sidebarProfilePicture.style.backgroundImage = `url('${profile.avatar}')`;
-            }
-
-            const profileName = document.querySelector('.sidebar-profile-info p');
-            if (profileName && profile.name) {
-                profileName.textContent = profile.name;
-            }
-        }
-    } catch (error) {
-        console.log('No profile data found in localStorage');
-    }
+    checkScheduleReminders();
 
     // Initialize attachments dropzone behaviour
     try {
@@ -4745,12 +3562,12 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                 currentEventAttachments.forEach(file => {
                     const item = document.createElement('div');
-                    item.className = 'flex items-center text-[10px] text-slate-600 dark:text-slate-300';
+                    item.className = 'flex items-center text-xs text-slate-600 dark:text-slate-300';
 
                     const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
                     item.innerHTML = `
                         <span class="material-symbols-outlined mr-1 text-xs">description</span>
-                        <span class="truncate max-w-[180px]" title="${file.name}">${file.name}</span>
+                        <span class="truncate max-w-[180px]" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
                         <span class="ml-1 text-[9px] text-slate-400">(${sizeMb}MB)</span>
                     `;
                     listContainer.appendChild(item);
@@ -4795,793 +3612,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 });
 </script>
 
-<!-- Notification System -->
 <script>
-    // Notification System - Reusable for all pages
-    (function() {
-        const notificationBtn = document.getElementById('notificationBtn');
-        const notificationDropdown = document.getElementById('notificationDropdown');
-        const notificationBadge = document.getElementById('notificationBadge');
-        const notificationList = document.getElementById('notificationList');
-        const noNotifications = document.getElementById('noNotifications');
-        const markAllReadBtn = document.getElementById('markAllReadBtn');
-        const viewAllNotifications = document.getElementById('viewAllNotifications');
-        
-        if (!notificationBtn || !notificationDropdown) return; // Exit if elements don't exist
-        
-        let notifications = [];
-        
-        if (notificationList) {
-            notificationList.addEventListener('click', handleNotificationListClick);
-            notificationList.addEventListener('keydown', handleNotificationListKeydown);
-        }
-        
-        // Toggle dropdown - Always refresh notifications when opening to ensure sync across all pages
-        notificationBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            notificationDropdown.classList.toggle('hidden');
-            if (!notificationDropdown.classList.contains('hidden')) {
-                // Always reload notifications from API to ensure we have the latest from all pages
-                loadNotifications();
-            }
-        });
-        
-        // Close dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!notificationBtn.contains(e.target) && !notificationDropdown.contains(e.target)) {
-                notificationDropdown.classList.add('hidden');
-            }
-        });
-        
-        // Create all notifications modal if it doesn't exist
-        function createAllNotificationsModal() {
-            if (document.getElementById('allNotificationsModal')) {
-                return; // Modal already exists
-            }
-            
-            const modalHTML = `
-                <div id="allNotificationsModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm hidden">
-                    <div class="w-full max-w-4xl bg-card-light dark:bg-card-dark rounded-xl shadow-2xl m-4 flex flex-col max-h-[90vh] border border-border-light dark:border-border-dark">
-                        <!-- Modal Header -->
-                        <div class="p-6 border-b border-border-light dark:border-border-dark flex-shrink-0">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <h3 class="text-xl font-semibold text-text-light dark:text-text-dark">All Notifications</h3>
-                                    <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">Manage your MOU/MOA notifications</p>
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <button id="markAllReadModalBtn" class="px-4 py-2 text-sm font-medium text-primary bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30">
-                                        Mark All Read
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Filter Tabs -->
-                        <div class="px-6 py-4 border-b border-border-light dark:border-border-dark flex-shrink-0">
-                            <div class="flex space-x-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-                                <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm" data-filter="all">
-                                    All
-                                </button>
-                                <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 dark:text-gray-400" data-filter="critical">
-                                    Critical
-                                </button>
-                                <button class="notification-tab px-4 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 dark:text-gray-400" data-filter="unread">
-                                    Unread
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <!-- Notifications List -->
-                        <div id="allNotificationsList" class="flex-1 overflow-y-auto p-6">
-                            <div class="text-center py-12">
-                                <span class="material-symbols-outlined text-6xl text-text-muted-light dark:text-text-muted-dark mb-4 block">notifications_off</span>
-                                <p class="text-text-muted-light dark:text-text-muted-dark text-lg">Loading notifications...</p>
-                            </div>
-                        </div>
-                        
-                        <!-- Modal Footer -->
-                        <div class="p-6 border-t border-border-light dark:border-border-dark flex-shrink-0">
-                            <div class="flex items-center justify-between">
-                                <div class="text-sm text-text-muted-light dark:text-text-muted-dark">
-                                    <span id="notificationsCount">0</span> notifications
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <button id="clearOldNotifications" class="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">
-                                        Clear All
-                                    </button>
-                                    <button id="closeAllNotificationsModalBtn2" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-background-dark/50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800">
-                                        Close
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            document.body.insertAdjacentHTML('beforeend', modalHTML);
-            setupAllNotificationsModalEvents();
-        }
-        
-        // Setup event listeners for the all notifications modal
-        function setupAllNotificationsModalEvents() {
-            const modal = document.getElementById('allNotificationsModal');
-            if (!modal) return;
-            
-            const closeBtn2 = document.getElementById('closeAllNotificationsModalBtn2');
-            const markAllReadBtn = document.getElementById('markAllReadModalBtn');
-            const clearOldBtn = document.getElementById('clearOldNotifications');
-            const tabs = document.querySelectorAll('.notification-tab');
-            
-            // Close modal handler
-            if (closeBtn2) {
-                closeBtn2.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    closeAllNotificationsModal();
-                });
-            }
-            
-            // Close modal when clicking outside
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    closeAllNotificationsModal();
-                }
-            });
-            
-            // Close modal with Escape key
-            const escapeHandler = function(e) {
-                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-                    closeAllNotificationsModal();
-                }
-            };
-            document.addEventListener('keydown', escapeHandler);
-            
-            // Mark all as read
-            if (markAllReadBtn) {
-                markAllReadBtn.addEventListener('click', async function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    try {
-                        const response = await fetch('api/notifications.php', {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ action: 'mark_all_read' })
-                        });
-                        const data = await response.json();
-                        if (data.success) {
-                            await loadAllNotificationsIntoModal();
-                            if (typeof updateNotificationBadge === 'function') {
-                                await updateNotificationBadge();
-                            }
-                        }
-                    } catch (error) {
-                        console.error('Error marking all as read:', error);
-                    }
-                });
-            }
-            
-            // Clear all notifications
-            let isClearingAll = false;
-            if (clearOldBtn) {
-                clearOldBtn.addEventListener('click', async function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
-                    if (isClearingAll) return;
-                    isClearingAll = true;
-                    
-                    try {
-                        const response = await fetch('api/notifications.php', {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ action: 'mark_all_read' })
-                        });
-                        if (response.ok) {
-                            await loadAllNotificationsIntoModal();
-                            if (typeof updateNotificationBadge === 'function') {
-                                await updateNotificationBadge();
-                            }
-                        }
-                    } catch (error) {
-                        console.error('Error clearing notifications:', error);
-                    } finally {
-                        isClearingAll = false;
-                    }
-                });
-            }
-            
-            // Tab filtering
-            if (tabs && tabs.length > 0) {
-                tabs.forEach(tab => {
-                    tab.addEventListener('click', function() {
-                        tabs.forEach(t => {
-                            t.classList.remove('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                            t.classList.add('text-gray-600', 'dark:text-gray-400');
-                        });
-                        this.classList.remove('text-gray-600', 'dark:text-gray-400');
-                        this.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-900', 'dark:text-white', 'shadow-sm');
-                        const filter = this.dataset.filter;
-                        filterAllNotifications(filter);
-                    });
-                });
-            }
-        }
-        
-        // Store notifications for filtering
-        let allNotificationsData = [];
-        
-        // Filter notifications
-        function filterAllNotifications(filter) {
-            const modalList = document.getElementById('allNotificationsList');
-            if (!modalList) return;
-            let filteredNotifications = allNotificationsData;
-            if (filter === 'unread') {
-                filteredNotifications = allNotificationsData.filter(n => !n.is_read);
-            } else if (filter === 'critical') {
-                filteredNotifications = allNotificationsData.filter(n => 
-                    n.type === 'mou_expired' || 
-                    (n.type === 'mou_expiring_soon' && n.mou_days_until_expiry !== undefined && n.mou_days_until_expiry <= 3)
-                );
-            }
-            renderNotificationsInModal(filteredNotifications);
-        }
-        
-        // Render notifications in modal
-        function renderNotificationsInModal(notifications) {
-            const modalList = document.getElementById('allNotificationsList');
-            const countElement = document.getElementById('notificationsCount');
-            if (!modalList) return;
-            if (countElement) countElement.textContent = notifications.length;
-            if (notifications.length === 0) {
-                modalList.innerHTML = `<div class="text-center py-12"><span class="material-symbols-outlined text-6xl text-gray-400 dark:text-gray-600 mb-4 block">notifications_off</span><p class="text-gray-500 dark:text-gray-400 text-lg">No notifications</p></div>`;
-                return;
-            }
-            // Use existing rendering logic from loadAllNotificationsIntoModal
-        }
-        
-        // Show all notifications modal
-        function showAllNotificationsModal() {
-            createAllNotificationsModal();
-            const modal = document.getElementById('allNotificationsModal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                loadAllNotificationsIntoModal();
-            }
-        }
-        
-        // Close all notifications modal
-        function closeAllNotificationsModal() {
-            const modal = document.getElementById('allNotificationsModal');
-            if (modal) {
-                modal.classList.add('hidden');
-            }
-        }
-        
-        // Load all notifications into the modal
-        async function loadAllNotificationsIntoModal() {
-            const modalList = document.getElementById('allNotificationsList');
-            const countElement = document.getElementById('notificationsCount');
-            
-            if (!modalList) return;
-            
-            try {
-                const response = await fetch('api/notifications.php');
-                const data = await response.json();
-                
-                if (data.notifications && Array.isArray(data.notifications)) {
-                    let allNotifications = data.notifications;
-                    
-                    // Sort by created_at (most recent first)
-                    allNotifications.sort((a, b) => {
-                        const dateA = new Date(a.created_at);
-                        const dateB = new Date(b.created_at);
-                        return dateB - dateA;
-                    });
-                    
-                    // Update count
-                    if (countElement) {
-                        countElement.textContent = allNotifications.length;
-                    }
-                    
-                    // Render notifications
-                    if (allNotifications.length === 0) {
-                        modalList.innerHTML = `
-                            <div class="text-center py-12">
-                                <span class="material-symbols-outlined text-6xl text-text-muted-light dark:text-text-muted-dark mb-4 block">notifications_off</span>
-                                <p class="text-text-muted-light dark:text-text-muted-dark text-lg">No notifications</p>
-                            </div>
-                        `;
-                    } else {
-                        modalList.innerHTML = allNotifications.map(notif => {
-                            const timeAgo = getTimeAgo(notif.created_at);
-                            const icon = getNotificationIcon(notif.type);
-                            const bgColor = getNotificationBgColor(notif.type);
-                            const targetUrl = getNotificationUrl(notif);
-                            const urlAttribute = targetUrl ? ` data-url="${encodeURIComponent(targetUrl)}"` : '';
-                            const isMouNotification = notif.related_type === 'mou_moa';
-                            const isConfirmed = notif.is_confirmed || false;
-                            
-                            // Add Renew/Renewed buttons for MOU notifications that aren't confirmed
-                            let actionButtons = '';
-                            if (isMouNotification && !isConfirmed) {
-                                actionButtons = `
-                                    <div class="mt-3 flex gap-2">
-                                        <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'renewed', ${notif.related_id})" 
-                                                class="px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                            <span class="material-symbols-outlined text-sm">check_circle</span>
-                                            Renewed
-                                        </button>
-                                        <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'not_renewed', ${notif.related_id})" 
-                                                class="px-3 py-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                            <span class="material-symbols-outlined text-sm">cancel</span>
-                                            Not Renewed
-                                        </button>
-                                    </div>
-                                `;
-                            } else if (isMouNotification && isConfirmed) {
-                                const statusText = notif.mou_renewal_status === 'renewed' ? 'Renewed' : 'Not Renewed';
-                                const statusColor = notif.mou_renewal_status === 'renewed' ? 'text-green-500' : 'text-red-500';
-                                actionButtons = `
-                                    <div class="mt-2">
-                                        <p class="text-xs ${statusColor} font-medium flex items-center gap-1">
-                                            <span class="material-symbols-outlined text-sm">${notif.mou_renewal_status === 'renewed' ? 'check_circle' : 'cancel'}</span>
-                                            Status: ${statusText}
-                                        </p>
-                                    </div>
-                                `;
-                            }
-                            
-                            const actionHint = targetUrl && !isMouNotification ? '<p class="text-xs text-primary mt-2 font-semibold flex items-center gap-1">Open related record<span class="material-symbols-outlined text-sm">arrow_outward</span></p>' : '';
-                            
-                            return `
-                                <div class="p-4 border-b border-border-light dark:border-border-dark hover:bg-background-light dark:hover:bg-background-dark cursor-pointer transition-colors ${notif.is_read ? 'opacity-60' : ''}" 
-                                     data-notification-id="${notif.id}"${urlAttribute}>
-                                    <div class="flex items-start gap-3">
-                                        <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                                            <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <p class="text-sm font-medium text-text-light dark:text-text-dark">${escapeHtml(notif.title)}</p>
-                                            <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">${escapeHtml(notif.message)}</p>
-                                            <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">${timeAgo}</p>
-                                            ${actionHint}
-                                            ${actionButtons}
-                                        </div>
-                                        ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                                    </div>
-                                </div>
-                            `;
-                        }).join('');
-                        
-                        // Add click handlers for notifications in modal
-                        modalList.querySelectorAll('[data-notification-id]').forEach(item => {
-                            item.addEventListener('click', async function(e) {
-                                // Don't trigger if clicking on buttons
-                                if (e.target.closest('button')) {
-                                    return;
-                                }
-                                
-                                const notificationId = Number(item.dataset.notificationId);
-                                if (notificationId) {
-                                    await markNotificationAsRead(notificationId);
-                                    const targetUrl = decodeUrlAttribute(item.dataset.url);
-                                    if (targetUrl) {
-                                        closeAllNotificationsModal();
-                                        window.location.href = targetUrl;
-                                    }
-                                }
-                            });
-                        });
-                    }
-                }
-            } catch (error) {
-                console.error('Error loading notifications into modal:', error);
-                modalList.innerHTML = `
-                    <div class="text-center py-12">
-                        <span class="material-symbols-outlined text-6xl text-red-500 mb-4 block">error</span>
-                        <p class="text-text-light dark:text-text-dark text-lg">Error loading notifications</p>
-                    </div>
-                `;
-            }
-        }
-        
-        // View all notifications - open modal
-        if (viewAllNotifications) {
-            viewAllNotifications.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
-                // Close dropdown first
-                if (notificationDropdown) {
-                    notificationDropdown.classList.add('hidden');
-                }
-                showAllNotificationsModal();
-            }, true); // Use capture phase to ensure it runs first
-        }
-        
-        // Check for new notifications and create them
-        async function checkNotifications() {
-            try {
-                console.log('Checking for notifications...');
-                const response = await fetch('api/notifications.php?action=check');
-                const data = await response.json();
-                if (data.success) {
-                    console.log('Notifications checked:', data);
-                    if (data.mou_notifications_created > 0) {
-                        console.log(`✓ Created ${data.mou_notifications_created} MOU notification(s)`);
-                    }
-                    if (data.schedule_notifications_created > 0) {
-                        console.log(`✓ Created ${data.schedule_notifications_created} schedule notification(s)`);
-                    } else {
-                        console.log('No new schedule notifications created (may already exist or no schedules found)');
-                    }
-                } else {
-                    console.warn('Notification check failed:', data);
-                }
-            } catch (error) {
-                console.error('Error checking notifications:', error);
-            }
-        }
-        
-        // Load notifications from API
-        let hasPlayedInitialNotificationSound = false;
-        async function loadNotifications() {
-            try {
-                const response = await fetch('api/notifications.php');
-                const data = await response.json();
-                if (data.notifications) {
-                    const previousNotifications = notifications || [];
-
-                    // Use the notifications exactly as returned by the API so the
-                    // count and list match what other pages (awards, events, documents)
-                    // display, without any extra de-duplication on the client side.
-                    notifications = data.notifications.slice();
-                    
-                    // Sort by created_at (most recent first)
-                    notifications.sort((a, b) => {
-                        const dateA = new Date(a.created_at);
-                        const dateB = new Date(b.created_at);
-                        return dateB - dateA;
-                    });
-                    
-                    updateNotificationDisplay();
-                    updateNotificationBadge();
-                    
-                    // Process notifications for bars and sounds
-                    if (window.processNotificationsForBars) {
-                        window.processNotificationsForBars(notifications, previousNotifications);
-                    }
-                    
-                    // Play sound for new MOU/MOA notifications (skip on very first page load)
-                    const newNotifications = previousNotifications.length > 0 
-                        ? notifications.filter(n => !previousNotifications.some(p => p.id === n.id))
-                        : notifications;
-                    
-                    if (hasPlayedInitialNotificationSound) {
-                        if (window.NotificationSound && window.NotificationSound.checkAndPlay) {
-                            window.NotificationSound.checkAndPlay(newNotifications);
-                        } else if (window.checkAndPlayMouNotificationSound) {
-                            window.checkAndPlayMouNotificationSound(newNotifications);
-                        }
-                    }
-                    
-                    // Mark that we've handled the first load
-                    hasPlayedInitialNotificationSound = true;
-                }
-            } catch (error) {
-                console.error('Error loading notifications:', error);
-            }
-        }
-        
-        // Get unread count - prefer using the notifications already loaded
-        // on this page so the badge matches exactly what is rendered.
-        async function updateNotificationBadge() {
-            try {
-                const badge = document.getElementById('notificationBadge');
-                const enabled = window.areNotificationsEnabled ? await window.areNotificationsEnabled() : true;
-                
-                if (!enabled) {
-                    if (badge) {
-                        badge.classList.add('hidden');
-                    }
-                    return;
-                }
-
-                let count = 0;
-
-                // If notifications are loaded, derive the unread count locally so
-                // duplicate collapsing in the UI is reflected in the badge.
-                if (Array.isArray(notifications) && notifications.length > 0) {
-                    count = notifications.filter(n => !n.is_read).length;
-                } else {
-                    // Fallback: ask the API for the unread count when we haven't
-                    // populated the notifications array yet on this page.
-                    const response = await fetch('api/notifications.php?action=count');
-                    if (!response.ok) {
-                        console.error('Failed to get notification count:', response.status, response.statusText);
-                        return;
-                    }
-                    const data = await response.json();
-                    count = data.count || 0;
-                }
-                
-                if (badge) {
-                    if (count > 0) {
-                        badge.textContent = count > 99 ? '99+' : count;
-                        badge.classList.remove('hidden');
-                    } else {
-                        badge.classList.add('hidden');
-                    }
-                } else {
-                    console.warn('Notification badge element not found');
-                }
-            } catch (error) {
-                console.error('Error updating notification badge:', error);
-            }
-        }
-        
-        // Update notification display
-        function updateNotificationDisplay() {
-            if (!notificationList) return;
-            
-            if (notifications.length === 0) {
-                if (noNotifications) {
-                    noNotifications.classList.remove('hidden');
-                }
-                notificationList.innerHTML = '';
-                return;
-            }
-            
-            if (noNotifications) {
-                noNotifications.classList.add('hidden');
-            }
-            
-            notificationList.innerHTML = notifications.map(notif => {
-                const timeAgo = getTimeAgo(notif.created_at);
-                const icon = getNotificationIcon(notif.type);
-                const bgColor = getNotificationBgColor(notif.type);
-                const targetUrl = getNotificationUrl(notif);
-                const urlAttribute = targetUrl ? ` data-url="${encodeURIComponent(targetUrl)}"` : '';
-                const isMouNotification = notif.related_type === 'mou_moa';
-                const isConfirmed = notif.is_confirmed || false;
-                
-                // Show confirmation buttons for MOU notifications that haven't been confirmed
-                let confirmationButtons = '';
-                if (isMouNotification && !isConfirmed) {
-                    confirmationButtons = `
-                        <div class="mt-3 flex gap-2">
-                            <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'renewed', ${notif.related_id})" 
-                                    class="px-3 py-1.5 text-xs font-medium bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">check_circle</span>
-                                Renewed
-                            </button>
-                            <button onclick="event.stopPropagation(); if(typeof confirmMouRenewal === 'function') confirmMouRenewal(${notif.id}, 'not_renewed', ${notif.related_id})" 
-                                    class="px-3 py-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">cancel</span>
-                                Not Renewed
-                            </button>
-                        </div>
-                    `;
-                } else if (isMouNotification && isConfirmed) {
-                    const statusText = notif.mou_renewal_status === 'renewed' ? 'Renewed' : 'Not Renewed';
-                    const statusColor = notif.mou_renewal_status === 'renewed' ? 'text-green-500' : 'text-red-500';
-                    confirmationButtons = `
-                        <div class="mt-2">
-                            <p class="text-xs ${statusColor} font-medium flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">${notif.mou_renewal_status === 'renewed' ? 'check_circle' : 'cancel'}</span>
-                                Status: ${statusText}
-                            </p>
-                        </div>
-                    `;
-                }
-                
-                const actionHint = targetUrl && !isMouNotification ? '<p class="text-xs text-primary mt-2 font-semibold flex items-center gap-1">Open related record<span class="material-symbols-outlined text-sm">arrow_outward</span></p>' : '';
-                
-                return `
-                    <div class="p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background-dark ${notif.is_read ? 'opacity-60' : ''}" 
-                         role="button"
-                         tabindex="0"
-                         data-id="${notif.id}"
-                         data-notification-id="${notif.id}"${urlAttribute}>
-                        <div class="flex items-start gap-3">
-                            <div class="flex-shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center">
-                                <span class="material-symbols-outlined text-white text-lg">${icon}</span>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-medium text-gray-900 dark:text-white">${escapeHtml(notif.title)}</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${escapeHtml(notif.message)}</p>
-                                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">${timeAgo}</p>
-                                ${actionHint}
-                                ${confirmationButtons}
-                            </div>
-                            ${!notif.is_read ? '<div class="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-2"></div>' : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-        
-        function handleNotificationListClick(event) {
-            const target = event.target.closest('[data-notification-id]');
-            if (!target) return;
-            event.preventDefault();
-            handleNotificationSelection(target);
-        }
-        
-        function handleNotificationListKeydown(event) {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            const target = event.target.closest('[data-notification-id]');
-            if (!target) return;
-            event.preventDefault();
-            handleNotificationSelection(target);
-        }
-        
-        async function handleNotificationSelection(element) {
-            const notificationId = Number(element.dataset.notificationId);
-            if (!notificationId) return;
-            
-            await markNotificationAsRead(notificationId);
-            
-            const targetUrl = decodeUrlAttribute(element.dataset.url);
-            if (targetUrl) {
-                if (notificationDropdown) {
-                    notificationDropdown.classList.add('hidden');
-                }
-                window.location.href = targetUrl;
-            }
-        }
-        
-        // Mark notification as read
-        window.markNotificationAsRead = async function(id) {
-            try {
-                const response = await fetch(`api/notifications.php?id=${id}`, {
-                    method: 'PUT'
-                });
-                const data = await response.json();
-                if (data.success) {
-                    const notif = notifications.find(n => n.id === id);
-                    if (notif) {
-                        notif.is_read = true;
-                        updateNotificationDisplay();
-                        updateNotificationBadge();
-                    }
-                    return true;
-                }
-                return false;
-            } catch (error) {
-                console.error('Error marking notification as read:', error);
-                return false;
-            }
-        };
-        
-        // Mark all as read
-        if (markAllReadBtn) {
-            markAllReadBtn.addEventListener('click', async () => {
-                try {
-                    const response = await fetch('api/notifications.php', {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ action: 'mark_all_read' })
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        notifications.forEach(n => n.is_read = true);
-                        updateNotificationDisplay();
-                        updateNotificationBadge();
-                    }
-                } catch (error) {
-                    console.error('Error marking all as read:', error);
-                }
-            });
-        }
-        
-        // Helper functions
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-        
-        function getTimeAgo(dateString) {
-            const date = new Date(dateString);
-            const now = new Date();
-            const diffInSeconds = Math.floor((now - date) / 1000);
-            
-            if (diffInSeconds < 60) return 'Just now';
-            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-            if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-            return date.toLocaleDateString();
-        }
-        
-        function getNotificationIcon(type) {
-            const icons = {
-                'mou_expiring': 'schedule',
-                'mou_expired': 'warning',
-                'event_upcoming': 'event',
-                'event_today': 'today',
-                'system': 'info'
-            };
-            return icons[type] || 'notifications';
-        }
-        
-        function getNotificationBgColor(type) {
-            const colors = {
-                'mou_expiring': 'bg-yellow-500',
-                'mou_expired': 'bg-red-500',
-                'event_upcoming': 'bg-blue-500',
-                'event_today': 'bg-green-500',
-                'system': 'bg-gray-500'
-            };
-            return colors[type] || 'bg-gray-500';
-        }
-        
-        function getNotificationUrl(notif) {
-            if (!notif || !notif.related_type || !notif.related_id) {
-                return '';
-            }
-            
-            const encodedId = encodeURIComponent(notif.related_id);
-            
-            if (notif.related_type === 'mou_moa') {
-                return `mou-moa.php?entry=${encodedId}`;
-            }
-            
-            if (notif.related_type === 'event') {
-                return `events-activities.php?event=${encodedId}`;
-            }
-            
-            if (notif.related_type === 'schedule') {
-                return `scheduler.php`;
-            }
-            
-            return '';
-        }
-        
-        function decodeUrlAttribute(value) {
-            if (!value) return '';
-            try {
-                return decodeURIComponent(value);
-            } catch (error) {
-                console.warn('Unable to decode notification URL attribute:', error);
-                return value;
-            }
-        }
-        
-        async function refreshNotificationIndicators() {
-            try {
-                await checkNotifications();
-                await loadNotifications(); // Load notifications after checking
-                await updateNotificationBadge();
-            } catch (error) {
-                console.error('Error refreshing notification indicators:', error);
-            }
-        }
-        
-        // Initialize: Check for notifications and load them
-        document.addEventListener('DOMContentLoaded', () => {
-            // Update badge immediately on page load
-            updateNotificationBadge();
-            
-            refreshNotificationIndicators();
-            
-            // Refresh notifications every 5 minutes
-            setInterval(() => {
-                refreshNotificationIndicators();
-            }, 5 * 60 * 1000);
-            
-            // Update badge every 30 seconds for real-time updates
-            setInterval(() => {
-                updateNotificationBadge();
-            }, 30000);
-        });
-    })();
 
 // Schedule Reminder Notification System
 function scheduleReminderNotification(event) {
@@ -5667,12 +3698,13 @@ function scheduleReminderNotification(event) {
     
     // Only schedule if reminder time is in the future
     if (reminderTime <= new Date()) {
-        console.log('Reminder time has already passed, not scheduling:', reminderTime);
         return;
     }
     
     // Save reminder to localStorage
-    const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]');
+    // Replace any pending reminder for this event (editing an event used to stack duplicates)
+    const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]')
+        .filter(r => r.confirmed || String(r.eventId) !== String(event.id) || r.reminderText === 'Today');
     const reminderId = `reminder-${event.id}-${Date.now()}`;
     
     reminders.push({
@@ -5689,11 +3721,12 @@ function scheduleReminderNotification(event) {
     });
     
     localStorage.setItem('scheduleReminders', JSON.stringify(reminders));
-    console.log('✅ Reminder scheduled for:', reminderTime, 'Event:', event.title);
 }
 
 // Clean up reminders for events that no longer exist
 function cleanupRemindersForDeletedEvents() {
+    // Until the server list is in, `events` is empty – cleaning up then would wipe every reminder.
+    if (!eventsLoaded) return;
     const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]');
     const eventIds = new Set(events.map(e => String(e.id)));
     
@@ -5701,19 +3734,18 @@ function cleanupRemindersForDeletedEvents() {
     const validReminders = reminders.filter(reminder => {
         const eventExists = eventIds.has(String(reminder.eventId));
         if (!eventExists) {
-            console.log('🧹 Cleaning up reminder for deleted event:', reminder.eventId, reminder.eventTitle);
         }
         return eventExists;
     });
     
     if (validReminders.length !== reminders.length) {
         localStorage.setItem('scheduleReminders', JSON.stringify(validReminders));
-        console.log(`🧹 Cleaned up ${reminders.length - validReminders.length} reminders for deleted events`);
     }
 }
 
 // Check reminders periodically
 function checkScheduleReminders() {
+    if (!eventsLoaded) return;
     // First, clean up reminders for deleted events
     cleanupRemindersForDeletedEvents();
     
@@ -5727,7 +3759,6 @@ function checkScheduleReminders() {
         
         // Skip if event no longer exists
         if (!eventIds.has(String(reminder.eventId))) {
-            console.log('⏭️ Skipping reminder for deleted event:', reminder.eventId);
             return;
         }
         
@@ -5777,7 +3808,6 @@ function showScheduleReminder(reminder) {
     // Verify event still exists before showing reminder
     const eventExists = events.some(e => String(e.id) === String(reminder.eventId));
     if (!eventExists) {
-        console.log('⏭️ Skipping reminder - event no longer exists:', reminder.eventId);
         // Remove the reminder from localStorage
         const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]');
         const filteredReminders = reminders.filter(r => r.id !== reminder.id);
@@ -5837,7 +3867,6 @@ function showAttendanceConfirmationModal(reminder) {
     // Verify event still exists before showing modal
     const eventExists = events.some(e => String(e.id) === String(reminder.eventId));
     if (!eventExists) {
-        console.log('⏭️ Skipping attendance modal - event no longer exists:', reminder.eventId);
         // Remove the reminder from localStorage
         const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]');
         const filteredReminders = reminders.filter(r => r.id !== reminder.id);
@@ -6103,7 +4132,7 @@ function confirmAttendance(reminderId, attending) {
         // Also mark all reminders for this event as confirmed
         const eventId = reminders[index].eventId;
         reminders.forEach(r => {
-            if (r.eventId === eventId) {
+            if (String(r.eventId) === String(eventId)) {
                 r.confirmed = true;
                 r.attending = attending;
             }
@@ -6111,8 +4140,8 @@ function confirmAttendance(reminderId, attending) {
         
         // Store confirmed event IDs separately for today's events check
         const confirmedEvents = JSON.parse(localStorage.getItem('confirmedAttendanceEvents') || '[]');
-        if (!confirmedEvents.includes(eventId)) {
-            confirmedEvents.push(eventId);
+        if (!confirmedEvents.map(String).includes(String(eventId))) {
+            confirmedEvents.push(String(eventId));
             localStorage.setItem('confirmedAttendanceEvents', JSON.stringify(confirmedEvents));
         }
         
@@ -6157,13 +4186,13 @@ function setupAttendanceModalButtonHandlers() {
                 confirmAttendance(reminderId, true);
             } else if (eventId) {
                 const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]');
-                const reminder = reminders.find(r => r.eventId === eventId);
+                const reminder = reminders.find(r => String(r.eventId) === String(eventId));
                 if (reminder) {
                     confirmAttendance(reminder.id, true);
                 } else {
                     const confirmedEvents = JSON.parse(localStorage.getItem('confirmedAttendanceEvents') || '[]');
-                    if (!confirmedEvents.includes(eventId)) {
-                        confirmedEvents.push(eventId);
+                    if (!confirmedEvents.map(String).includes(String(eventId))) {
+                        confirmedEvents.push(String(eventId));
                         localStorage.setItem('confirmedAttendanceEvents', JSON.stringify(confirmedEvents));
                     }
                     attendanceModal.classList.add('hidden');
@@ -6183,13 +4212,13 @@ function setupAttendanceModalButtonHandlers() {
                 confirmAttendance(reminderId, false);
             } else if (eventId) {
                 const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]');
-                const reminder = reminders.find(r => r.eventId === eventId);
+                const reminder = reminders.find(r => String(r.eventId) === String(eventId));
                 if (reminder) {
                     confirmAttendance(reminder.id, false);
                 } else {
                     const confirmedEvents = JSON.parse(localStorage.getItem('confirmedAttendanceEvents') || '[]');
-                    if (!confirmedEvents.includes(eventId)) {
-                        confirmedEvents.push(eventId);
+                    if (!confirmedEvents.map(String).includes(String(eventId))) {
+                        confirmedEvents.push(String(eventId));
                         localStorage.setItem('confirmedAttendanceEvents', JSON.stringify(confirmedEvents));
                     }
                     attendanceModal.classList.add('hidden');
@@ -6280,6 +4309,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Check for events that are today and show attendance confirmation modal
 function checkTodaysEvents() {
+    if (!eventsLoaded) return;
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const confirmedEvents = JSON.parse(localStorage.getItem('confirmedAttendanceEvents') || '[]');
@@ -6293,7 +4323,7 @@ function checkTodaysEvents() {
     // Find events that are today and not confirmed
     const todaysEvents = events.filter(event => {
         // Skip if already confirmed
-        if (confirmedEvents.includes(event.id)) {
+        if (confirmedEvents.map(String).includes(String(event.id))) {
             return false;
         }
         
@@ -6334,7 +4364,7 @@ function checkTodaysEvents() {
         
         // Check if we already have a reminder for this event today
         const reminders = JSON.parse(localStorage.getItem('scheduleReminders') || '[]');
-        let reminder = reminders.find(r => r.eventId === event.id && r.reminderText === 'Today');
+        let reminder = reminders.find(r => String(r.eventId) === String(event.id) && r.reminderText === 'Today');
         
         // If no reminder exists, create one
         if (!reminder) {

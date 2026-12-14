@@ -3,6 +3,18 @@
  * Database configuration for LILAC Awards System
  */
 
+require_once __DIR__ . '/security.php';
+
+// Never print PHP errors/stack traces into API (JSON) responses; they still go to the error log.
+if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_FILENAME'])
+    && realpath(dirname($_SERVER['SCRIPT_FILENAME'])) === realpath(__DIR__)) {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+}
+
+// CSRF defence: reject state-changing requests that come from another site.
+lilac_enforce_same_origin();
+
 // Database configuration
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'lilac');
@@ -271,6 +283,13 @@ function validateFileUpload($file) {
         throw new Exception('File size exceeds ' . (MAX_FILE_SIZE / 1024 / 1024) . 'MB limit');
     }
     
+    // The extension decides how the file is stored/served, so it must be on the allow-list too
+    // (content sniffing alone lets e.g. "shell.php" with PNG magic bytes through).
+    $extension = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
+    if (getAwardFileMimeFromExtension($extension) === null) {
+        throw new Exception('Invalid file type. Allowed types: JPG, PNG, PDF, DOCX, MP3, WAV, OGG, M4A, AAC, FLAC');
+    }
+
     $fileType = resolveAwardAnalysisMimeType($file);
     
     // Check if it's an audio file (use larger size limit)

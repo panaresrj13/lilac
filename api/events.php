@@ -24,10 +24,29 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $userId = $_SESSION['user_id'];
-$userRole = ($_SESSION['user'] ?? [])['role'] ?? 'user';
-$isAdmin = ($userRole === 'admin');
-
 require_once __DIR__ . '/config.php';
+
+/**
+ * image_path is echoed into <img src> by the pages: only accept files produced by
+ * upload-event-image.php or plain http(s) URLs (blocks javascript:/data: and traversal).
+ */
+function lilac_event_image_path($value) {
+    if ($value === null || $value === '') {
+        return null;
+    }
+    $value = trim((string) $value);
+    if (preg_match('#^assets/uploads/event-images/[A-Za-z0-9_.-]+$#', $value) && strpos($value, '..') === false) {
+        return $value;
+    }
+    if (preg_match('#^https?://[^\s"\'<>]+$#i', $value)) {
+        return $value;
+    }
+    return null;
+}
+
+// Role re-read from the DB (session copy can be stale)
+$userRole = lilac_current_role();
+$isAdmin = ($userRole === 'admin');
 
 try {
     $pdo = getDatabaseConnection();
@@ -199,7 +218,7 @@ try {
         $location = $data['location'] ?? '';
         $status = $data['status'] ?? 'planned';
         $documentId = isset($data['document_id']) && $data['document_id'] !== '' ? (int)$data['document_id'] : null;
-        $imagePath = $data['image_path'] ?? null;
+        $imagePath = lilac_event_image_path($data['image_path'] ?? null);
 
         // Insert event - conditionally include image_path if column exists
         if ($hasImagePathColumn) {
@@ -293,7 +312,12 @@ try {
             exit();
         }
 
-        // Allow all authenticated users to delete events (removed permission check)
+        // Owner or admin only (same rule as update; any user could delete anyone's event before)
+        if (!$isAdmin && (int) $event['user_id'] !== (int) $userId) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Permission denied']);
+            exit();
+        }
         error_log("DELETE proceeding: Deleting event id=$id, permanent=$permanent");
 
         if ($permanent) {
@@ -433,7 +457,7 @@ try {
         }
         if (isset($data['image_path']) && $hasImagePathColumn) {
             $updateFields[] = "image_path = ?";
-            $updateValues[] = $data['image_path'];
+            $updateValues[] = lilac_event_image_path($data['image_path']);
         }
 
         if (empty($updateFields)) {

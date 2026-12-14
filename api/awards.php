@@ -17,7 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // Global exception handler to ensure JSON response
 set_exception_handler(function($e) {
     http_response_code(500);
-    echo json_encode(['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+    error_log('awards.php uncaught: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+    echo json_encode(['error' => 'Internal server error']);
     exit();
 });
 
@@ -51,28 +52,35 @@ function db() {
 }
 
 function requireAuth($requireAdmin = false) {
-    $headers = getallheaders();
+    // Session is the source of truth (a Bearer token, when sent, must match the session token).
+    $uid = lilac_require_login();
+    $headers = function_exists('getallheaders') ? getallheaders() : [];
     $authHeader = $headers['Authorization'] ?? $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-    
-    if (preg_match('/Bearer\s+(.*)$/i', $authHeader, $matches)) {
-        $token = $matches[1];
-        // Verify token (simple check for now, assume valid if passed from PHP session)
-        // In a real app, decode JWT or check session
-        if (session_status() === PHP_SESSION_NONE) session_start();
-        if (isset($_SESSION['user_id']) && isset($_SESSION['token']) && $_SESSION['token'] === $token) {
-            return [$_SESSION['user_id'], ($_SESSION['user'] ?? [])['role'] ?? 'user'];
-        }
+    if (preg_match('/Bearer\s+(.+)$/i', $authHeader, $matches) && trim($matches[1]) !== ''
+        && isset($_SESSION['token']) && !hash_equals((string) $_SESSION['token'], trim($matches[1]))) {
+        lilac_json_fail(401, 'Unauthorized');
     }
-    
-    // Fallback for development/testing
-    if (session_status() === PHP_SESSION_NONE) session_start();
-    if (isset($_SESSION['user_id'])) {
-        return [$_SESSION['user_id'], ($_SESSION['user'] ?? [])['role'] ?? 'user'];
+    $role = lilac_current_role();
+    if ($requireAdmin && $role !== 'admin') {
+        lilac_json_fail(403, 'Admin access required');
     }
-    
-    http_response_code(401);
-    echo json_encode(['error' => 'Unauthorized']);
-    exit();
+    return [$uid, $role];
+}
+
+/**
+ * Admins may act on any award; other users only on awards they own.
+ */
+function requireAwardAccess($pdo, $awardId) {
+    list($uid, $role) = requireAuth(false);
+    if ($role === 'admin' || !($pdo instanceof PDO)) {
+        return;
+    }
+    $st = $pdo->prepare('SELECT user_id FROM awards WHERE id = ?');
+    $st->execute([(int) $awardId]);
+    $owner = $st->fetchColumn();
+    if ($owner !== false && (int) $owner !== (int) $uid) {
+        lilac_json_fail(403, 'Forbidden');
+    }
 }
 
 function getUserIdFromToken() {
@@ -86,7 +94,10 @@ function jsonInput() {
 
 function storeUpload($file) {
     if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) { return [null, null]; }
-    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+    // Extension allow-list: files land in a web-served folder, so never keep e.g. ".php"
+    $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+    $allowedExt = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'doc', 'docx'];
+    if (!in_array($ext, $allowedExt, true) || (int) $file['size'] > MAX_FILE_SIZE) { return [null, null]; }
     $y = date('Y'); $m = date('m');
     $baseDir = dirname(__DIR__) . "/assets/awards/$y/$m";
     if (!is_dir($baseDir)) { mkdir($baseDir, 0755, true);
@@ -301,7 +312,7 @@ function listAwards($pdo) {
         }
 
         $userId = $_SESSION['user_id'] ?? null;
-        $role   = ($_SESSION['user'] ?? [])['role'] ?? 'user';
+        $role   = lilac_current_role();
         
         // Build user filter - only show awards for current user (unless admin)
         if ($role === 'admin') {
@@ -310,8 +321,8 @@ function listAwards($pdo) {
             // Check both user_id and created_by columns (handle both string and int)
             $userFilter = "AND (a.user_id = " . intval($userId) . " OR a.created_by = " . intval($userId) . " OR a.created_by = '" . intval($userId) . "' OR CAST(a.created_by AS INTEGER) = " . intval($userId) . ")";
         } else {
-            // No user ID in session – for now return everything so we can detect files
-            $userFilter = "";
+            // No user in session: return nothing (dispatcher already rejects anonymous requests)
+            $userFilter = "AND 1=0";
         }
         
         // Check for required columns to prevent query errors
@@ -602,6 +613,7 @@ function detail($pdo, $id) {
     }
     
     // Normal database query for SQLite
+    requireAwardAccess($pdo, $id);
     $stmt = $pdo->prepare('SELECT * FROM awards WHERE id = ?');
     $stmt->execute([$id]);
     $award = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -613,8 +625,8 @@ function detail($pdo, $id) {
 }
 
 function overrideAnalysis($pdo, $data) {
-    requireAuth(true);
     $id = (int)($data['award_id'] ?? 0);
+    requireAwardAccess($pdo, $id);
     if (!$id) { http_response_code(400); echo json_encode(['error'=>'award_id required']); return; }
     $final = $data['final_category'] ?? null;
     $checklist = $data['checklist'] ?? null;
@@ -625,8 +637,8 @@ function overrideAnalysis($pdo, $data) {
 }
 
 function linkEvent($pdo, $data) {
-    requireAuth(true);
     $awardId = (int)($data['award_id'] ?? 0);
+    requireAwardAccess($pdo, $awardId);
     $eventId = (int)($data['event_id'] ?? 0);
     if (!$awardId || !$eventId) { http_response_code(400); echo json_encode(['error'=>'award_id and event_id required']); return; }
     $stmt = $pdo->prepare('INSERT INTO award_links (award_id, event_id) VALUES (?,?)');
@@ -635,7 +647,7 @@ function linkEvent($pdo, $data) {
 }
 
 function updateAward($pdo, $id, $data) {
-    requireAuth(true);
+    requireAwardAccess($pdo, $id);
     $id = (int)$id;
     if (!$id) { 
         http_response_code(400); 
@@ -712,7 +724,7 @@ function updateAward($pdo, $id, $data) {
 }
 
 function deleteAward($pdo, $id) {
-    requireAuth(true);
+    requireAwardAccess($pdo, $id);
     $id = (int)$id;
     if (!$id) { 
         http_response_code(400); 
@@ -814,6 +826,8 @@ function stats($pdo) {
 }
 
 try {
+    // Every action requires a logged-in user (list/detail/stats/restore used to be public)
+    requireAuth(false);
     $pdo = db();
     $method = $_SERVER['REQUEST_METHOD'];
     $action = $_GET['action'] ?? 'list';
@@ -849,6 +863,7 @@ try {
             }
             
             $id = (int)$_GET['id'];
+            requireAwardAccess($pdo, $id);
             $stmt = $pdo->prepare("UPDATE awards SET deleted_at = NULL WHERE id = ?");
             $stmt->execute([$id]);
             
@@ -860,7 +875,8 @@ try {
             }
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(['success' => false, 'error' => 'Failed to restore award: ' . $e->getMessage()]);
+            error_log('Restore award failed: ' . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'Failed to restore award']);
         }
         return;
     }

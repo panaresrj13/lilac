@@ -23,10 +23,19 @@
 </IfModule>
 
 # File Upload Settings
-php_value upload_max_filesize 10M
-php_value post_max_size 10M
-php_value max_execution_time 300
-php_value memory_limit 256M
+# Only under mod_php; on php-fpm set these in php.ini (bare php_value lines cause a 500 there)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value memory_limit 256M
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value memory_limit 256M
+</IfModule>
 
 # Directory Index - Use original index.php with your design
 DirectoryIndex index.php dashboard.php
@@ -34,21 +43,51 @@ DirectoryIndex index.php dashboard.php
 # Prevent Directory Listing
 Options -Indexes
 
-# Protect Configuration Files
-<FilesMatch "\.(htaccess|htpasswd|ini|log|sql)$">
+# Session cookie hardening (mod_php only; ignored elsewhere)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_flag expose_php Off
+    php_flag session.cookie_httponly On
+    php_flag session.use_strict_mode On
+    php_flag session.use_only_cookies On
+    php_value session.cookie_samesite Lax
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag display_errors Off
+    php_flag session.cookie_httponly On
+    php_flag session.use_strict_mode On
+    php_flag session.use_only_cookies On
+    php_value session.cookie_samesite Lax
+</IfModule>
+
+# Protect configuration, dumps, databases, logs, docs and dot-files
+<FilesMatch "(^\.|\.(htaccess|htpasswd|ini|log|sql|db|sqlite|sqlite3|bak|old|orig|swp|env|md|ps1|sh|lock|dist)$|^(composer|package|package-lock|tailwind\.config|postcss\.config)\.(json|js)$)">
     Require all denied
 </FilesMatch>
 
 # Protect sensitive directories
 <IfModule mod_rewrite.c>
+    RewriteRule (^|/)\.git(/|$) - [F,L]
     RewriteRule ^config/ - [F,L]
     RewriteRule ^classes/ - [F,L]
     RewriteRule ^database/ - [F,L]
     RewriteRule ^logs/ - [F,L]
+    RewriteRule ^includes/ - [F,L]
+    RewriteRule ^scripts/ - [F,L]
+    RewriteRule ^docs/ - [F,L]
+    RewriteRule ^node_modules/ - [F,L]
+    RewriteRule ^vendor/ - [F,L]
+    RewriteRule ^src/ - [F,L]
+    RewriteRule ^excel/ - [F,L]
+    # data/ holds analysis backups (extracted document text); only the public criteria JSON is fetched by js/awards.js
+    RewriteCond %{REQUEST_URI} !/data/criteria/[^/]+\.json$
+    RewriteRule ^data/ - [F,L]
+    # Library-only API files (no endpoint of their own)
+    RewriteRule ^api/(security|config|schema-helpers|award-analysis-functions|check-award-eligibility|classify|mou-country-detector|OCRExtractor|PartnerExtractor|AutoSuggestExtractor)\.php$ - [F,L]
+    # Never execute scripts from the uploads tree
+    RewriteRule ^(uploads|assets)/.*\.(php[0-9]?|phtml|phar|pht|phps|shtml|cgi|pl|py|asp|aspx|jsp|sh|htaccess)$ - [F,NC,L]
 </IfModule>
-
-# Note: Directory directives should be in httpd.conf or vhost config
-# For uploads protection, we'll use FilesMatch instead
 
 # Custom Error Pages (optional)
 # ErrorDocument 404 /lilac/404.php

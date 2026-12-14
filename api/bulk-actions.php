@@ -64,6 +64,9 @@ if (!isset($_SESSION['user_id'])) {
 
 $userId = $_SESSION['user_id'];
 
+// Bulk hard-delete / status changes across every user's records: admin only
+lilac_require_admin();
+
 // Get database connection
 try {
     $pdo = getDatabaseConnection();

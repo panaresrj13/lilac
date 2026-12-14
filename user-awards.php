@@ -32,53 +32,8 @@ require_once __DIR__ . '/api/config.php';
 
 
 
-// Verify admin status from database to ensure accuracy
-
-$isAdmin = false;
-
-try {
-
-    $pdo = getDatabaseConnection();
-
-    if (!($pdo instanceof FileBasedDatabase)) {
-
-        $stmt = $pdo->prepare("SELECT role FROM users WHERE id = ?");
-
-        $stmt->execute([$user['id']]);
-
-        $dbUser = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($dbUser) {
-
-            $isAdmin = ($dbUser['role'] === 'admin');
-
-            // Update session if role changed
-
-            if (isset($_SESSION['user']['role']) && $_SESSION['user']['role'] !== $dbUser['role']) {
-
-                $_SESSION['user']['role'] = $dbUser['role'];
-
-            }
-
-        }
-
-
-
-    } else {
-
-        // Fallback to session role for file-based system
-
-        $isAdmin = isset($user['role']) && $user['role'] === 'admin';
-
-    }
-
-} catch (Exception $e) {
-
-    // Fallback to session role on error
-
-    $isAdmin = isset($user['role']) && $user['role'] === 'admin';
-
-}
+// Role comes from the DB (lilac_is_admin) so a demoted admin loses access immediately.
+$isAdmin = lilac_is_admin();
 
 
 
@@ -285,118 +240,21 @@ try {
 
 
 <head>
-
     <meta charset="utf-8" />
-
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-
-    <title>LILAC Awards Progress</title>
-
-    <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect" />
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
-
-        rel="stylesheet" />
-
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-
-    <link rel="stylesheet" href="css/award-analyzer.css">
-
-    <link rel="stylesheet" href="assets/css/tailwind.css">
-
+    <title>Awards Progress · LILAC</title>
+<?php include __DIR__ . '/includes/app-head.php'; ?>
+    <link rel="stylesheet" href="<?= lilac_asset('css/award-analyzer.css') ?>">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+    <script src="<?= lilac_asset('js/award-analyzer.js') ?>"></script>
     <script>
-
-        // Apply theme immediately to prevent flash
-
-        (function () {
-
-            const savedTheme = localStorage.getItem('theme');
-
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-            const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-
-            if (shouldBeDark) {
-
-                document.documentElement.classList.add('dark');
-
-            }
-
-        })();
-
-    </script>
-
-    <script src="js/notifications.js"></script>
-    <script src="js/notification-sound.js"></script>
-    <script src="js/notification-bar.js"></script>
-
-    <script src="js/award-analyzer.js"></script>
-
-    <script>
-
         window.chedRequirementConfig = <?php echo json_encode([
-
             'canPersist' => $canPersistRequirementTracker,
-
             'initialState' => !empty($chedRequirementState) ? $chedRequirementState : new stdClass(),
-
             'storageKey' => 'chedRequirementTracker',
-
             'preferenceKey' => $CHED_REQUIREMENT_PREF_KEY,
-
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
-
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
     </script>
-    <!-- Tailwind is now configured via tailwind.config.js and compiled into assets/css/tailwind.css -->
     <style>
-
-        .material-symbols-outlined {
-
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-
-        }
-
-
-
-        .material-symbols-outlined.filled {
-
-            font-variation-settings: 'FILL' 1;
-
-        }
-
-
-
-        .sidebar {
-            width: 16rem;
-            min-width: 16rem;
-            max-width: 16rem;
-            flex-shrink: 0;
-        }
-
-        .sidebar-collapsed .sidebar {
-            width: 5rem;
-            min-width: 5rem;
-            max-width: 5rem;
-        }
-        
-        .sidebar {
-            transition: width 0.3s ease, min-width 0.3s ease, max-width 0.3s ease;
-        }
-
-        .sidebar-collapsed .sidebar-text {
-            display: none;
-        }
-
-        .sidebar-collapsed .sidebar-logo-text {
-            display: none;
-        }
-
-
-
-
-
         /* Analytics Dashboard Styles */
 
         .analytics-card {
@@ -466,48 +324,6 @@ try {
         .animate-scan-line {
 
             box-shadow: 0 0 20px rgba(19, 127, 236, 0.5);
-
-        }
-
-
-
-        .sidebar-toggle-icon-open {
-            display: block;
-        }
-
-        .sidebar-collapsed .sidebar-toggle-icon-open {
-            display: none;
-        }
-
-        .sidebar-collapsed .sidebar-toggle-icon-closed {
-            display: block;
-        }
-
-        .sidebar-toggle-icon-closed {
-            display: none;
-        }
-
-
-
-        .sidebar-collapsed .sidebar-nav-link {
-
-            justify-content: center;
-
-        }
-
-
-
-        .sidebar-collapsed .sidebar-toggle-container {
-
-            justify-content: center;
-
-        }
-
-
-
-        .sidebar-collapsed .profile-container {
-
-            justify-content: center;
 
         }
 
@@ -685,142 +501,6 @@ try {
 
         }
 
-
-
-        /* Custom scrollbar styling for all elements */
-
-        * {
-
-            scrollbar-width: thin;
-
-            scrollbar-color: #cbd5e1 #f1f5f9;
-
-        }
-
-
-
-        /* Firefox scrollbar styling */
-
-        html {
-
-            scrollbar-width: thin;
-
-            scrollbar-color: #cbd5e1 #f1f5f9;
-
-        }
-
-
-
-        /* Dark mode Firefox scrollbar */
-
-        .dark * {
-
-            scrollbar-color: #475569 #1e293b;
-
-        }
-
-
-
-        .dark html {
-
-            scrollbar-color: #475569 #1e293b;
-
-        }
-
-
-
-        .page-animate,
-        .page-animate-delay-1,
-        .page-animate-delay-2,
-        .page-animate-delay-3,
-        .header-animate,
-        .content-animate {
-            opacity: 1 !important;
-            animation: none !important;
-        }
-
-        /* WebKit scrollbar styling (Chrome, Safari, Edge) */
-
-        ::-webkit-scrollbar {
-
-            width: 8px;
-
-            height: 8px;
-
-        }
-
-
-
-        ::-webkit-scrollbar-track {
-
-            background: #f1f5f9;
-
-            border-radius: 4px;
-
-        }
-
-
-
-        ::-webkit-scrollbar-thumb {
-
-            background: #cbd5e1;
-
-            border-radius: 4px;
-
-        }
-
-
-
-        ::-webkit-scrollbar-thumb:hover {
-
-            background: #94a3b8;
-
-        }
-
-
-
-        ::-webkit-scrollbar-corner {
-
-            background: #f1f5f9;
-
-        }
-
-
-
-        /* Dark mode WebKit scrollbar styling */
-
-        .dark ::-webkit-scrollbar-track {
-
-            background: #1e293b;
-
-        }
-
-
-
-        .dark ::-webkit-scrollbar-thumb {
-
-            background: #475569;
-
-        }
-
-
-
-        .dark ::-webkit-scrollbar-thumb:hover {
-
-            background: #64748b;
-
-        }
-
-
-
-        .dark ::-webkit-scrollbar-corner {
-
-            background: #1e293b;
-
-        }
-
-
-
         /* New counter cards styling is handled by Tailwind classes */
 
         .tab-underline {
@@ -837,7 +517,7 @@ try {
 
             position: absolute;
 
-            bottom: -1px;
+            bottom: 0;
 
             left: 0.25rem;
 
@@ -845,7 +525,7 @@ try {
 
             height: 2px;
 
-            background-color: rgb(19, 127, 236);
+            background-color: #7c3aed;
 
             transform: scaleX(0);
 
@@ -857,25 +537,22 @@ try {
 
 
 
-        @media (prefers-color-scheme: dark) {
-
-            .tab-underline::after {
-
-                background-color: rgb(69, 151, 247);
-
-            }
-
-        }
 
 
 
         .dark .tab-underline::after {
 
-            background-color: rgb(69, 151, 247);
+            background-color: #a78bfa;
 
         }
 
 
+
+        .tab-underline.active { color: #7c3aed; }
+
+        .dark .tab-underline.active { color: #a78bfa; }
+
+        .tab-underline:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; border-radius: 0.25rem; }
 
         .active.tab-underline::after {
 
@@ -905,7 +582,7 @@ try {
 
             position: absolute;
 
-            background-color: rgb(19, 127, 236);
+            background-color: #7c3aed;
 
             color: white;
 
@@ -935,21 +612,12 @@ try {
 
 
 
-        @media (prefers-color-scheme: dark) {
-
-            .chart-tooltip {
-
-                background-color: rgb(69, 151, 247);
-
-            }
-
-        }
 
 
 
         .dark .chart-tooltip {
 
-            background-color: rgb(69, 151, 247);
+            background-color: #8b5cf6;
 
         }
 
@@ -963,259 +631,17 @@ try {
 
         }
 
-        /* Fix for active sidebar link in dark mode - ensure dark gradient overrides light gradient */
-        .dark .sidebar-nav-link.bg-gradient-to-r {
-            background-image: linear-gradient(to right, rgba(88, 28, 135, 0.4), rgba(67, 56, 202, 0.4)) !important;
-        }
-
     </style>
-
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
-
-    <div class="flex h-screen" id="app-container">
-<script>
-    // Set initial sidebar state immediately to prevent flicker
-    (function() {
-        try {
-            const appContainer = document.getElementById('app-container');
-            if (!appContainer) return;
-            const savedState = localStorage.getItem('sidebarCollapsed');
-            const isCollapsed = savedState === 'true';
-            
-            // Set app container class
-            if (isCollapsed) {
-                appContainer.className = 'flex h-screen sidebar-collapsed';
-            } else {
-                appContainer.className = 'flex h-screen sidebar-expanded';
-            }
-            
-            // Set main content margin immediately using MutationObserver to catch when main is added
-            const observer = new MutationObserver((mutations, obs) => {
-                const mainContent = document.getElementById('main-content');
-                if (mainContent) {
-                    if (isCollapsed) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    } else {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    obs.disconnect(); // Stop observing once we've set it
-                }
-            });
-            
-            // Start observing the app container for when main is added
-            observer.observe(appContainer, { childList: true, subtree: true });
-            
-            // Also try immediately in case main already exists
-            const mainContent = document.getElementById('main-content');
-            if (mainContent) {
-                if (isCollapsed) {
-                    mainContent.classList.remove('ml-64');
-                    mainContent.classList.add('ml-20');
-                } else {
-                    mainContent.classList.remove('ml-20');
-                    mainContent.classList.add('ml-64');
-                }
-                observer.disconnect();
-            }
-        } catch(e) {}
-    })();
-</script>
-        <aside
-            class="sidebar bg-card-light dark:bg-card-dark border-r border-border-light dark:border-border-dark flex flex-col fixed h-full z-40 transition-all duration-300">
-
-            <div class="flex items-center justify-start px-4 h-20 border-b border-border-light dark:border-border-dark flex-shrink-0">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <img alt="CPU LILAC Logo" class="h-11 w-11 flex-shrink-0" src="./api/get-logo.php?v=1" width="44" height="44" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex'; console.error('Logo failed to load:', this.src);"/>
-                    <div class="h-11 w-11 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0" style="display: none;" id="logo-fallback">CPU</div>
-                    <h1 class="text-xl font-bold text-text-light dark:text-text-dark sidebar-logo-text whitespace-nowrap">LILAC</h1>
-                </div>
-            </div>
-
-            <nav class="flex-1 px-4 py-6 space-y-2">
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="dashboard.php" title="Dashboard">
-                    <span class="material-symbols-outlined flex-shrink-0">dashboard</span>
-                    <span class="sidebar-text whitespace-nowrap">Dashboard</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="awards-hub.php" title="ICONS 2025 Hub">
-                    <span class="material-symbols-outlined flex-shrink-0">military_tech</span>
-                    <span class="sidebar-text whitespace-nowrap">ICONS 2025</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/40 dark:to-indigo-900/40 text-purple-600 dark:text-purple-400 font-semibold sidebar-nav-link border border-purple-200 dark:border-purple-800 shadow-sm" href="user-awards.php" title="Awards Progress">
-                    <span class="material-symbols-outlined filled flex-shrink-0">emoji_events</span>
-                    <span class="sidebar-text whitespace-nowrap">Awards Progress</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mobility-programs.php" title="Mobility Programs">
-                    <span class="material-symbols-outlined flex-shrink-0">map</span>
-                    <span class="sidebar-text whitespace-nowrap">Mobility Programs</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="events-activities.php" title="Events & Activities">
-                    <span class="material-symbols-outlined flex-shrink-0">event</span>
-                    <span class="sidebar-text whitespace-nowrap">Events &amp; Activities</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="scheduler.php" title="Scheduler">
-                    <span class="material-symbols-outlined flex-shrink-0">calendar_today</span>
-                    <span class="sidebar-text whitespace-nowrap">Scheduler</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="mou-moa.php" title="MOUs & MOAs">
-                    <span class="material-symbols-outlined flex-shrink-0">handshake</span>
-                    <span class="sidebar-text whitespace-nowrap">MOUs &amp; MOAs</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="documents.php" title="Documents">
-                    <span class="material-symbols-outlined flex-shrink-0">description</span>
-                    <span class="sidebar-text whitespace-nowrap">Documents</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="forms.php" title="Forms">
-                    <span class="material-symbols-outlined flex-shrink-0">edit_note</span>
-                    <span class="sidebar-text whitespace-nowrap">Forms</span>
-                </a>
-                <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200 sidebar-nav-link" href="trash.php" title="Trash">
-                    <span class="material-symbols-outlined flex-shrink-0">delete</span>
-                    <span class="sidebar-text whitespace-nowrap">Trash</span>
-                </a>
-            </nav>
-
-            <div class="px-4 py-4 border-t border-border-light dark:border-border-dark flex-shrink-0">
-                <div class="flex items-center justify-between profile-container overflow-hidden">
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="w-10 h-10 rounded-full bg-cover bg-center sidebar-profile-picture flex-shrink-0" style='background-image: url("<?php echo !empty($user['profile_picture']) ? htmlspecialchars($user['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuC23fvgOSZIK6K5vguUgvVeU1XYFfp1LB3d4zICMvW6bispRl-eHHfnOtSsvRU3MgvmOpSYMCZhcSBIksvjlEHtkGMxuCFsQkuT0suo2-O9n3py7mlzFFETXCOIfvLVGGUj1aaG8ENOeDXXy_ifek2uG3R3--ghDflKvuAm9vrceoK8doav0lNYVbLz1bnWy6REWcrCPuPZZ8upfPqShoQpSDjICl16zMEcRuHzjt05z9cFITLKPdZTfMF-1dLK-klh8UhjeDeE4Q7p'; ?>");'></div>
-                        <div class="sidebar-profile-info overflow-hidden">
-                            <p class="font-semibold text-text-light dark:text-text-dark truncate"><?php echo htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] : $user['username']); ?></p>
-                            <div class="flex gap-3">
-                                <a class="text-sm text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap" href="profile.php">Profile</a>
-                                <span class="text-sm text-gray-400">|</span>
-                                <a class="text-sm text-red-600 dark:text-red-400 hover:underline whitespace-nowrap" href="logout.php">Logout</a>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-background-dark transition-colors flex-shrink-0" id="sidebar-toggle">
-                        <span class="material-symbols-outlined sidebar-toggle-icon-open">chevron_left</span>
-                        <span class="material-symbols-outlined sidebar-toggle-icon-closed hidden">chevron_right</span>
-                    </button>
-                </div>
-            </div>
-
-        </aside>
-
-        <main class="flex-1 overflow-y-auto transition-all duration-300 ml-64" id="main-content">
-
-            <header
-
-                class="sticky top-0 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm z-50 px-6 lg:px-8 py-4 border-b border-border-light dark:border-border-dark flex justify-between items-center h-20 overflow-visible header-animate">
-
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-white">emoji_events</span>
-                    </div>
-                    <div>
-                <h1 class="text-2xl font-bold text-text-light dark:text-text-dark">Awards Progress</h1>
-
-                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Track awards, readiness, and evidence submissions</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-
-                    <div class="relative z-[9999]" style="pointer-events: auto;">
-
-                        <button type="button" id="notificationBtn" aria-label="Notifications"
-
-                            class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200 relative" style="pointer-events: auto; cursor: pointer; z-index: 10000;">
-
-                            <span class="material-symbols-outlined">notifications</span>
-
-                            <span id="notificationBadge"
-
-                                class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-
-                        </button>
-
-                        <div id="notificationDropdown" class="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-background-dark rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-[9999] hidden flex flex-col max-h-96">
-                            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-                                <div class="flex items-center justify-between">
-                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
-                                    <a href="#" id="markAllReadBtn" class="text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                                        Mark all read
-                                    </a>
-                                </div>
-                            </div>
-                            
-                            <!-- Scrollable list area -->
-                            <div id="notificationList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700">
-                                <!-- Notifications will be populated here -->
-                            </div>
-                            <div id="noNotifications" class="p-6 text-center text-gray-500 dark:text-gray-400 flex-shrink-0">
-                                <span class="material-symbols-outlined text-4xl mb-2 block">notifications_off</span>
-                                <p>No notifications</p>
-                            </div>
-                            
-                            <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
-                                <button type="button" id="viewAllNotifications" class="w-full text-center text-sm text-primary hover:text-primary/80 dark:text-primary-400 dark:hover:text-primary-300">
-                                    View all notifications
-                                </button>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    
-
-                    <!-- MOU Notification Detail Modal -->
-
-                    <div id="mouNotificationModal" class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
-
-                        <div class="w-full max-w-md bg-white dark:bg-background-dark rounded-xl shadow-2xl m-4 border border-gray-200 dark:border-gray-700 max-h-[90vh] flex flex-col overflow-y-auto">
-
-                            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-
-                                <div class="flex items-center justify-between">
-
-                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">MOU/MOA Notification</h3>
-
-                                    <button id="closeMouModal" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400">
-
-                                        <span class="material-symbols-outlined">close</span>
-
-                                    </button>
-
-                                </div>
-
-                            </div>
-
-                            <div class="p-6">
-
-                                <div id="mouModalContent">
-
-                                    <!-- Content will be populated dynamically -->
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    
-
-                    <button
-
-                        class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-text-muted-light dark:text-text-muted-dark transition-colors duration-200"
-
-                        id="theme-toggle">
-
-                        <span class="material-symbols-outlined dark:hidden">light_mode</span>
-
-                        <span class="material-symbols-outlined hidden dark:inline">dark_mode</span>
-
-                    </button>
-
-                </div>
-
-            </header>
-
-            <div class="p-4 lg:px-10 lg:py-6 main-content content-animate">
+<body class="lilac-app">
+<?php
+$pageTitle = 'Awards Progress';
+$pageSubtitle = 'Track awards, readiness, and evidence submissions';
+$pageIcon = 'emoji_events';
+$pageIconBg = 'linear-gradient(135deg, #f59e0b, #f97316)';
+include __DIR__ . '/includes/app-shell-start.php';
+?>
+            <div class="p-6 lg:p-8">
 
                 <div class="max-w-7xl mx-auto">
 
@@ -1223,7 +649,7 @@ try {
 
                         <div class="border-b border-border-light dark:border-border-dark page-animate-delay-1">
 
-                            <nav aria-label="Tabs" class="-mb-px flex space-x-8">
+                            <nav aria-label="Tabs" class="-mb-px flex space-x-8 overflow-x-auto no-scrollbar">
 
                                 <a class="active tab-underline text-primary whitespace-nowrap py-4 px-1 font-bold text-sm relative"
 
@@ -1267,7 +693,7 @@ try {
 
                                         </div>
 
-                                        <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-primary/10 text-primary-700 dark:text-primary-300">Institutional Â· Individual Â· Special</span>
+                                        <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-primary/10 text-primary-700 dark:text-primary-300">Institutional · Individual · Special</span>
 
                                     </div>
 
@@ -1289,7 +715,7 @@ try {
 
                                         <h3 class="text-lg font-bold text-text-light dark:text-text-dark">Deadlines & Official References</h3>
 
-                                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Deadline for nominations/application: <strong>17 November 2025 Â· 05:00 PM PhST</strong></p>
+                                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Deadline for nominations/application: <strong>17 November 2025 · 05:00 PM PhST</strong></p>
 
                                     </div>
 
@@ -1297,7 +723,7 @@ try {
 
                                         <p class="text-xs uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-1">Countdown</p>
 
-                                        <p id="ched-deadline-countdown" class="text-base font-semibold text-text-light dark:text-text-dark">Loading timelineâ€¦</p>
+                                        <p id="ched-deadline-countdown" class="text-base font-semibold text-text-light dark:text-text-dark">Loading timeline…</p>
 
                                     </div>
 
@@ -1305,7 +731,7 @@ try {
 
                                         <a href="https://ieducationphl.ched.gov.ph/icons2025/" target="_blank" rel="noopener"
 
-                                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-colors">
+                                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 text-white text-sm font-semibold hover:bg-violet-700 transition-colors">
 
                                             <span class="material-symbols-outlined text-sm">description</span>
 
@@ -1387,7 +813,7 @@ try {
 
                                                 <p class="text-xs text-text-muted-light dark:text-text-muted-dark">Complete online nomination/application form before the deadline.</p>
 
-                                                <p class="timeline-status text-xs font-semibold mt-1 text-primary" data-default-label="17 Nov 2025 Â· 05:00 PM PhST">17 Nov 2025 Â· 05:00 PM PhST</p>
+                                                <p class="timeline-status text-xs font-semibold mt-1 text-primary" data-default-label="17 Nov 2025 · 05:00 PM PhST">17 Nov 2025 · 05:00 PM PhST</p>
 
                                             </div>
 
@@ -1417,7 +843,7 @@ try {
 
                                         <h3 class="text-xl font-bold text-text-light dark:text-text-dark">Award Families & Readiness Cues</h3>
 
-                                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Use these quick cues when validating similarity scores against CHEDâ€™s narrative requirements.</p>
+                                        <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Use these quick cues when validating similarity scores against CHED’s narrative requirements.</p>
 
                                     </div>
 
@@ -1433,17 +859,17 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Global Citizenship Awards</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Institutional Â· Cat A/B</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Institutional · Cat A/B</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Ignite intercultural understandingâ€”creates inclusive learning experiences fostering mutual respect across cultures, backgrounds, and abilities.</li>
+                                            <li>Ignite intercultural understanding—creates inclusive learning experiences fostering mutual respect across cultures, backgrounds, and abilities.</li>
 
-                                            <li>Empower changemakersâ€”students gain knowledge/skills to tackle challenges aligned with the SDGs.</li>
+                                            <li>Empower changemakers—students gain knowledge/skills to tackle challenges aligned with the SDGs.</li>
 
-                                            <li>Cultivate active engagementâ€”provides accessible platforms for students to translate global awareness into concrete action.</li>
+                                            <li>Cultivate active engagement—provides accessible platforms for students to translate global awareness into concrete action.</li>
 
                                         </ul>
 
@@ -1455,17 +881,17 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Outstanding International Education Program Awards</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Institutional Â· Cat A/B</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">Institutional · Cat A/B</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Expand access to global opportunitiesâ€”break down barriers to include students from various backgrounds, abilities, and financial situations.</li>
+                                            <li>Expand access to global opportunities—break down barriers to include students from various backgrounds, abilities, and financial situations.</li>
 
-                                            <li>Foster collaborative innovationâ€”partnerships with local and international partners fuel innovative, culturally-rich experiences.</li>
+                                            <li>Foster collaborative innovation—partnerships with local and international partners fuel innovative, culturally-rich experiences.</li>
 
-                                            <li>Embrace inclusivity and beyondâ€”actively dismantle barriers so international education benefits everyone.</li>
+                                            <li>Embrace inclusivity and beyond—actively dismantle barriers so international education benefits everyone.</li>
 
                                         </ul>
 
@@ -1477,17 +903,17 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Sustainability Awards</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Institutional Â· Cat A/B/C</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">Institutional · Cat A/B/C</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Pioneering integrationâ€”strategically integrated UN SDGs across institutional operations, curriculum, and community engagement.</li>
+                                            <li>Pioneering integration—strategically integrated UN SDGs across institutional operations, curriculum, and community engagement.</li>
 
-                                            <li>Impactful projectsâ€”implemented measurable projects in energy efficiency, waste management, and social well-being aligned with UN SDGs.</li>
+                                            <li>Impactful projects—implemented measurable projects in energy efficiency, waste management, and social well-being aligned with UN SDGs.</li>
 
-                                            <li>Long-term commitmentâ€”demonstrates scalability, financial viability, and institutional commitment for continued positive impact.</li>
+                                            <li>Long-term commitment—demonstrates scalability, financial viability, and institutional commitment for continued positive impact.</li>
 
                                         </ul>
 
@@ -1499,17 +925,17 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Best ASEAN Awareness Initiative Awards</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Institutional Â· Cat A/B</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Institutional · Cat A/B</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Promote regional identity and solidarityâ€”advance ASEAN awareness through creative activities like curriculum integration, cultural festivals, or youth dialogues.</li>
+                                            <li>Promote regional identity and solidarity—advance ASEAN awareness through creative activities like curriculum integration, cultural festivals, or youth dialogues.</li>
 
-                                            <li>Cross-cultural initiative programsâ€”execute impactful exchange and collaboration programs fostering genuine intercultural exchange.</li>
+                                            <li>Cross-cultural initiative programs—execute impactful exchange and collaboration programs fostering genuine intercultural exchange.</li>
 
-                                            <li>Measurable outreach and sustained commitmentâ€”clear evidence of reach and impact with long-term commitment to promoting ASEAN narrative.</li>
+                                            <li>Measurable outreach and sustained commitment—clear evidence of reach and impact with long-term commitment to promoting ASEAN narrative.</li>
 
                                         </ul>
 
@@ -1521,17 +947,17 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Emerging Leadership Award</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">Individual Â· Directors/Officers</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">Individual · Directors/Officers</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Practice innovationâ€”spearhead creative approaches to internationalization, fostering global collaboration.</li>
+                                            <li>Practice innovation—spearhead creative approaches to internationalization, fostering global collaboration.</li>
 
-                                            <li>Drive strategic and inclusive growthâ€”promote diversity, equity, and accessibility, expanding access and impact.</li>
+                                            <li>Drive strategic and inclusive growth—promote diversity, equity, and accessibility, expanding access and impact.</li>
 
-                                            <li>Empower othersâ€”serve as mentors and advocates, cultivating future leaders.</li>
+                                            <li>Empower others—serve as mentors and advocates, cultivating future leaders.</li>
 
                                         </ul>
 
@@ -1543,17 +969,17 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Internationalization Leadership Award</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">Individual Â· Executives</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">Individual · Executives</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Strategic vision and integrationâ€”champion bold innovation driving comprehensive integration of international dimensions.</li>
+                                            <li>Strategic vision and integration—champion bold innovation driving comprehensive integration of international dimensions.</li>
 
-                                            <li>Ethical leadership and governanceâ€”exemplify integrity, ethical decision-making, and responsible fiscal management.</li>
+                                            <li>Ethical leadership and governance—exemplify integrity, ethical decision-making, and responsible fiscal management.</li>
 
-                                            <li>Sustained impact and developmentâ€”foster culture of continuous improvement and lifelong learning.</li>
+                                            <li>Sustained impact and development—foster culture of continuous improvement and lifelong learning.</li>
 
                                         </ul>
 
@@ -1565,19 +991,19 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Best CHED Regional Office for Internationalization Award</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Special Â· CHED ROs</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">Special · CHED ROs</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Comprehensive internationalization effortsâ€”overall strategy embedding international dimension across regional HEIs with focus on sustainability and inclusivity.</li>
+                                            <li>Comprehensive internationalization efforts—overall strategy embedding international dimension across regional HEIs with focus on sustainability and inclusivity.</li>
 
-                                            <li>Cooperation and collaborationâ€”partnership with CHED IAS, proactive execution of national programs, effective communication.</li>
+                                            <li>Cooperation and collaboration—partnership with CHED IAS, proactive execution of national programs, effective communication.</li>
 
-                                            <li>Operational excellence and complianceâ€”high standards of governance, timely submission of mandated reports.</li>
+                                            <li>Operational excellence and compliance—high standards of governance, timely submission of mandated reports.</li>
 
-                                            <li>Measurable impactâ€”demonstrated impact through rankings, enrollment data, exchange programs, or survey results.</li>
+                                            <li>Measurable impact—demonstrated impact through rankings, enrollment data, exchange programs, or survey results.</li>
 
                                         </ul>
 
@@ -1589,17 +1015,17 @@ try {
 
                                             <h4 class="text-lg font-semibold text-text-light dark:text-text-dark">Most Promising Regional IRO Community Award</h4>
 
-                                            <span class="px-3 py-1 text-xs rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">Special Â· IRO Networks</span>
+                                            <span class="px-3 py-1 text-xs rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">Special · IRO Networks</span>
 
                                         </div>
 
                                         <ul class="text-sm text-text-muted-light dark:text-text-muted-dark space-y-1.5 list-disc list-inside">
 
-                                            <li>Vision and strategic planâ€”clear, compelling vision and organizational structure addressing specific regional needs.</li>
+                                            <li>Vision and strategic plan—clear, compelling vision and organizational structure addressing specific regional needs.</li>
 
-                                            <li>Early progress and collaborationâ€”successfully implemented at least one high-impact collaborative activity.</li>
+                                            <li>Early progress and collaboration—successfully implemented at least one high-impact collaborative activity.</li>
 
-                                            <li>Promising future and valueâ€”promising plan for initiative creating exceptional value for member HEIs.</li>
+                                            <li>Promising future and value—promising plan for initiative creating exceptional value for member HEIs.</li>
 
                                         </ul>
 
@@ -1916,7 +1342,7 @@ try {
 
                                             <button
 
-                                                class="w-40 inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-bold rounded-lg text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-300"
+                                                class="w-40 inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-bold rounded-lg text-white bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-300"
 
                                                 type="submit" id="analyze-btn">
 
@@ -2004,7 +1430,7 @@ try {
 
                     <!-- Extracted Text Modal -->
 
-                    <div id="extracted-text-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+                    <div id="extracted-text-modal" class="fixed inset-0 overflow-y-auto bg-black bg-opacity-50 z-[70] hidden">
 
                         <div class="flex items-center justify-center min-h-screen p-4">
 
@@ -2050,7 +1476,7 @@ try {
 
                                     <button onclick="exportExtractedText()"
 
-                                        class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors">Export
+                                        class="px-4 py-2 text-sm font-medium text-white bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 hover:bg-violet-700 rounded-lg transition-colors">Export
 
                                         Text</button>
 
@@ -2238,7 +1664,7 @@ try {
 
                                                 <span class="material-symbols-outlined animate-spin text-base">progress_activity</span>
 
-                                                <span>Loading recent activityâ€¦</span>
+                                                <span>Loading recent activity…</span>
 
                                             </div>
 
@@ -2268,7 +1694,7 @@ try {
 
                                                     <div>
 
-                                                        <p class="font-medium text-gray-700 dark:text-gray-200">Analyzing submissionsâ€¦</p>
+                                                        <p class="font-medium text-gray-700 dark:text-gray-200">Analyzing submissions…</p>
 
                                                         <p class="text-xs text-gray-500 dark:text-gray-400">Please wait</p>
 
@@ -2478,7 +1904,7 @@ try {
 
                                                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
 
-                                                        ðŸ’¡ Leverage this strength to pursue the <strong>International Leadership Award</strong>.
+                                                        💡 Leverage this strength to pursue the <strong>International Leadership Award</strong>.
 
                                                     </p>
 
@@ -2604,7 +2030,7 @@ try {
 
                         <div id="kpiModal"
 
-                            class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-start justify-center p-4 overflow-y-auto">
+                            class="fixed inset-0 bg-black bg-opacity-50 hidden z-[70] flex items-start justify-center p-4 overflow-y-auto">
 
                             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full mt-16 mb-8">
 
@@ -2660,7 +2086,7 @@ try {
 
                                     </div>
 
-                                    <button onclick="showAddCriteriaModal()" class="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                                    <button onclick="showAddCriteriaModal()" class="inline-flex items-center px-4 py-2 bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 text-white rounded-lg hover:bg-violet-700 transition-colors">
 
                                         <span class="material-symbols-outlined text-lg mr-2">add</span>
 
@@ -2915,15 +2341,13 @@ try {
 
             </div>
 
-        </main>
-
-    </div>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
 
 
 
     <!-- Delete Confirmation Modal -->
 
-    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div id="deleteModal" class="fixed inset-0 overflow-y-auto bg-black bg-opacity-50 z-[70] hidden">
 
         <div class="flex items-center justify-center min-h-screen p-4">
 
@@ -3011,7 +2435,7 @@ try {
 
     <!-- Bulk Delete Confirmation Modal -->
 
-    <div id="bulkDeleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div id="bulkDeleteModal" class="fixed inset-0 overflow-y-auto bg-black bg-opacity-50 z-[70] hidden">
 
         <div class="flex items-center justify-center min-h-screen p-4">
 
@@ -3099,7 +2523,7 @@ try {
 
     <!-- Re-analyze Confirmation Modal -->
 
-    <div id="reanalyzeModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div id="reanalyzeModal" class="fixed inset-0 overflow-y-auto bg-black bg-opacity-50 z-[70] hidden">
 
         <div class="flex items-center justify-center min-h-screen p-4">
 
@@ -3167,7 +2591,7 @@ try {
 
                         <button id="reanalyzeConfirmBtn"
 
-                            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-200">
+                            class="px-4 py-2 text-sm font-medium text-white bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 hover:bg-violet-700 rounded-lg transition-colors duration-200">
 
                             Re-analyze Award
 
@@ -3187,7 +2611,7 @@ try {
 
     <!-- View Award Details Modal -->
 
-    <div id="viewModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div id="viewModal" class="fixed inset-0 overflow-y-auto bg-black bg-opacity-50 z-[70] hidden">
 
         <div class="flex items-center justify-center min-h-screen p-4">
 
@@ -3315,7 +2739,7 @@ try {
 
     <!-- Eligible Awards Modal -->
 
-    <div id="eligibleAwardsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div id="eligibleAwardsModal" class="fixed inset-0 overflow-y-auto bg-black bg-opacity-50 z-[70] hidden">
 
         <div class="flex items-center justify-center min-h-screen p-4">
 
@@ -3395,7 +2819,7 @@ try {
 
     <!-- Description Modal -->
 
-    <div id="descriptionModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div id="descriptionModal" class="fixed inset-0 overflow-y-auto bg-black bg-opacity-50 z-[70] hidden">
 
         <div class="flex items-center justify-center min-h-screen p-4">
 
@@ -3503,7 +2927,7 @@ try {
 
                         <button onclick="showAddCriteriaModal()"
 
-                            class="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            class="inline-flex items-center px-4 py-2 bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 text-white rounded-lg hover:bg-violet-700 transition-colors">
 
                             <span class="material-symbols-outlined text-lg mr-2">add</span>
 
@@ -3531,7 +2955,7 @@ try {
 
         <div id="addCriteriaModal"
 
-            class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+            class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden flex items-center justify-center p-4">
 
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0"
 
@@ -3725,7 +3149,7 @@ try {
 
                             <button type="submit" id="criteriaSubmitBtn"
 
-                                class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors flex items-center">
+                                class="px-4 py-2 bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 text-white rounded-lg hover:bg-violet-700 transition-colors flex items-center">
 
                                 <span class="material-symbols-outlined text-lg mr-2">save</span>
 
@@ -3747,88 +3171,10 @@ try {
 
     <script>
 
-        // Notification function - defined early so it's available everywhere
 
+        // Page-wide notification helper: delegates to the shared toast (escapes the message).
         function showNotification(message, type = 'info') {
-
-            // Create notification element
-
-            const notification = document.createElement('div');
-
-            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 translate-x-full`;
-
-
-
-            // Set colors based on type
-
-            const colors = {
-
-                success: 'bg-green-500 dark:bg-green-600 text-white',
-
-                error: 'bg-red-500 dark:bg-red-600 text-white',
-
-                warning: 'bg-yellow-500 dark:bg-yellow-600 text-white',
-
-                info: 'bg-blue-500 dark:bg-blue-600 text-white'
-
-            };
-
-
-
-            notification.className += ` ${colors[type] || colors.info}`;
-
-            notification.innerHTML = `
-
-                <div class="flex items-center gap-2">
-
-                    <span class="material-symbols-outlined text-sm">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span>
-
-                    <span class="text-sm font-medium">${message}</span>
-
-                    <button onclick="this.parentElement.parentElement.remove()" class="ml-2 text-white hover:text-gray-200">
-
-                        <span class="material-symbols-outlined text-sm">close</span>
-
-                    </button>
-
-                </div>
-
-            `;
-
-
-
-            document.body.appendChild(notification);
-
-
-
-            // Animate in
-
-            setTimeout(() => {
-
-                notification.classList.remove('translate-x-full');
-
-            }, 100);
-
-
-
-            // Auto remove after 5 seconds
-
-            setTimeout(() => {
-
-                notification.classList.add('translate-x-full');
-
-                setTimeout(() => {
-
-                    if (notification.parentElement) {
-
-                        notification.remove();
-
-                    }
-
-                }, 300);
-
-            }, 5000);
-
+            if (typeof window.showToast === 'function') window.showToast(String(message), type);
         }
 
 
@@ -3843,7 +3189,6 @@ try {
 
         function showDeleteModal(awardId) {
 
-            console.log('showDeleteModal called with awardId:', awardId);
 
             pendingDeleteId = awardId;
 
@@ -3899,7 +3244,6 @@ try {
 
         async function performDelete(awardId) {
 
-            console.log('performDelete called with awardId:', awardId);
 
             try {
 
@@ -3927,7 +3271,6 @@ try {
 
                 }
 
-                console.log('Extracted fileId:', fileId, 'from awardId:', awardId);
 
 
 
@@ -3943,7 +3286,6 @@ try {
 
                 const deleteUrl = `api/delete-award.php?id=${encodeURIComponent(fileId)}`;
 
-                console.log('Making DELETE request to:', deleteUrl);
 
 
 
@@ -3955,7 +3297,6 @@ try {
 
 
 
-                console.log('Delete response status:', response.status);
 
 
 
@@ -3963,7 +3304,6 @@ try {
 
                     const result = await response.json();
 
-                    console.log('Delete successful:', result);
 
                     showNotification('Award moved to trash successfully!', 'success');
 
@@ -3997,7 +3337,6 @@ try {
 
         function showReanalyzeModal(awardId) {
 
-            console.log('showReanalyzeModal called with awardId:', awardId);
 
             pendingReanalyzeId = awardId;
 
@@ -4053,7 +3392,6 @@ try {
 
         async function performReanalyze(awardId) {
 
-            console.log('performReanalyze called with awardId:', awardId);
 
             try {
 
@@ -4139,7 +3477,6 @@ try {
 
 
 
-                console.log('Original file path:', award.file_path);
 
 
 
@@ -4161,7 +3498,6 @@ try {
 
 
 
-                console.log('Re-analysis response status:', reanalyzeResponse.status);
 
 
 
@@ -4181,7 +3517,6 @@ try {
 
                 const reanalyzeData = await reanalyzeResponse.json();
 
-                console.log('Re-analysis result:', reanalyzeData);
 
 
 
@@ -4213,7 +3548,7 @@ try {
 
                             reanalyzeData.instructions.forEach(instruction => {
 
-                                errorMessage += '\nâ€¢ ' + instruction;
+                                errorMessage += '\n• ' + instruction;
 
                             });
 
@@ -4247,7 +3582,6 @@ try {
 
         function confirmReanalyze() {
 
-            console.log('Confirm reanalyze called, pendingReanalyzeId:', pendingReanalyzeId);
 
             if (pendingReanalyzeId) {
 
@@ -4269,7 +3603,6 @@ try {
 
         function confirmDelete() {
 
-            console.log('Confirm delete called, pendingDeleteId:', pendingDeleteId);
 
             if (pendingDeleteId) {
 
@@ -4291,7 +3624,6 @@ try {
 
         function showViewModal(awardId) {
 
-            console.log('showViewModal called with awardId:', awardId);
 
             const modal = document.getElementById('viewModal');
 
@@ -4359,7 +3691,6 @@ try {
 
             try {
 
-                console.log('Loading award details for ID:', awardId);
 
 
 
@@ -4377,7 +3708,6 @@ try {
 
                 const data = await response.json();
 
-                console.log('Award details loaded:', data);
 
 
 
@@ -4463,7 +3793,7 @@ try {
 
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Document Title</label>
 
-                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${award.title || 'Untitled'}</p>
+                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${escapeHtml(award.title || 'Untitled')}</p>
 
                         </div>
 
@@ -4471,7 +3801,7 @@ try {
 
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">File Name</label>
 
-                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${award.file_name || 'Unknown'}</p>
+                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${escapeHtml(award.file_name || 'Unknown')}</p>
 
                         </div>
 
@@ -4479,7 +3809,7 @@ try {
 
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
 
-                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${award.description || 'No description provided'}</p>
+                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${escapeHtml(award.description || 'No description provided')}</p>
 
                         </div>
 
@@ -4487,7 +3817,7 @@ try {
 
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Submitted By</label>
 
-                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${award.created_by || 'Unknown'}</p>
+                            <p class="mt-1 text-sm text-gray-900 dark:text-white">${escapeHtml(award.created_by || 'Unknown')}</p>
 
                         </div>
 
@@ -4505,7 +3835,7 @@ try {
 
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(analysis.status || 'Not Analyzed')}">
 
-                                ${analysis.status || 'Not Analyzed'}
+                                ${escapeHtml(analysis.status || 'Not Analyzed')}
 
                             </span>
 
@@ -4543,7 +3873,7 @@ try {
 
                                     <div class="flex items-center justify-between mb-2">
 
-                                        <h5 class="font-medium text-gray-900 dark:text-white">${result.category}</h5>
+                                        <h5 class="font-medium text-gray-900 dark:text-white">${escapeHtml(result.category)}</h5>
 
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getScoreBadgeClass(result.score)}">
 
@@ -4575,7 +3905,7 @@ try {
 
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(result.status)}">
 
-                                            ${result.status}
+                                            ${escapeHtml(result.status)}
 
                                         </span>
 
@@ -4587,7 +3917,7 @@ try {
 
                                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Recommendation</label>
 
-                                            <p class="text-sm text-gray-600 dark:text-gray-400">${result.recommendation}</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">${escapeHtml(result.recommendation)}</p>
 
                                         </div>
 
@@ -4607,9 +3937,9 @@ try {
 
                                                         <div class=\"flex items-start gap-2 text-sm\">
 
-                                                            <span class=\"mt-0.5\">${c.met ? 'âœ…' : 'âšª'}</span>
+                                                            <span class=\"mt-0.5\">${c.met ? '✅' : '⚪'}</span>
 
-                                                            <span class=\"text-gray-800 dark:text-gray-200\">${c.text}</span>
+                                                            <span class=\"text-gray-800 dark:text-gray-200\">${escapeHtml(c.text)}</span>
 
                                                         </div>
 
@@ -4966,199 +4296,8 @@ try {
 
 
         document.addEventListener('DOMContentLoaded', () => {
-            const themeToggle = document.getElementById('theme-toggle');
-
-            const sidebarToggle = document.getElementById('sidebar-toggle');
-
-            const appContainer = document.getElementById('app-container');
-
-            const mainContent = document.querySelector('main');
-
-            const sidebarLogoText = document.querySelector('.sidebar-logo-text');
-
-            const sidebarTexts = document.querySelectorAll('.sidebar-text');
-
-            const sidebarProfileInfo = document.querySelector('.sidebar-profile-info');
-
-            const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-
-            const openIcon = document.querySelector('.sidebar-toggle-icon-open');
-
-            const closedIcon = document.querySelector('.sidebar-toggle-icon-closed');
-
-            const navLinks = document.querySelectorAll('.sidebar-nav-link');
-
-            const profileContainer = document.querySelector('.profile-container');
-
-            const toggleContainer = document.querySelector('.sidebar-toggle-container');
-
-            // Initialize sidebar state - update UI elements and main content margin
-            const initSidebarState = () => {
-                const savedState = localStorage.getItem('sidebarCollapsed');
-                const isCollapsed = savedState === 'true';
-                const mainContent = document.getElementById('main-content');
-                
-                // Update main content margin based on sidebar state
-                if (mainContent) {
-                    if (isCollapsed) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    } else {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                }
-                
-                // Update UI elements based on current state
-                if (isCollapsed) {
-                    if (sidebarLogoText) sidebarLogoText.classList.add('hidden');
-                    sidebarTexts.forEach(text => text.classList.add('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.add('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.add('hidden');
-                    if (openIcon) {
-                        openIcon.classList.add('hidden');
-                        openIcon.style.display = 'none';
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.remove('hidden');
-                        closedIcon.style.display = 'block';
-                    }
-                    navLinks.forEach(link => link.classList.add('justify-center'));
-                    if (profileContainer) profileContainer.classList.add('justify-center');
-                    if (toggleContainer) toggleContainer.classList.add('justify-center');
-                } else {
-                    if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                    if (openIcon) {
-                        openIcon.classList.remove('hidden');
-                        openIcon.style.display = 'block';
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.add('hidden');
-                        closedIcon.style.display = 'none';
-                    }
-                    navLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (toggleContainer) toggleContainer.classList.remove('justify-center');
-                }
-            };
-            initSidebarState();
-
-            // Function to toggle sidebar
-            const toggleSidebar = () => {
-                const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
-                const mainContent = document.getElementById('main-content');
-                
-                if (isCollapsed) {
-                    // Expand sidebar
-                    appContainer.classList.remove('sidebar-collapsed');
-                    appContainer.classList.add('sidebar-expanded');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-20');
-                        mainContent.classList.add('ml-64');
-                    }
-                    
-                    if (sidebarLogoText) sidebarLogoText.classList.remove('hidden');
-                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.remove('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.remove('hidden');
-                    if (openIcon) {
-                        openIcon.classList.remove('hidden');
-                        openIcon.style.display = 'block';
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.add('hidden');
-                        closedIcon.style.display = 'none';
-                    }
-                    navLinks.forEach(link => link.classList.remove('justify-center'));
-                    if (profileContainer) profileContainer.classList.remove('justify-center');
-                    if (toggleContainer) toggleContainer.classList.remove('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'false');
-                } else {
-                    // Collapse sidebar
-                    appContainer.classList.add('sidebar-collapsed');
-                    appContainer.classList.remove('sidebar-expanded');
-                    if (mainContent) {
-                        mainContent.classList.remove('ml-64');
-                        mainContent.classList.add('ml-20');
-                    }
-                    
-                    if (sidebarLogoText) sidebarLogoText.classList.add('hidden');
-                    sidebarTexts.forEach(text => text.classList.add('hidden'));
-                    if (sidebarProfileInfo) sidebarProfileInfo.classList.add('hidden');
-                    if (sidebarProfilePicture) sidebarProfilePicture.classList.add('hidden');
-                    if (openIcon) {
-                        openIcon.classList.add('hidden');
-                        openIcon.style.display = 'none';
-                    }
-                    if (closedIcon) {
-                        closedIcon.classList.remove('hidden');
-                        closedIcon.style.display = 'block';
-                    }
-                    navLinks.forEach(link => link.classList.add('justify-center'));
-                    if (profileContainer) profileContainer.classList.add('justify-center');
-                    if (toggleContainer) toggleContainer.classList.add('justify-center');
-                    
-                    localStorage.setItem('sidebarCollapsed', 'true');
-                }
-                
-                // Force a reflow to ensure layout updates properly
-                void appContainer.offsetHeight;
-            };
-
-            if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', toggleSidebar);
-            }
-
-            // Function to toggle dark mode
-
-            const toggleDarkMode = (enable) => {
-
-                if (enable) {
-
-                    document.documentElement.classList.add('dark');
-
-                    localStorage.setItem('theme', 'dark');
-
-                } else {
-
-                    document.documentElement.classList.remove('dark');
-
-                    localStorage.setItem('theme', 'light');
-
-                }
-
-                // Force a re-render to ensure all elements update
-
-                document.body.offsetHeight;
-
-            };
-
-            // Check for saved theme in localStorage
-
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-
-                toggleDarkMode(true);
-
-            } else {
-
-                toggleDarkMode(false);
-
-            }
-
-            // Event listener for theme toggle button
-
-            themeToggle.addEventListener('click', () => {
-
-                const isCurrentlyDark = document.documentElement.classList.contains('dark');
-
-                toggleDarkMode(!isCurrentlyDark);
-
-                // Re-render charts on theme change with existing data
-
+            // Re-render charts when the shell's theme toggle flips the theme
+            window.addEventListener('lilac:themechange', () => {
                 if (window.analyticsData) {
 
                     // Update Status Chart with current data
@@ -5439,7 +4578,7 @@ try {
 
                         } else if (completed > 0) {
 
-                            statusText = `In progress â€” ${completed}/${total} done`;
+                            statusText = `In progress — ${completed}/${total} done`;
 
                             statusClasses = 'timeline-status text-xs font-semibold mt-1 text-amber-600 dark:text-amber-400';
 
@@ -5631,7 +4770,7 @@ try {
 
                 if (diff <= 0) {
 
-                    deadlineElement.textContent = 'Submission window closed â€” prepare assets for the next ICONS cycle.';
+                    deadlineElement.textContent = 'Submission window closed — prepare assets for the next ICONS cycle.';
 
                     deadlineElement.classList.add('text-red-600', 'dark:text-red-400');
 
@@ -5709,7 +4848,7 @@ try {
 
                     const modal = document.createElement('div');
 
-                    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+                    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[70] p-4';
 
                     modal.innerHTML = `
 
@@ -5871,17 +5010,6 @@ try {
 
 
 
-            // Helper function to escape HTML
-
-            function escapeHtml(text) {
-
-                const div = document.createElement('div');
-
-                div.textContent = text;
-
-                return div.innerHTML;
-
-            }
 
 
 
@@ -6169,7 +5297,6 @@ try {
 
             function showEligibleAwards(awardId) {
 
-                console.log('showEligibleAwards called with awardId:', awardId);
 
 
 
@@ -6267,11 +5394,11 @@ try {
 
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(award.status)}">
 
-                                        ${award.status}
+                                        ${escapeHtml(award.status)}
 
                                     </span>
 
-                                    <span class="text-sm text-gray-600 dark:text-gray-400">${award.type || 'Institutional'}</span>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">${escapeHtml(award.type || 'Institutional')}</span>
 
                                 </div>
 
@@ -6375,7 +5502,6 @@ try {
 
             function showDescriptionModal(awardId) {
 
-                console.log('showDescriptionModal called with awardId:', awardId);
 
 
 
@@ -6785,11 +5911,8 @@ try {
 
                 const isAdmin = <?php echo $isAdmin ? 'true' : 'false'; ?>;
 
-                console.log('loadAwardListData called, isAdmin:', isAdmin);
 
-                console.log('PHP isAdmin value:', <?php echo $isAdmin ? 'true' : 'false'; ?>);
 
-                console.log('User role from session:', '<?php echo htmlspecialchars($user['role'] ?? 'unknown'); ?>');
 
 
 
@@ -6841,7 +5964,6 @@ try {
 
                     // ALL USERS (admin and regular) see the same view - award categories with statistics
 
-                    console.log('Loading award categories with statistics...');
 
                     // Load award criteria with applicant counts (same view for everyone)
 
@@ -6893,7 +6015,7 @@ try {
 
                                 <td colspan="7" class="px-6 py-8 text-center text-red-600 dark:text-red-400">
 
-                                    Failed to load: ${error.message}
+                                    Failed to load: ${escapeHtml(error.message)}
 
                                 </td>
 
@@ -7005,7 +6127,7 @@ try {
 
                     return `
 
-                        <tr class="hover:bg-primary/5 transition-colors cursor-pointer" onclick="window.location.href='award-applicants.php?category=${encodeURIComponent(c.category_name)}'">
+                        <tr class="hover:bg-primary/5 transition-colors cursor-pointer" data-href="award-applicants.php?category=${escapeHtml(encodeURIComponent(c.category_name))}" onclick="window.location.href=this.dataset.href">
 
                             <td class="px-6 py-4">
 
@@ -7169,31 +6291,31 @@ try {
 
                         statusBadge = 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400';
 
-                        statusText = 'âœ… Recognized';
+                        statusText = '✅ Recognized';
 
                     } else if (sub.status === 'analyzed' && matchPct >= 90) {
 
                         statusBadge = 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400';
 
-                        statusText = 'âœ… Eligible';
+                        statusText = '✅ Eligible';
 
                     } else if (sub.status === 'analyzed' && matchPct >= 70) {
 
                         statusBadge = 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400';
 
-                        statusText = 'ðŸŸ¡ Almost Eligible';
+                        statusText = '🟡 Almost Eligible';
 
                     } else if (sub.status === 'analyzed') {
 
                         statusBadge = 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400';
 
-                        statusText = 'âŒ Not Eligible';
+                        statusText = '❌ Not Eligible';
 
                     } else {
 
                         statusBadge = 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400';
 
-                        statusText = 'â³ Pending';
+                        statusText = '⏳ Pending';
 
                     }
 
@@ -7665,7 +6787,7 @@ try {
 
                             <td class="px-6 py-4 whitespace-nowrap">
 
-                                <button class="font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer text-left" onclick="showAwardApplicantsModal('${escapeHtml(analysis.predicted_category || '')}', '${escapeHtml(award.title || award.file_name || 'Untitled')}')">
+                                <button class="font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer text-left" data-category="${escapeHtml(analysis.predicted_category || '')}" data-title="${escapeHtml(award.title || award.file_name || 'Untitled')}" onclick="showAwardApplicantsModal(this.dataset.category, this.dataset.title)">
 
                                     ${escapeHtml(award.title || award.file_name || 'Untitled')}
 
@@ -7775,7 +6897,7 @@ try {
 
                             <td class="px-6 py-4 whitespace-nowrap">
 
-                                <span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-full text-xs font-medium bg-${statusColor}100 text-${statusColor}800">${status}</span>
+                                <span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-full text-xs font-medium bg-${statusColor}100 text-${statusColor}800">${escapeHtml(status)}</span>
 
                             </td>
 
@@ -7911,7 +7033,7 @@ try {
 
                                         <div class="text-xs text-gray-500 dark:text-gray-400">Username</div>
 
-                                        <div class="font-medium text-gray-900 dark:text-white">${award.username || 'Unknown'}</div>
+                                        <div class="font-medium text-gray-900 dark:text-white">${escapeHtml(award.username || 'Unknown')}</div>
 
                                     </div>
 
@@ -7919,7 +7041,7 @@ try {
 
                                         <div class="text-xs text-gray-500 dark:text-gray-400">Email</div>
 
-                                        <div class="font-medium text-gray-900 dark:text-white">${award.email || 'N/A'}</div>
+                                        <div class="font-medium text-gray-900 dark:text-white">${escapeHtml(award.email || 'N/A')}</div>
 
                                     </div>
 
@@ -8037,7 +7159,7 @@ try {
 
                                         <div class="bg-purple-50 dark:bg-purple-900/20 px-3 py-2 rounded-lg">
 
-                                            <span class="font-medium text-purple-700 dark:text-purple-400">${award.predicted_category || 'Not categorized'}</span>
+                                            <span class="font-medium text-purple-700 dark:text-purple-400">${escapeHtml(award.predicted_category || 'Not categorized')}</span>
 
                                         </div>
 
@@ -8069,7 +7191,7 @@ try {
 
                                             <span class="px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-sm font-medium">
 
-                                                âœ“ ${c}
+                                                ✓ ${escapeHtml(c)}
 
                                             </span>
 
@@ -8103,7 +7225,7 @@ try {
 
                                             <span class="px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg text-sm font-medium">
 
-                                                âœ— ${c}
+                                                ✗ ${escapeHtml(c)}
 
                                             </span>
 
@@ -8165,7 +7287,7 @@ try {
 
 
 
-                    showModal(`ðŸ“„ ${award.title || 'Award Details'}`, content);
+                    showModal(`📄 ${award.title || 'Award Details'}`, content);
 
 
 
@@ -8173,7 +7295,7 @@ try {
 
                     console.error('Error loading award details:', error);
 
-                    showModal('Error', `<p class="text-red-600">Failed to load award details: ${error.message}</p>`);
+                    showModal('Error', `<p class="text-red-600">Failed to load award details: ${escapeHtml(error.message)}</p>`);
 
                 }
 
@@ -8393,11 +7515,11 @@ try {
 
                                                 <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">person</span>
 
-                                                <h4 class="font-semibold text-gray-900 dark:text-white">${app.username || 'Unknown User'}</h4>
+                                                <h4 class="font-semibold text-gray-900 dark:text-white">${escapeHtml(app.username || 'Unknown User')}</h4>
 
                                             </div>
 
-                                            <p class="text-sm text-gray-500 dark:text-gray-400 ml-7">${app.email || 'No email'}</p>
+                                            <p class="text-sm text-gray-500 dark:text-gray-400 ml-7">${escapeHtml(app.email || 'No email')}</p>
 
                                             <p class="text-xs text-gray-400 dark:text-gray-500 ml-7 mt-1">Submitted: ${new Date(app.created_at).toLocaleDateString()}</p>
 
@@ -8459,7 +7581,7 @@ try {
 
                                             <div class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
 
-                                                Matched Criteria (${app.criteria_met}/${app.criteria_total})
+                                                Matched Criteria (${escapeHtml(app.criteria_met)}/${escapeHtml(app.criteria_total)})
 
                                             </div>
 
@@ -8469,7 +7591,7 @@ try {
 
                                                     <span class="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded text-xs">
 
-                                                        âœ“ ${c}
+                                                        ✓ ${escapeHtml(c)}
 
                                                     </span>
 
@@ -8509,7 +7631,7 @@ try {
 
                                                     <span class="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded text-xs">
 
-                                                        âœ— ${c}
+                                                        ✗ ${escapeHtml(c)}
 
                                                     </span>
 
@@ -8579,7 +7701,7 @@ try {
 
                             <div class="bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 rounded-lg p-4 mb-4">
 
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${category}</h3>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${escapeHtml(category)}</h3>
 
                                 <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">All applicants for this award category</p>
 
@@ -8603,7 +7725,7 @@ try {
 
 
 
-                    showModal(`ðŸ‘¥ Applicants for ${category}`, content);
+                    showModal(`👥 Applicants for ${category}`, content);
 
 
 
@@ -8611,7 +7733,7 @@ try {
 
                     console.error('Error loading applicants:', error);
 
-                    showModal('Error', `<p class="text-red-600">Failed to load applicants: ${error.message}</p>`);
+                    showModal('Error', `<p class="text-red-600">Failed to load applicants: ${escapeHtml(error.message)}</p>`);
 
                 }
 
@@ -8683,17 +7805,6 @@ try {
 
 
 
-            // Helper functions
-
-            function escapeHtml(text) {
-
-                const div = document.createElement('div');
-
-                div.textContent = text || '';
-
-                return div.innerHTML;
-
-            }
 
 
 
@@ -8757,7 +7868,7 @@ try {
 
         sustainability: 'Explain how outcomes are sustained long term and aligned with just, equitable, and environmentally responsible practices.',
 
-        citizenship: 'Describe how students are empowered as global citizensâ€”equipped with mindset, skills, and experiences to act.',
+        citizenship: 'Describe how students are empowered as global citizens—equipped with mindset, skills, and experiences to act.',
 
         global: 'Connect the submission to cross-border impact, intercultural understanding, and SDG commitments.',
 
@@ -8845,9 +7956,9 @@ try {
 
                     <div>
 
-                        <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">${label}</p>
+                        <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">${escapeHtml(label)}</p>
 
-                        <p class="text-xs text-gray-600 dark:text-gray-400 leading-snug">${description}</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 leading-snug">${escapeHtml(description)}</p>
 
                     </div>
 
@@ -8871,7 +7982,7 @@ try {
 
                     <span class="material-symbols-outlined text-base">campaign</span>
 
-                    <span>${awardLabel ? `${awardLabel}: ` : ''}Action needed to reach eligibility (${similarityScore}% match)</span>
+                    <span>${awardLabel ? `${escapeHtml(awardLabel)}: ` : ''}Action needed to reach eligibility (${similarityScore}% match)</span>
 
                 </div>
 
@@ -9442,11 +8553,45 @@ try {
                     } else if (!document.getElementById('bulkDeleteModal').classList.contains('hidden')) {
 
                         hideBulkDeleteModal();
+                    } else if (isModalOpen('addCriteriaModal') && typeof window.hideAddCriteriaModal === 'function') {
+                        window.hideAddCriteriaModal();
+                    } else if (isModalOpen('kpiModal') && typeof window.closeModal === 'function') {
+                        window.closeModal();
+                    } else if (isModalOpen('extracted-text-modal') && typeof window.closeExtractedTextModal === 'function') {
+                        window.closeExtractedTextModal();
 
                     }
 
                 }
 
+            });
+
+            function isModalOpen(id) {
+                const el = document.getElementById(id);
+                return !!el && !el.classList.contains('hidden');
+            }
+
+            // Backdrop click closes the static modals (a click on the dim overlay or its centring wrapper, not the panel).
+            const backdropClosers = {
+                deleteModal: hideDeleteModal,
+                reanalyzeModal: hideReanalyzeModal,
+                viewModal: hideViewModal,
+                eligibleAwardsModal: hideEligibleAwardsModal,
+                descriptionModal: hideDescriptionModal,
+                bulkDeleteModal: hideBulkDeleteModal,
+                addCriteriaModal: () => window.hideAddCriteriaModal && window.hideAddCriteriaModal(),
+                kpiModal: () => window.closeModal && window.closeModal(),
+                'extracted-text-modal': () => window.closeExtractedTextModal && window.closeExtractedTextModal(),
+            };
+            Object.keys(backdropClosers).forEach((id) => {
+                const overlay = document.getElementById(id);
+                if (!overlay) return;
+                overlay.addEventListener('click', (e) => {
+                    const wrapper = overlay.firstElementChild;
+                    if (e.target === overlay || (wrapper && e.target === wrapper && wrapper.classList.contains('min-h-screen'))) {
+                        backdropClosers[id]();
+                    }
+                });
             });
 
 
@@ -10164,19 +9309,19 @@ try {
 
                                             class="w-full text-left p-3 rounded-lg border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors document-item-btn"
 
-                                            data-document-id="${doc.id}"
+                                            data-document-id="${escapeHtml(doc.id)}"
 
-                                            data-document-name="${doc.title || doc.file_name}"
+                                            data-document-name="${escapeHtml(doc.title || doc.file_name)}"
 
-                                            data-document-path="${doc.file_path}"
+                                            data-document-path="${escapeHtml(doc.file_path)}"
 
                                         >
 
-                                            <div class="font-medium text-text-light dark:text-text-dark">${doc.title || doc.file_name}</div>
+                                            <div class="font-medium text-text-light dark:text-text-dark">${escapeHtml(doc.title || doc.file_name)}</div>
 
-                                            ${doc.description ? `<div class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">${doc.description}</div>` : ''}
+                                            ${doc.description ? `<div class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">${escapeHtml(doc.description)}</div>` : ''}
 
-                                            ${doc.event_title ? `<div class="text-xs text-primary mt-1">Event: ${doc.event_title}</div>` : ''}
+                                            ${doc.event_title ? `<div class="text-xs text-primary mt-1">Event: ${escapeHtml(doc.event_title)}</div>` : ''}
 
                                         </button>
 
@@ -10213,6 +9358,11 @@ try {
                 
 
                 document.getElementById('closeDocumentModal').addEventListener('click', () => modal.remove());
+                const onDocModalKey = (e) => {
+                    if (e.key === 'Escape') { modal.remove(); }
+                    if (!document.body.contains(modal)) document.removeEventListener('keydown', onDocModalKey);
+                };
+                document.addEventListener('keydown', onDocModalKey);
 
                 document.getElementById('cancelDocumentModal').addEventListener('click', () => modal.remove());
 
@@ -10254,7 +9404,7 @@ try {
 
                 console.error('Error loading documents:', error);
 
-                alert('Error loading documents: ' + error.message);
+                showToast('Error loading documents: ' + error.message, 'error');
 
             }
 
@@ -10280,15 +9430,10 @@ try {
 
 
 
-            console.log('Form field values:');
 
-            console.log('Award name:', awardName);
 
-            console.log('Description:', description);
 
-            console.log('File:', file);
 
-            console.log('File name:', file ? file.name : 'No file');
 
 
 
@@ -10470,11 +9615,9 @@ try {
 
             // Debug: Log form data
 
-            console.log('Form data being sent:');
 
             for (let [key, value] of formData.entries()) {
 
-                console.log(key + ':', value);
 
             }
 
@@ -10482,7 +9625,6 @@ try {
 
             // Submit to API with cache busting (using new OCR-based analysis)
 
-            console.log('Starting fresh analysis for new upload...');
 
             fetch('api/analyze-award-ocr.php', {
 
@@ -10502,9 +9644,7 @@ try {
 
                 .then(response => {
 
-                    console.log('Response status:', response.status);
 
-                    console.log('Response headers:', response.headers);
 
                     return response.text();
 
@@ -10512,13 +9652,11 @@ try {
 
                 .then(text => {
 
-                    console.log('Raw response text:', text);
 
                     try {
 
                         const data = JSON.parse(text);
 
-                        console.log('Parsed JSON data:', data);
 
                         return data;
 
@@ -10546,13 +9684,9 @@ try {
 
                         if (data.success) {
 
-                            console.log('Analysis completed successfully:', data);
 
-                            console.log('Analysis timestamp:', data.timestamp);
 
-                            console.log('Is fresh analysis:', data.is_fresh_analysis);
 
-                            console.log('Results count:', data.analysis ? data.analysis.length : 0);
 
                             // Dispatch eligibility counts for dashboards/charts
 
@@ -10638,7 +9772,7 @@ try {
 
                                     data.instructions.forEach(instruction => {
 
-                                        errorMessage += '\nâ€¢ ' + instruction;
+                                        errorMessage += '\n• ' + instruction;
 
                                     });
 
@@ -10664,7 +9798,7 @@ try {
 
                                     data.suggestions.forEach(suggestion => {
 
-                                        errorMessage += '\nâ€¢ ' + suggestion;
+                                        errorMessage += '\n• ' + suggestion;
 
                                     });
 
@@ -10698,9 +9832,7 @@ try {
 
                             // Show error in a more user-friendly way with better formatting
 
-                            const formattedMessage = errorMessage.replace(/\n/g, '\n');
-
-                            alert(errorTitle + ':\n\n' + formattedMessage);
+                            showToast(errorTitle + ': ' + errorMessage, 'error', 10000);
 
                             return;
 
@@ -10730,7 +9862,7 @@ try {
 
                     // Show error
 
-                    alert('Analysis failed: ' + error.message);
+                    showToast('Analysis failed: ' + error.message, 'error');
 
                 });
 
@@ -10740,13 +9872,11 @@ try {
 
         function handleFileSelection(e) {
 
-            console.log('handleFileSelection called - award analysis form is active');
 
             const file = e.target.files[0];
 
             if (file) {
 
-                console.log('File selected:', file.name, 'Size:', file.size);
 
 
 
@@ -10766,7 +9896,6 @@ try {
 
         function clearPreviousAnalysisResults() {
 
-            console.log('Clearing previous analysis results for new upload...');
 
 
 
@@ -10814,7 +9943,6 @@ try {
 
         function clearInputForm() {
 
-            console.log('Clearing input form after successful analysis...');
 
 
 
@@ -10824,7 +9952,6 @@ try {
 
             if (awardNameInput) {
 
-                console.log('Clearing award name field:', awardNameInput.value);
 
                 awardNameInput.value = '';
 
@@ -10842,7 +9969,6 @@ try {
 
             if (descriptionInput) {
 
-                console.log('Clearing description field:', descriptionInput.value);
 
                 descriptionInput.value = '';
 
@@ -10860,7 +9986,6 @@ try {
 
             if (fileInput) {
 
-                console.log('Clearing file input field:', fileInput.files.length, 'files');
 
                 fileInput.value = '';
 
@@ -10932,7 +10057,6 @@ try {
 
 
 
-            console.log('Input form cleared successfully');
 
         }
 
@@ -11048,7 +10172,6 @@ try {
 
         function displayAnalysisResults(data) {
 
-            console.log('displayAnalysisResults called with data:', data);
 
 
 
@@ -11064,7 +10187,6 @@ try {
 
             // Clear any cached results first
 
-            console.log('Clearing previous analysis results...');
 
             window.currentAnalysisId = null;
 
@@ -11122,9 +10244,7 @@ try {
 
 
 
-                    console.log('Total analysis results received:', matchesToDisplay.length);
 
-                    console.log('Analysis data sample:', JSON.stringify(matchesToDisplay.slice(0, 2), null, 2));
 
 
 
@@ -11188,13 +10308,11 @@ try {
 
 
 
-                    console.log('Displaying', displayAwards.length, 'filtered analysis results');
 
                     if (displayAwards.length > 0) {
 
                         displayAwards.forEach((award, index) => {
 
-                            console.log(`Processing award ${index + 1}:`, award.category || award.name || award.title, `(${award.status})`);
 
                             const card = createAwardAnalysisCard(award);
 
@@ -11206,11 +10324,9 @@ try {
 
                         // Fallback: Show any results with a score > 0, even if status doesn't match expected categories
 
-                        console.log('No results found with standard categories, trying fallback with any results with score > 0');
 
                         const fallbackAwards = data.analysis.filter(award => (award.score || 0) > 0);
 
-                        console.log('Fallback found', fallbackAwards.length, 'results with score > 0');
 
 
 
@@ -11218,7 +10334,6 @@ try {
 
                             fallbackAwards.slice(0, 5).forEach((award, index) => {
 
-                                console.log(`Processing fallback award ${index + 1}:`, award.category || award.name || award.title, `(${award.status})`);
 
                                 const card = createAwardAnalysisCard(award);
 
@@ -11228,7 +10343,6 @@ try {
 
                         } else {
 
-                            console.log('No analysis results found after fallback');
 
                             awardAnalysisList.innerHTML = `
 
@@ -11250,7 +10364,6 @@ try {
 
                 } else {
 
-                    console.log('No analysis results found in data');
 
                     awardAnalysisList.innerHTML = '<p class="text-text-muted-light dark:text-text-muted-dark">No analysis results available.</p>';
 
@@ -11334,7 +10447,7 @@ try {
 
                 eligibilityStatus = 'Eligible';
 
-                statusMessage = `ðŸŽ‰ Excellent! Your document qualifies for the ${award.category_name || award.title}. You should apply for this award!`;
+                statusMessage = `🎉 Excellent! Your document qualifies for the ${award.category_name || award.title}. You should apply for this award!`;
 
             } else if (matchPct >= 70) {
 
@@ -11344,7 +10457,7 @@ try {
 
                 eligibilityStatus = 'Almost Eligible';
 
-                statusMessage = `ðŸ‘ Good potential for the ${award.category_name || award.title}. With some refinements, you could be eligible for this award.`;
+                statusMessage = `👍 Good potential for the ${award.category_name || award.title}. With some refinements, you could be eligible for this award.`;
 
             } else {
 
@@ -11414,7 +10527,7 @@ try {
 
                 statusIcon = 'check_circle';
 
-                statusMessage = `ðŸŽ‰ Excellent! Your document qualifies for the ${award.category_name || award.title}. You should apply for this award!`;
+                statusMessage = `🎉 Excellent! Your document qualifies for the ${award.category_name || award.title}. You should apply for this award!`;
 
             }
 
@@ -11480,11 +10593,11 @@ try {
 
                                                 title="Click to mark as unmatched">
 
-                                            âœ…
+                                            ✅
 
                                         </button>
 
-                                        <span class="text-gray-800 dark:text-gray-200">${keyword}</span>
+                                        <span class="text-gray-800 dark:text-gray-200">${escapeHtml(keyword)}</span>
 
                                     </div>
 
@@ -11506,11 +10619,11 @@ try {
 
                                                 title="Click to mark as matched">
 
-                                            âšª
+                                            ⚪
 
                                         </button>
 
-                                        <span class="text-gray-500 dark:text-gray-400">${keyword} (missing)</span>
+                                        <span class="text-gray-500 dark:text-gray-400">${escapeHtml(keyword)} (missing)</span>
 
                                     </div>
 
@@ -11534,11 +10647,11 @@ try {
 
                     <div class="flex-1">
 
-                        <h4 class="text-lg font-bold text-text-light dark:text-text-dark mb-1">${award.category_name || award.title || award.category}</h4>
+                        <h4 class="text-lg font-bold text-text-light dark:text-text-dark mb-1">${escapeHtml(award.category_name || award.title || award.category)}</h4>
 
                         <div class="flex items-center gap-2">
 
-                            <span class="text-sm text-text-muted-light dark:text-text-muted-dark">${award.award_type || 'Award Type'}</span>
+                            <span class="text-sm text-text-muted-light dark:text-text-muted-dark">${escapeHtml(award.award_type || 'Award Type')}</span>
 
                             <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">${displayScore}%</span>
 
@@ -11550,7 +10663,7 @@ try {
 
                         <span class="material-symbols-outlined text-${statusColor}-500">${statusIcon}</span>
 
-                        <span class="text-sm font-bold text-${statusColor}-600">${eligibilityStatus}</span>
+                        <span class="text-sm font-bold text-${statusColor}-600">${escapeHtml(eligibilityStatus)}</span>
 
                     </div>
 
@@ -11564,7 +10677,7 @@ try {
 
                         <span class="text-text-light dark:text-text-dark">Match Confidence</span>
 
-                        <span class="font-medium text-${statusColor}-600">${displayScore}% (${award.confidence || 'medium'})</span>
+                        <span class="font-medium text-${statusColor}-600">${displayScore}% (${escapeHtml(award.confidence || 'medium')})</span>
 
                     </div>
 
@@ -11584,7 +10697,7 @@ try {
 
                         <span class="material-symbols-outlined text-${statusColor}-600 text-lg mt-0.5">${statusIcon}</span>
 
-                        <p class="text-sm text-${statusColor}-800 dark:text-${statusColor}-200 leading-relaxed">${statusMessage}</p>
+                        <p class="text-sm text-${statusColor}-800 dark:text-${statusColor}-200 leading-relaxed">${escapeHtml(statusMessage)}</p>
 
                     </div>
 
@@ -11658,7 +10771,7 @@ try {
 
             if (!analysisId) {
 
-                alert('No analysis data available to export');
+                showToast('No analysis data available to export', 'info');
 
                 return;
 
@@ -11730,7 +10843,7 @@ try {
 
                 .catch(error => {
 
-                    alert('Export failed: ' + error.message);
+                    showToast('Export failed: ' + error.message, 'error');
 
                 })
 
@@ -11776,7 +10889,7 @@ try {
 
                 } else {
 
-                    alert('Award ID not found. Please re-analyze the document.');
+                    showToast('Award ID not found. Please re-analyze the document.', 'error');
 
                 }
 
@@ -11856,7 +10969,7 @@ try {
 
                     btn.classList.add('text-green-600');
 
-                    btn.innerHTML = 'âœ…';
+                    btn.innerHTML = '✅';
 
                     btn.dataset.moveToMatched = 'false';
 
@@ -11884,7 +10997,7 @@ try {
 
                     btn.classList.add('text-gray-400');
 
-                    btn.innerHTML = 'âšª';
+                    btn.innerHTML = '⚪';
 
                     btn.dataset.moveToMatched = 'true';
 
@@ -11932,7 +11045,7 @@ try {
 
                 } else {
 
-                    alert('Authentication token not found. Please refresh the page.');
+                    showToast('Authentication token not found. Please refresh the page.', 'error');
 
                 }
 
@@ -11946,7 +11059,7 @@ try {
 
                         btn.classList.add('text-green-600');
 
-                        btn.innerHTML = 'âœ…';
+                        btn.innerHTML = '✅';
 
                         btn.dataset.moveToMatched = 'false';
 
@@ -11956,7 +11069,7 @@ try {
 
                         btn.classList.add('text-gray-400');
 
-                        btn.innerHTML = 'âšª';
+                        btn.innerHTML = '⚪';
 
                         btn.dataset.moveToMatched = 'true';
 
@@ -12106,7 +11219,7 @@ try {
 
                             statusIconColor = 'green';
 
-                            newStatusMessage = `ðŸŽ‰ Excellent! Your document qualifies for ${awardName}. You should apply for this award!`;
+                            newStatusMessage = `🎉 Excellent! Your document qualifies for ${awardName}. You should apply for this award!`;
 
                         } else if (newMatchPercentage >= 70) {
 
@@ -12118,7 +11231,7 @@ try {
 
                             statusIconColor = 'yellow';
 
-                            newStatusMessage = `ðŸ‘ Good potential for ${awardName}. With some refinements, you could be eligible for this award.`;
+                            newStatusMessage = `👍 Good potential for ${awardName}. With some refinements, you could be eligible for this award.`;
 
                         } else {
 
@@ -12234,7 +11347,6 @@ try {
 
                                 statusIconElement.className = 'material-symbols-outlined text-' + statusIconColor + '-500';
 
-                                console.log('Updated icon:', statusIconElement.className, statusIconElement.textContent);
 
                             } else {
 
@@ -12256,7 +11368,6 @@ try {
 
                                 statusBadge.className = 'text-sm font-bold ' + statusColorClass;
 
-                                console.log('Updated badge:', statusBadge.textContent, statusBadge.className);
 
                             } else {
 
@@ -12272,7 +11383,6 @@ try {
 
                                         span.className = 'text-sm font-bold ' + statusColorClass;
 
-                                        console.log('Updated badge (fallback):', span.textContent, span.className);
 
                                         break;
 
@@ -12360,7 +11470,6 @@ try {
 
                             
 
-                            console.log('Updated recommendation box');
 
                         } else {
 
@@ -12384,7 +11493,6 @@ try {
 
                     
 
-                    console.log('Criteria toggled successfully:', result);
 
                 } else {
 
@@ -12422,7 +11530,7 @@ try {
 
                     } else {
 
-                        alert('Failed to save changes: ' + (result.error || 'Unknown error'));
+                        showToast('Failed to save changes: ' + (result.error || 'Unknown error'), 'error');
 
                     }
 
@@ -12466,7 +11574,7 @@ try {
 
                 } else {
 
-                    alert('Error saving changes: ' + e.message);
+                    showToast('Error saving changes: ' + e.message, 'error');
 
                 }
 
@@ -12528,7 +11636,6 @@ try {
 
         (function () {
 
-            console.log('LILAC Awards - Running on XAMPP/Apache');
 
         })();
 
@@ -13208,15 +12315,15 @@ try {
 
                                 <div class="flex-1">
 
-                                    <h5 class="font-medium text-gray-900 dark:text-white">${sub.title}</h5>
+                                    <h5 class="font-medium text-gray-900 dark:text-white">${escapeHtml(sub.title)}</h5>
 
-                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Submitted by: ${sub.username || 'Unknown'}</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Submitted by: ${escapeHtml(sub.username || 'Unknown')}</p>
 
                                 </div>
 
                                 <span class="px-3 py-1 ${statusBg} ${statusText} rounded-full text-xs font-medium">
 
-                                    ${sub.status}
+                                    ${escapeHtml(sub.status)}
 
                                 </span>
 
@@ -13258,7 +12365,7 @@ try {
 
                                             <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded text-xs">
 
-                                                âœ“ ${c}
+                                                ✓ ${escapeHtml(c)}
 
                                             </span>
 
@@ -13284,7 +12391,7 @@ try {
 
                                             <span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded text-xs">
 
-                                                âœ— ${c}
+                                                ✗ ${escapeHtml(c)}
 
                                             </span>
 
@@ -13318,7 +12425,7 @@ try {
 
 
 
-                showModal(`ðŸ† ${awardName} - Detailed View`, content);
+                showModal(`🏆 ${awardName} - Detailed View`, content);
 
 
 
@@ -13326,7 +12433,7 @@ try {
 
                 console.error('Error loading award details:', error);
 
-                showModal('Error', `<p class="text-red-600">Failed to load award details: ${error.message}</p>`);
+                showModal('Error', `<p class="text-red-600">Failed to load award details: ${escapeHtml(error.message)}</p>`);
 
             }
 
@@ -13462,7 +12569,7 @@ try {
 
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 dark:bg-blue-900/20 dark:border-blue-700">
 
-                    <h3 class="font-bold text-blue-800 dark:text-blue-300 mb-4 text-lg">${awardName}</h3>
+                    <h3 class="font-bold text-blue-800 dark:text-blue-300 mb-4 text-lg">${escapeHtml(awardName)}</h3>
 
                     
 
@@ -13512,7 +12619,7 @@ try {
 
                 <div class="flex justify-between items-center pt-4 border-t border-gray-200 dark:border-gray-600">
 
-                    <button onclick="viewFullDetailsForAward('${awardName}')" class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors">
+                    <button type="button" data-award-name="${escapeHtml(awardName)}" onclick="viewFullDetailsForAward(this.dataset.awardName)" class="px-4 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-lg transition-colors">
 
                         View Full Details
 
@@ -13536,7 +12643,7 @@ try {
 
 
 
-            showModal(`ðŸ“‹ ${awardName} - Details & Requirements`, content);
+            showModal(`📋 ${awardName} - Details & Requirements`, content);
 
         }
 
@@ -13652,13 +12759,13 @@ try {
 
                         <div>
 
-                            <h4 class="font-semibold text-gray-900 dark:text-white">${award.title || 'Untitled Document'}</h4>
+                            <h4 class="font-semibold text-gray-900 dark:text-white">${escapeHtml(award.title || 'Untitled Document')}</h4>
 
-                            <p class="text-sm text-gray-600 dark:text-gray-400">${award.file_name || 'Unknown file'}</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">${escapeHtml(award.file_name || 'Unknown file')}</p>
 
                         </div>
 
-                        <button onclick="window.viewAward('${award.id}')" class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                        <button onclick="window.viewAward('${award.id}')" class="px-3 py-1 text-sm bg-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 text-white rounded-lg hover:bg-violet-700 transition-colors">
 
                             View Details
 
@@ -13672,7 +12779,7 @@ try {
 
                         <div class="space-y-2">
 
-                            <h5 class="font-medium text-gray-700 dark:text-gray-300">Analysis Results for ${awardName}:</h5>
+                            <h5 class="font-medium text-gray-700 dark:text-gray-300">Analysis Results for ${escapeHtml(awardName)}:</h5>
 
                             ${awardResults.map(result => `
 
@@ -13680,17 +12787,17 @@ try {
 
                                     <div class="flex items-center justify-between">
 
-                                        <span class="font-medium text-gray-900 dark:text-white">${result.award_name || result.category || awardName}</span>
+                                        <span class="font-medium text-gray-900 dark:text-white">${escapeHtml(result.award_name || result.category || awardName)}</span>
 
                                         <span class="px-2 py-1 rounded text-xs font-medium ${result.status === 'Eligible' ? 'bg-green-100 text-green-800' : result.status === 'Partially Eligible' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
 
-                                            ${result.status || 'Unknown'}
+                                            ${escapeHtml(result.status || 'Unknown')}
 
                                         </span>
 
                                     </div>
 
-                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">${result.recommendation || 'No recommendation available'}</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">${escapeHtml(result.recommendation || 'No recommendation available')}</p>
 
                                 </div>
 
@@ -13718,7 +12825,7 @@ try {
 
                 <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
 
-                    <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">${awardName}</h3>
+                    <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">${escapeHtml(awardName)}</h3>
 
                     <p class="text-sm text-blue-700 dark:text-blue-300">Found ${matchingAwards.length} upload(s) related to this award.</p>
 
@@ -13742,7 +12849,7 @@ try {
 
             const modal = document.createElement('div');
 
-            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-[70] flex items-center justify-center p-4';
 
             modal.innerHTML = `
 
@@ -13764,7 +12871,7 @@ try {
 
                             </div>
 
-                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Award Details: ${awardName}</h2>
+                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Award Details: ${escapeHtml(awardName)}</h2>
 
                         </div>
 
@@ -13810,7 +12917,7 @@ try {
 
             if (!data || !data.requirements) {
 
-                showModal('ðŸ† Total Awards Met', '<p class="text-gray-600">No awards data available.</p>');
+                showModal('🏆 Total Awards Met', '<p class="text-gray-600">No awards data available.</p>');
 
                 return;
 
@@ -13854,15 +12961,15 @@ try {
 
                     if (matchPct >= 90) {
 
-                        statusBadge = '<span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">âœ… Eligible</span>';
+                        statusBadge = '<span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">✅ Eligible</span>';
 
                     } else if (matchPct >= 70) {
 
-                        statusBadge = '<span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-200 rounded text-xs font-medium">ðŸŸ¡ Almost Eligible</span>';
+                        statusBadge = '<span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-200 rounded text-xs font-medium">🟡 Almost Eligible</span>';
 
                     } else {
 
-                        statusBadge = '<span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs font-medium">âŒ Not Eligible</span>';
+                        statusBadge = '<span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs font-medium">❌ Not Eligible</span>';
 
                     }
 
@@ -13872,11 +12979,11 @@ try {
 
                         <tr class="border-b border-green-100 dark:border-green-800/50 hover:bg-green-50 dark:hover:bg-green-900/20">
 
-                            <td class="py-3 text-left text-gray-800 dark:text-gray-100 font-medium">${awardName}</td>
+                            <td class="py-3 text-left text-gray-800 dark:text-gray-100 font-medium">${escapeHtml(awardName)}</td>
 
-                            <td class="py-3 text-center text-gray-600 dark:text-gray-300 text-sm">${submissionTitle}</td>
+                            <td class="py-3 text-center text-gray-600 dark:text-gray-300 text-sm">${escapeHtml(submissionTitle)}</td>
 
-                            <td class="py-3 text-center text-gray-600 dark:text-gray-300 text-sm">${dateAchieved}</td>
+                            <td class="py-3 text-center text-gray-600 dark:text-gray-300 text-sm">${escapeHtml(dateAchieved)}</td>
 
                             <td class="py-3 text-center text-gray-700 dark:text-gray-200 font-medium">${criteriaMet}/${criteriaTotal}</td>
 
@@ -13944,7 +13051,7 @@ try {
 
             `;
 
-            showModal('ðŸ† Total Awards Met - Detailed View', content);
+            showModal('🏆 Total Awards Met - Detailed View', content);
 
         }
 
@@ -14052,7 +13159,7 @@ try {
 
         `;
 
-            showModal('ðŸ“„ Documents Processed - Audit View', content);
+            showModal('📄 Documents Processed - Audit View', content);
 
         }
 
@@ -14064,7 +13171,7 @@ try {
 
             if (!data || !data.requirements) {
 
-                showModal('âœ… Awards Eligible For', '<p class="text-gray-600">No awards data available.</p>');
+                showModal('✅ Awards Eligible For', '<p class="text-gray-600">No awards data available.</p>');
 
                 return;
 
@@ -14108,9 +13215,9 @@ try {
 
                         <tr class="border-b border-green-100 hover:bg-green-50">
 
-                            <td class="py-3 text-gray-800 font-medium">${awardName}</td>
+                            <td class="py-3 text-gray-800 font-medium">${escapeHtml(awardName)}</td>
 
-                            <td class="py-3 text-gray-600 text-sm">${submissionTitle}</td>
+                            <td class="py-3 text-gray-600 text-sm">${escapeHtml(submissionTitle)}</td>
 
                             <td class="py-3 text-gray-700 font-medium">${criteriaMet}/${criteriaTotal}</td>
 
@@ -14190,7 +13297,7 @@ try {
 
             `;
 
-            showModal('âœ… Awards Eligible For - Detailed View', content);
+            showModal('✅ Awards Eligible For - Detailed View', content);
 
         }
 
@@ -14272,7 +13379,7 @@ try {
 
         `;
 
-            showModal('ðŸ« Eligible Departments - Progress Tracking', content);
+            showModal('🏫 Eligible Departments - Progress Tracking', content);
 
         }
 
@@ -14392,7 +13499,7 @@ try {
 
         `;
 
-            showModal('ðŸ“† Active Cycle (2024-25) - Timeline & Progress', content);
+            showModal('📆 Active Cycle (2024-25) - Timeline & Progress', content);
 
         }
 
@@ -14486,7 +13593,7 @@ try {
 
         `;
 
-            showModal('ðŸ‘©â€ðŸ« Faculty Involved - Participation Details', content);
+            showModal('👩‍🏫 Faculty Involved - Participation Details', content);
 
         }
 
@@ -14498,7 +13605,7 @@ try {
 
             if (!data || !data.requirements) {
 
-                showModal('ðŸ“„ OCR Data Analyzed', '<p class="text-gray-600">No awards data available.</p>');
+                showModal('📄 OCR Data Analyzed', '<p class="text-gray-600">No awards data available.</p>');
 
                 return;
 
@@ -14544,7 +13651,7 @@ try {
 
                     const hasFile = req.file_name || req.file_path;
 
-                    const fileIcon = hasFile ? 'ðŸ“„' : 'ðŸ“';
+                    const fileIcon = hasFile ? '📄' : '📝';
 
                     const fileText = hasFile ? 'Document' : 'Text Only';
 
@@ -14556,15 +13663,15 @@ try {
 
                     if (matchPct >= 90) {
 
-                        statusBadge = '<span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">âœ… Eligible</span>';
+                        statusBadge = '<span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium">✅ Eligible</span>';
 
                     } else if (matchPct >= 70) {
 
-                        statusBadge = '<span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-200 rounded text-xs font-medium">ðŸŸ¡ Almost</span>';
+                        statusBadge = '<span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-200 rounded text-xs font-medium">🟡 Almost</span>';
 
                     } else {
 
-                        statusBadge = '<span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs font-medium">âŒ Not Eligible</span>';
+                        statusBadge = '<span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs font-medium">❌ Not Eligible</span>';
 
                     }
 
@@ -14574,13 +13681,13 @@ try {
 
                         <tr class="border-b border-blue-100 dark:border-blue-800/60 hover:bg-blue-50 dark:hover:bg-blue-900/20">
 
-                            <td class="py-3 text-gray-800 dark:text-gray-100 font-medium">${submissionTitle}</td>
+                            <td class="py-3 text-gray-800 dark:text-gray-100 font-medium">${escapeHtml(submissionTitle)}</td>
 
-                            <td class="py-3 text-gray-600 dark:text-gray-300 text-sm">${awardName}</td>
+                            <td class="py-3 text-gray-600 dark:text-gray-300 text-sm">${escapeHtml(awardName)}</td>
 
-                            <td class="py-3 text-gray-600 dark:text-gray-300 text-sm">${fileIcon} ${fileText}</td>
+                            <td class="py-3 text-gray-600 dark:text-gray-300 text-sm">${fileIcon} ${escapeHtml(fileText)}</td>
 
-                            <td class="py-3 text-gray-600 dark:text-gray-300 text-sm">${dateAnalyzed}</td>
+                            <td class="py-3 text-gray-600 dark:text-gray-300 text-sm">${escapeHtml(dateAnalyzed)}</td>
 
                             <td class="py-3">${statusBadge}</td>
 
@@ -14674,7 +13781,7 @@ try {
 
             `;
 
-            showModal('ðŸ“„ OCR Data Analyzed - Detailed View', content);
+            showModal('📄 OCR Data Analyzed - Detailed View', content);
 
         }
 
@@ -14702,7 +13809,7 @@ try {
 
                             <p class="text-sm text-gray-600 mb-2">Related Awards: Global Citizenship</p>
 
-                            <a href="#" class="text-blue-600 hover:underline text-sm">View Agreement â†’</a>
+                            <a href="#" class="text-blue-600 hover:underline text-sm">View Agreement →</a>
 
                         </div>
 
@@ -14716,7 +13823,7 @@ try {
 
                             <p class="text-sm text-gray-600 mb-2">Related Awards: Innovation Award</p>
 
-                            <a href="#" class="text-blue-600 hover:underline text-sm">View Agreement â†’</a>
+                            <a href="#" class="text-blue-600 hover:underline text-sm">View Agreement →</a>
 
                         </div>
 
@@ -14728,7 +13835,7 @@ try {
 
         `;
 
-            showModal('ðŸ¤ New Partnerships - Collaboration Overview', content);
+            showModal('🤝 New Partnerships - Collaboration Overview', content);
 
         }
 
@@ -14794,7 +13901,7 @@ try {
 
         `;
 
-            showModal('ðŸš© Pending Reviews - Action Items', content);
+            showModal('🚩 Pending Reviews - Action Items', content);
 
         }
 
@@ -14818,7 +13925,6 @@ try {
 
 
 
-            console.log('Updating status chart with data:', statusData, 'hasUploads:', hasUploads);
 
 
 
@@ -15232,7 +14338,7 @@ try {
 
                     <span class="material-symbols-outlined text-${rec.iconColor} dark:text-${rec.iconColor.replace('-600', '-400')} text-xl pt-1">${rec.icon}</span>
 
-                    <p class="text-sm text-gray-700 dark:text-gray-300">${rec.text}</p>
+                    <p class="text-sm text-gray-700 dark:text-gray-300">${escapeHtml(rec.text)}</p>
 
                 </div>
 
@@ -15634,7 +14740,7 @@ try {
 
                                             <span class="material-symbols-outlined text-lg text-primary">emoji_events</span>
 
-                                            <span class="text-base font-bold text-gray-900 dark:text-white">${req.award_name || 'Unknown Award'}</span>
+                                            <span class="text-base font-bold text-gray-900 dark:text-white">${escapeHtml(req.award_name || 'Unknown Award')}</span>
 
                                         </div>
 
@@ -15642,7 +14748,7 @@ try {
 
                                             <span class="material-symbols-outlined text-sm">description</span>
 
-                                            <span>${req.submission_title || 'No title'} â€¢ ${req.status_label || 'Unknown'}</span>
+                                            <span>${escapeHtml(req.submission_title || 'No title')} • ${escapeHtml(req.status_label || 'Unknown')}</span>
 
                                         </div>
 
@@ -15765,7 +14871,7 @@ try {
                             <td colspan="4" class="py-8 text-center text-red-600 dark:text-red-400">
                                 <span class="material-symbols-outlined text-4xl mb-2 block">error</span>
                                 <p class="font-medium">Failed to load analytics data</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${error.message || 'Unknown error'}</p>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${escapeHtml(error.message || 'Unknown error')}</p>
                             </td>
                         </tr>
                     `;
@@ -15838,9 +14944,9 @@ try {
 
                         <div class="flex-1 space-y-1">
 
-                            <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">${item.award_name || 'Award Opportunity'}</p>
+                            <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">${escapeHtml(item.award_name || 'Award Opportunity')}</p>
 
-                            <p class="text-xs text-gray-500 dark:text-gray-400">${statusLabel} â€¢ Match score ${match}%</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">${escapeHtml(statusLabel)} • Match score ${match}%</p>
 
                             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
 
@@ -15960,9 +15066,9 @@ try {
 
                     <div class="flex-1 min-w-0">
 
-                        <p class="text-sm font-medium text-gray-900 dark:text-gray-100">${activity.title} - ${activity.status_label}</p>
+                        <p class="text-sm font-medium text-gray-900 dark:text-gray-100">${escapeHtml(activity.title)} - ${escapeHtml(activity.status_label)}</p>
 
-                        <p class="text-xs text-gray-500 dark:text-gray-400">${subtitleParts.join(' â€¢ ')}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">${subtitleParts.join(' • ')}</p>
 
                     </div>
 
@@ -15990,7 +15096,7 @@ try {
 
                     <span class="material-symbols-outlined animate-spin text-base">progress_activity</span>
 
-                    <span>Loading recent activityâ€¦</span>
+                    <span>Loading recent activity…</span>
 
                 </div>
 
@@ -16045,7 +15151,7 @@ try {
 
                 timeline.innerHTML = `
 
-                    <p class="text-sm text-red-500 dark:text-red-400">Unable to load recent activity. ${error.message}</p>
+                    <p class="text-sm text-red-500 dark:text-red-400">Unable to load recent activity. ${escapeHtml(error.message)}</p>
 
                 `;
 
@@ -16107,7 +15213,7 @@ try {
 
                         <p class="text-sm text-gray-700 dark:text-gray-300">
 
-                            You're only <span class="font-semibold text-yellow-700 dark:text-yellow-400">${closest.missing.toFixed(1)}%</span> away from qualifying for <span class="font-semibold">${closest.name}</span>!
+                            You're only <span class="font-semibold text-yellow-700 dark:text-yellow-400">${closest.missing.toFixed(1)}%</span> away from qualifying for <span class="font-semibold">${escapeHtml(closest.name)}</span>!
 
                         </p>
 
@@ -16199,7 +15305,7 @@ try {
 
                             <span class="material-symbols-outlined ${color} text-xl pt-1">${icon}</span>
 
-                            <p class="text-sm text-gray-700 dark:text-gray-300">${rec.message}</p>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">${escapeHtml(rec.message)}</p>
 
                         </div>
 
@@ -16223,7 +15329,7 @@ try {
 
                         <p class="text-sm text-gray-700 dark:text-gray-300">
 
-                            These awards need more documentation: <span class="font-semibold">${insights.needs_work.slice(0, 2).join(', ')}</span>
+                            These awards need more documentation: <span class="font-semibold">${escapeHtml(insights.needs_work.slice(0, 2).join(', '))}</span>
 
                         </p>
 
@@ -16263,45 +15369,7 @@ try {
 
 
 
-        // Load profile picture from localStorage if available
-
         document.addEventListener('DOMContentLoaded', function () {
-
-            try {
-
-                const profile = JSON.parse(localStorage.getItem('lilac_profile'));
-
-                if (profile && profile.avatar) {
-
-                    const sidebarProfilePicture = document.querySelector('.sidebar-profile-picture');
-
-                    if (sidebarProfilePicture) {
-
-                        sidebarProfilePicture.style.backgroundImage = `url('${profile.avatar}')`;
-
-                    }
-
-
-
-                    // Also update the profile name if available
-
-                    const profileName = document.querySelector('.sidebar-profile-info p');
-
-                    if (profileName && profile.name) {
-
-                        profileName.textContent = profile.name;
-
-                    }
-
-                }
-
-            } catch (error) {
-
-                console.log('No profile data found in localStorage');
-
-            }
-
-
 
             // Load analytics data when the page loads
 
@@ -16341,7 +15409,7 @@ try {
 
             if (!fileInput.files[0]) {
 
-                alert('Please select a file');
+                showToast('Please select a file', 'info');
 
                 return false;
 
@@ -16381,7 +15449,7 @@ try {
 
                 if (result.success) {
 
-                    alert('âœ“ Upload successful!');
+                    showToast('Upload successful!', 'success');
 
                     formElement.reset();
 
@@ -16391,7 +15459,7 @@ try {
 
                 } else {
 
-                    alert('âœ— Error: ' + (result.error || 'Upload failed'));
+                    showToast('Error: ' + (result.error || 'Upload failed'), 'error');
 
                     return false;
 
@@ -16399,7 +15467,7 @@ try {
 
             } catch (error) {
 
-                alert('âœ— Error: ' + error.message);
+                showToast('Error: ' + error.message, 'error');
 
                 return false;
 
@@ -16717,23 +15785,11 @@ try {
 
 
 
-        function escapeHtml(text) {
-
-            if (!text) return '';
-
-            const div = document.createElement('div');
-
-            div.textContent = text;
-
-            return div.innerHTML;
-
-        }
 
 
 
         window.loadCriteriaList = async function () {
 
-            console.log('loadCriteriaList called, AUTH_TOKEN:', AUTH_TOKEN);
 
             const container = document.getElementById('criteriaListContainer');
 
@@ -16753,7 +15809,6 @@ try {
 
             try {
 
-                console.log('Fetching from: api/award-criteria.php?action=list');
 
                 const response = await fetch('api/award-criteria.php?action=list', {
 
@@ -16767,17 +15822,14 @@ try {
 
 
 
-                console.log('Response status:', response.status);
 
                 const result = await response.json();
 
-                console.log('Result:', result);
 
 
 
                 if (result.success && result.criteria) {
 
-                    console.log('Rendering', result.criteria.length, 'criteria');
 
                     renderCriteriaList(result.criteria);
 
@@ -16791,7 +15843,7 @@ try {
 
                 console.error('Error loading criteria:', error);
 
-                container.innerHTML = '<div class="text-center py-8 text-red-600">Error: ' + error.message + '</div>';
+                container.innerHTML = '<div class="text-center py-8 text-red-600">Error: ' + escapeHtml(error.message) + '</div>';
 
             }
 
@@ -16801,7 +15853,6 @@ try {
 
         function renderCriteriaList(criteriaList) {
 
-            console.log('renderCriteriaList called with', criteriaList.length, 'items');
 
             const container = document.getElementById('criteriaListContainer');
 
@@ -16829,31 +15880,29 @@ try {
 
                 const html = criteriaList.map(criteria => {
 
-                    console.log('Rendering criteria:', criteria.category_name);
 
                     const requirements = criteria.requirements ? (typeof criteria.requirements === 'string' ? JSON.parse(criteria.requirements) : criteria.requirements) : [];
 
                     const keywords = criteria.keywords ? (typeof criteria.keywords === 'string' ? criteria.keywords.split(',') : criteria.keywords) : [];
 
-                    console.log('Requirements:', requirements.length, 'Keywords:', keywords.length);
 
 
 
                     return `
 
-                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+                <div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm p-4 sm:p-6">
 
-                    <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-start justify-between gap-3 mb-4">
 
-                        <div class="flex-1">
+                        <div class="flex-1 min-w-0">
 
-                            <div class="flex items-center gap-3 mb-2">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
 
-                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">${escapeHtml(criteria.category_name)}</h3>
+                                <h3 class="text-lg font-bold break-words text-gray-900 dark:text-white">${escapeHtml(criteria.category_name)}</h3>
 
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${criteria.status === 'active' ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400'}">
 
-                                    ${criteria.status}
+                                    ${escapeHtml(criteria.status)}
 
                                 </span>
 
@@ -16869,21 +15918,21 @@ try {
 
                         </div>
 
-                        <div class="flex items-center gap-2 ml-4">
+                        <div class="flex items-center gap-1 flex-shrink-0">
 
-                            <button onclick="toggleCriteriaDetails(${criteria.id})" class="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Toggle details">
+                            <button onclick="toggleCriteriaDetails(${criteria.id})" class="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Toggle details" aria-label="Toggle details">
 
                                 <span class="material-symbols-outlined text-lg criteria-toggle-icon-${criteria.id}">expand_more</span>
 
                             </button>
 
-                            <button onclick="editCriteria(${criteria.id})" class="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors">
+                            <button onclick="editCriteria(${criteria.id})" class="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="Edit" aria-label="Edit criteria">
 
                                 <span class="material-symbols-outlined text-lg">edit</span>
 
                             </button>
 
-                            <button onclick="deleteCriteria(${criteria.id})" class="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                            <button onclick="deleteCriteria(${criteria.id})" class="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Delete" aria-label="Delete criteria">
 
                                 <span class="material-symbols-outlined text-lg">delete</span>
 
@@ -16963,13 +16012,13 @@ try {
 
 
 
-                        <div class="flex items-center gap-6 text-sm text-gray-600 dark:text-gray-400 pt-3 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-600 dark:text-gray-400 pt-3 border-t border-gray-200 dark:border-gray-700">
 
                             <div class="flex items-center gap-1">
 
                                 <span class="material-symbols-outlined text-sm">percent</span>
 
-                                Min Match: <span class="font-semibold">${criteria.min_match_percentage}%</span>
+                                Min Match: <span class="font-semibold">${escapeHtml(criteria.min_match_percentage)}%</span>
 
                             </div>
 
@@ -16977,7 +16026,7 @@ try {
 
                                 <span class="material-symbols-outlined text-sm">weight</span>
 
-                                Weight: <span class="font-semibold">${criteria.weight}/10</span>
+                                Weight: <span class="font-semibold">${escapeHtml(criteria.weight)}/10</span>
 
                             </div>
 
@@ -17001,17 +16050,15 @@ try {
 
 
 
-                console.log('Generated HTML length:', html.length);
 
                 container.innerHTML = html;
 
-                console.log('HTML injected into container');
 
             } catch (error) {
 
                 console.error('Error rendering criteria list:', error);
 
-                container.innerHTML = '<div class="text-center py-8 text-red-600">Error rendering criteria: ' + error.message + '</div>';
+                container.innerHTML = '<div class="text-center py-8 text-red-600">Error rendering criteria: ' + escapeHtml(error.message) + '</div>';
 
             }
 
@@ -17399,8 +16446,6 @@ try {
 
 
 
-    <!-- Notification System -->
-    <script src="js/user-awards-notifications.js"></script>
 
 </body>
 

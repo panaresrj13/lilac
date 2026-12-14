@@ -50,7 +50,7 @@ if (!empty($token)) {
         $pdo = getDatabaseConnection();
         if (!($pdo instanceof FileBasedDatabase)) {
             $stmt = $pdo->prepare('SELECT id, email FROM users WHERE reset_token = ? AND reset_token_expires > NOW()');
-            $stmt->execute([$token]);
+            $stmt->execute([hash('sha256', (string) $token)]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if ($user) {
@@ -63,7 +63,8 @@ if (!empty($token)) {
             $error = 'Password reset requires database connection';
         }
     } catch (Exception $e) {
-        $error = 'Error verifying token: ' . $e->getMessage();
+        error_log('Reset token verify error: ' . $e->getMessage());
+        $error = 'Error verifying token. Please try again.';
     }
 }
 
@@ -88,32 +89,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $user = $stmt->fetch(PDO::FETCH_ASSOC);
                     
                     if ($user) {
-                        // Generate reset token
+                        // Generate reset token (only its SHA-256 hash is stored)
                         $resetToken = bin2hex(random_bytes(32));
                         $expiresAt = date('Y-m-d H:i:s', strtotime('+1 hour'));
-                        
-                        // Save reset token
+
                         $stmt = $pdo->prepare('UPDATE users SET reset_token = ?, reset_token_expires = ? WHERE id = ?');
-                        $stmt->execute([$resetToken, $expiresAt, $user['id']]);
-                        
-                        // Log activity
+                        $stmt->execute([hash('sha256', $resetToken), $expiresAt, $user['id']]);
+
                         $stmt = $pdo->prepare('INSERT INTO activity_log (user_id, action, description, ip_address) VALUES (?, ?, ?, ?)');
                         $stmt->execute([$user['id'], 'password_reset_request', 'Password reset requested', $_SERVER['REMOTE_ADDR'] ?? 'unknown']);
-                        
-                        // Generate reset link
-                        $resetLink = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/reset-password.php?token=' . $resetToken;
-                        
-                        // Set step to show reset link
-                        $step = 'show-link';
-                        $success = 'Password reset link generated successfully.';
-                    } else {
-                        // Don't reveal if email exists (security)
-                        $success = 'If an account with that email exists, a password reset link has been generated.';
-                        $step = 'request';
+
+                        // SECURITY: the link is e-mailed to the account owner, never shown to the requester
+                        // (showing it let anyone who knew an e-mail address take over that account).
+                        require_once __DIR__ . '/api/email-service.php';
+                        sendPasswordResetEmail($user['email'], $resetToken, $user['username']);
                     }
+                    // Same response whether or not the account exists (no user enumeration)
+                    $success = 'If an account with that email exists, a password reset link has been sent to it.';
+                    $step = 'request';
                 }
             } catch (Exception $e) {
-                $error = 'Error: ' . $e->getMessage();
+                error_log('Password reset request error: ' . $e->getMessage());
+                $error = 'Could not process the request. Please try again later.';
             }
         }
     } elseif ($action === 'reset') {
@@ -123,8 +120,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($password !== $confirmPassword) {
             $error = 'Passwords do not match';
-        } elseif (strlen($password) < 6) {
-            $error = 'Password must be at least 6 characters';
+        } elseif (strlen($password) < 8) {
+            $error = 'Password must be at least 8 characters';
         } else {
             try {
                 $pdo = getDatabaseConnection();
@@ -133,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     // Find user with valid token
                     $stmt = $pdo->prepare('SELECT id, email FROM users WHERE reset_token = ? AND reset_token_expires > NOW()');
-                    $stmt->execute([$token]);
+                    $stmt->execute([hash('sha256', (string) $token)]);
                     $user = $stmt->fetch(PDO::FETCH_ASSOC);
                     
                     if (!$user) {
@@ -143,6 +140,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
                         $stmt = $pdo->prepare('UPDATE users SET password_hash = ?, reset_token = NULL, reset_token_expires = NULL, updated_at = NOW() WHERE id = ?');
                         $stmt->execute([$hashedPassword, $user['id']]);
+                        try {
+                            $pdo->prepare('UPDATE sessions SET is_active = 0 WHERE user_id = ?')->execute([$user['id']]);
+                        } catch (Exception $e) { /* sessions table optional */ }
                         
                         // Log activity
                         $stmt = $pdo->prepare('INSERT INTO activity_log (user_id, action, description, ip_address) VALUES (?, ?, ?, ?)');
@@ -153,7 +153,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             } catch (Exception $e) {
-                $error = 'Error: ' . $e->getMessage();
+                error_log('Password reset error: ' . $e->getMessage());
+                $error = 'Could not reset the password. Please try again later.';
             }
         }
     }
@@ -179,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Reset Password</h1>
             <p class="text-gray-600 dark:text-gray-400">
                 <?php if ($step === 'request'): ?>
-                    Enter your email to generate a reset link
+                    Enter your email to receive a reset link
                 <?php elseif ($step === 'show-link'): ?>
                     Copy your reset link below
                 <?php elseif ($step === 'reset'): ?>
@@ -210,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="your.email@cpu.edu.ph">
                 </div>
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors">
-                    Generate Reset Link
+                    Send Reset Link
                 </button>
             </form>
             <div class="mt-6 text-center">
@@ -241,11 +242,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">New Password</label>
-                    <input type="password" name="password" required minlength="6" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter new password">
+                    <input type="password" name="password" required minlength="8" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter new password">
                 </div>
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Confirm Password</label>
-                    <input type="password" name="confirm_password" required minlength="6" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Confirm new password">
+                    <input type="password" name="confirm_password" required minlength="8" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Confirm new password">
                 </div>
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors">
                     Reset Password

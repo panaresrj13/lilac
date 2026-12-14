@@ -5,179 +5,117 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 $user = $_SESSION['user'] ?? [];
-$profilePic = !empty($user['profile_picture']) ? htmlspecialchars($user['profile_picture']) : 'https://lh3.googleusercontent.com/aida-public/AB6AXuBywp6azeuj_nfhEVWrzsoLDNZjla3ZGmVIKTDpfGTHgWK9hRlkLn8j5oTwCJXU0KgOVo9n2zH610GWaoZujrKBkHtcjokrSj4_TTwwL0754ynndRwOsYNOQnkBsiBzzXllT-ZMQkOqAP6cvqf3KpIkWn1ubfL9wAKpwuTFQwK71Bnd5UcqArtWFMs0IcREIdPfO-dfZOBAMdHReZEFm8iFozZV28-TUO52-cJZa9X_HmqvrtgCBdlDicpUzvyIg1uH6uisyOITPDA';
-$displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] : ($user['username'] ?? 'User'));
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mobility Programs | Central Philippine University</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              "on-surface-variant": "#4a4455",
-              "surface-container-highest": "#d3e4fe",
-              "surface-container": "#d3e4fe",
-              "surface-container-low": "#eff4ff",
-              "on-primary-fixed": "#25005a",
-              "on-primary": "#ffffff",
-              "on-secondary-fixed-variant": "#004c6e",
-              "on-secondary-fixed": "#001e2f",
-              "surface-tint": "#732ee4",
-              "primary-fixed": "#eaddff",
-              "on-surface": "#0b1c30",
-              "inverse-primary": "#d2bbff",
-              "surface-container-high": "#dce9ff",
-              "secondary-container": "#39b8fd",
-              "on-primary-container": "#ede0ff",
-              "secondary-fixed": "#c9e6ff",
-              "on-secondary": "#ffffff",
-              "secondary": "#006591",
-              "on-tertiary-container": "#ffdedf",
-              "surface-bright": "#f8f9ff",
-              "on-tertiary-fixed": "#40000d",
-              "on-background": "#0b1c30",
-              "on-error-container": "#93000a",
-              "error-container": "#ffdad6",
-              "secondary-fixed-dim": "#89ceff",
-              "surface-variant": "#d3e4fe",
-              primary: "#630ed4",
-              "background": "#f8f9ff",
-              "outline-variant": "#ccc3d8",
-              "on-error": "#ffffff",
-              "surface-dim": "#cbdbf5",
-              "tertiary-container": "#c81a42",
-              "primary-container": "#7c3aed",
-              "on-secondary-container": "#004666",
-              error: "#ba1a1a",
-              outline: "#7b7487",
-              "on-tertiary-fixed-variant": "#92002a",
-              "on-primary-fixed-variant": "#5a00c6",
-              "tertiary-fixed-dim": "#ffb2b7",
-              surface: "#f8f9ff",
-              "inverse-surface": "#213145",
-              tertiary: "#a0002f",
-              "inverse-on-surface": "#eaf1ff",
-              "surface-container-lowest": "#ffffff",
-              "on-tertiary": "#ffffff",
-              "primary-fixed-dim": "#d2bbff",
-              "card-light": "#fafbfc",
-              "card-dark": "#1e293b",
-              "text-light": "#1e293b",
-              "text-dark": "#e2e8f0",
-              "text-muted-light": "#64748b",
-              "text-muted-dark": "#94a3b8",
-              "border-light": "#d1d5db",
-              "border-dark": "#334155",
-              "background-light": "#e8ecf1",
-              "background-dark": "#0f172a",
-            },
-            fontFamily: {
-              headline: ["Inter", "sans-serif"],
-              body: ["Inter", "sans-serif"],
-              label: ["Inter", "sans-serif"],
-              display: ["Inter", "sans-serif"],
-            },
-            borderRadius: { DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem" },
-          },
-        },
-      };
-    </script>
+    <title>Mobility Programs · LILAC</title>
+    <?php include __DIR__ . '/includes/app-head.php'; ?>
     <style>
-        body { font-family: Inter, sans-serif; }
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .material-symbols-outlined.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #dce9ff; border-radius: 10px; }
-        .sidebar-lilac { width: 16rem; min-width: 16rem; max-width: 16rem; }
-        /* KPI cards: not interactive — remove focus ring / tap flash / stray caret line on click */
-        .mobility-kpi-card {
-            -webkit-tap-highlight-color: transparent;
-            outline: none;
-            user-select: none;
-        }
-        .mobility-kpi-card:focus,
-        .mobility-kpi-card:focus-visible,
-        .mobility-kpi-card *:focus,
-        .mobility-kpi-card *:focus-visible {
-            outline: none !important;
-            box-shadow: none;
-        }
-        .mobility-kpi-card .material-symbols-outlined {
-            user-select: none;
-            pointer-events: none;
-        }
+        /* KPI cards: not interactive — no focus ring / tap flash / stray caret on click */
+        .mobility-kpi-card { -webkit-tap-highlight-color: transparent; outline: none; user-select: none; }
+        .mobility-kpi-card:focus, .mobility-kpi-card:focus-visible,
+        .mobility-kpi-card *:focus, .mobility-kpi-card *:focus-visible { outline: none !important; box-shadow: none; }
+        .mobility-kpi-card .material-symbols-outlined { user-select: none; pointer-events: none; }
+
+        /* Tab strip scrolls sideways without a heavy scrollbar */
+        #mobility-tab-scroller { scrollbar-width: thin; }
+
+        /* Modal panels never exceed the viewport; long forms scroll inside the dialog */
+        body.mobility-page > [role="dialog"].fixed > .relative { max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+
+        /* Row action menus (appended to <body>) */
+        body.mobility-page [role="menu"].fixed { min-width: 9rem; }
+
+        /* ---------- Dark mode ----------
+           The Material-style tokens below (surface, on-surface, outline-variant …) are light-only
+           values in tailwind.config.js and are used only on this page, so they are remapped here. */
+        html.dark body.mobility-page .bg-surface,
+        html.dark body.mobility-page .bg-background { background-color: #0f172a; }
+        html.dark body.mobility-page .bg-surface-container-lowest { background-color: #1e293b; }
+        html.dark body.mobility-page .bg-surface-container-low { background-color: #162032; }
+        html.dark body.mobility-page .bg-surface-container-low\/50 { background-color: rgb(22 32 50 / .5); }
+        html.dark body.mobility-page .bg-surface-container-high { background-color: #273449; }
+        html.dark body.mobility-page .bg-surface-container,
+        html.dark body.mobility-page .bg-surface-container-highest { background-color: #334155; }
+        html.dark body.mobility-page .hover\:bg-surface-container-low:hover { background-color: #162032; }
+        html.dark body.mobility-page .hover\:bg-surface-container:hover,
+        html.dark body.mobility-page .hover\:bg-surface-container-high:hover,
+        html.dark body.mobility-page .hover\:bg-surface-container-highest:hover { background-color: #3b4a61; }
+        html.dark body.mobility-page .hover\:bg-surface-variant\/30:hover { background-color: rgb(51 65 85 / .35); }
+        html.dark body.mobility-page .bg-on-surface\/40 { background-color: rgb(2 6 23 / .65); }
+        html.dark body.mobility-page .bg-outline-variant { background-color: #475569; }
+        html.dark body.mobility-page .bg-white:not(.rounded-full) { background-color: #334155; }
+        html.dark body.mobility-page .from-surface-container-lowest { --tw-gradient-from: #1e293b var(--tw-gradient-from-position); --tw-gradient-to: rgb(30 41 59 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+
+        html.dark body.mobility-page .text-on-surface,
+        html.dark body.mobility-page .hover\:text-on-surface:hover,
+        html.dark body.mobility-page .group:hover .group-hover\:text-on-surface { color: #e2e8f0; }
+        html.dark body.mobility-page .text-on-surface-variant { color: #94a3b8; }
+        html.dark body.mobility-page .text-on-surface-variant\/40 { color: rgb(148 163 184 / .6); }
+        html.dark body.mobility-page .text-on-surface-variant\/50 { color: rgb(148 163 184 / .65); }
+        html.dark body.mobility-page .text-on-surface-variant\/60 { color: rgb(148 163 184 / .75); }
+        html.dark body.mobility-page .text-on-surface-variant\/70 { color: rgb(148 163 184 / .85); }
+        html.dark body.mobility-page .placeholder\:text-on-surface-variant\/40::placeholder,
+        html.dark body.mobility-page .placeholder\:text-on-surface-variant\/50::placeholder { color: rgb(148 163 184 / .6); }
+        html.dark body.mobility-page .text-violet-600,
+        html.dark body.mobility-page .text-primary-container { color: #a78bfa; }
+        html.dark body.mobility-page .hover\:text-violet-600:hover { color: #c4b5fd; }
+        html.dark body.mobility-page .text-secondary,
+        html.dark body.mobility-page .text-on-secondary-fixed-variant { color: #7dd3fc; }
+        html.dark body.mobility-page .text-tertiary { color: #fda4af; }
+        html.dark body.mobility-page .bg-error-container { background-color: rgb(127 29 29 / .45); }
+        html.dark body.mobility-page .text-on-error-container { color: #fca5a5; }
+        html.dark body.mobility-page .bg-indigo-100 { background-color: rgb(99 102 241 / .2); }
+        html.dark body.mobility-page .text-indigo-700 { color: #a5b4fc; }
+        html.dark body.mobility-page .bg-amber-100 { background-color: rgb(245 158 11 / .18); }
+        html.dark body.mobility-page .text-amber-700 { color: #fcd34d; }
+        html.dark body.mobility-page .bg-green-100 { background-color: rgb(34 197 94 / .18); }
+        html.dark body.mobility-page .text-green-700 { color: #86efac; }
+
+        html.dark body.mobility-page .border-outline-variant\/10 { border-color: rgb(148 163 184 / .14); }
+        html.dark body.mobility-page .border-outline-variant\/20 { border-color: rgb(148 163 184 / .22); }
+        html.dark body.mobility-page .border-outline-variant\/30 { border-color: rgb(148 163 184 / .3); }
+        html.dark body.mobility-page .border-outline-variant\/40 { border-color: rgb(148 163 184 / .4); }
+        html.dark body.mobility-page .border-outline-variant,
+        html.dark body.mobility-page .border-outline { border-color: #475569; }
+        html.dark body.mobility-page .border-surface-container,
+        html.dark body.mobility-page .border-surface-container-low { border-color: #334155; }
+        html.dark body.mobility-page .divide-surface-container-low > :not([hidden]) ~ :not([hidden]) { border-color: #334155; }
+
+        /* Form controls without their own background class (the forms plugin paints them white) */
+        html.dark body.mobility-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class*="bg-"]),
+        html.dark body.mobility-page select:not([class*="bg-"]),
+        html.dark body.mobility-page textarea:not([class*="bg-"]) { background-color: #162032; color: #e2e8f0; border-color: #334155; }
+        html.dark body.mobility-page input[type="checkbox"], html.dark body.mobility-page input[type="radio"] { background-color: #0f172a; border-color: #475569; }
+        html.dark body.mobility-page input[type="checkbox"]:checked, html.dark body.mobility-page input[type="radio"]:checked { background-color: currentColor; border-color: transparent; }
+        html.dark body.mobility-page input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.8); }
     </style>
 </head>
-<body class="bg-surface text-on-surface flex min-h-screen overflow-x-hidden">
-    <!-- LILAC app sidebar (structure unchanged from your app; tokens merged into Tailwind config above) -->
-    <aside class="sidebar-lilac bg-card-light dark:bg-card-dark border-r border-border-light dark:border-border-dark flex flex-col fixed h-full z-50">
-        <div class="flex items-center justify-start px-4 h-20 border-b border-border-light dark:border-border-dark flex-shrink-0">
-            <div class="flex items-center gap-3 overflow-hidden">
-                <img alt="CPU LILAC Logo" class="h-11 w-11 flex-shrink-0" src="./api/get-logo.php?v=1" width="44" height="44" onerror="this.style.display='none'; document.getElementById('logo-fallback-mp').style.display='flex';" />
-                <div class="h-11 w-11 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0 hidden" id="logo-fallback-mp">CPU</div>
-                <h1 class="text-xl font-bold text-text-light dark:text-text-dark whitespace-nowrap">LILAC</h1>
-            </div>
-        </div>
-        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="dashboard.php"><span class="material-symbols-outlined flex-shrink-0">dashboard</span><span class="whitespace-nowrap">Dashboard</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="awards-hub.php"><span class="material-symbols-outlined flex-shrink-0">military_tech</span><span class="whitespace-nowrap">ICONS 2025</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="awards.php"><span class="material-symbols-outlined flex-shrink-0">emoji_events</span><span class="whitespace-nowrap">Awards Progress</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/40 dark:to-indigo-900/40 text-purple-600 dark:text-purple-400 font-semibold border border-purple-200 dark:border-purple-800 shadow-sm" href="mobility-programs.php"><span class="material-symbols-outlined filled flex-shrink-0">map</span><span class="whitespace-nowrap">Mobility Programs</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="events-activities.php"><span class="material-symbols-outlined flex-shrink-0">event</span><span class="whitespace-nowrap">Events &amp; Activities</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="scheduler.php"><span class="material-symbols-outlined flex-shrink-0">calendar_today</span><span class="whitespace-nowrap">Scheduler</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="mou-moa.php"><span class="material-symbols-outlined flex-shrink-0">handshake</span><span class="whitespace-nowrap">MOUs &amp; MOAs</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="documents.php"><span class="material-symbols-outlined flex-shrink-0">description</span><span class="whitespace-nowrap">Documents</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="forms.php"><span class="material-symbols-outlined flex-shrink-0">edit_note</span><span class="whitespace-nowrap">Forms</span></a>
-            <a class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-muted-light dark:text-text-muted-dark hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400 transition-colors duration-200" href="trash.php"><span class="material-symbols-outlined flex-shrink-0">delete</span><span class="whitespace-nowrap">Trash</span></a>
-        </nav>
-    </aside>
+<body class="lilac-app mobility-page">
+<?php
+$pageTitle = 'Mobility Programs';
+$pageSubtitle = 'Track student, staff and partner mobility activity';
+$pageIcon = 'travel_explore';
+$pageIconBg = 'linear-gradient(135deg, #10b981, #0d9488)';
+include __DIR__ . '/includes/app-shell-start.php';
+?>
 
-    <!-- SRC layout: main column (matches your provided HTML; ml-64 for LILAC sidebar) -->
-    <main class="ml-64 flex-1 min-h-screen overflow-y-auto scroll-smooth bg-surface">
-        <header class="w-full top-0 sticky z-40 bg-[#f8f9ff] dark:bg-slate-950 flex justify-between items-center px-8 h-16 transition-all border-b border-surface-container-low/60">
-            <div class="flex items-center gap-4">
-                <h2 class="text-xl font-bold text-[#0b1c30] dark:text-slate-100 tracking-tight">Mobility Programs</h2>
-            </div>
-            <div class="flex items-center gap-6">
-                <div class="relative group">
-                    <input class="bg-surface-container-low border-none rounded-full px-4 py-1.5 text-sm w-64 focus:ring-2 focus:ring-primary transition-all text-on-surface placeholder:text-slate-400" placeholder="Search data points..." type="text" />
-                    <span class="material-symbols-outlined absolute right-3 top-1.5 text-slate-400 text-xl pointer-events-none">search</span>
-                </div>
-                <div class="flex items-center gap-4 text-slate-500">
-                    <span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">calendar_month</span>
-                    <span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">notifications</span>
-                    <span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">settings</span>
-                    <div class="h-8 w-8 rounded-full bg-surface-container-highest overflow-hidden border-2 border-surface-container flex items-center justify-center" title="<?php echo $displayName; ?>">
-                        <img alt="User Profile" class="w-full h-full object-cover" src="<?php echo $profilePic; ?>" />
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <div class="p-8 max-w-[1600px] mx-auto space-y-8 pb-24">
+        <div class="p-6 lg:p-8 max-w-[1600px] mx-auto space-y-8">
             <section>
                 <div class="flex items-end justify-between mb-6">
                     <div>
                         <h3 class="text-2xl font-bold tracking-tight text-on-surface">Executive Summary</h3>
                         <p class="text-on-surface-variant text-sm mt-1">Real-time indicators across institutional, faculty, and student domains.</p>
                     </div>
-                    <div class="text-xs font-bold px-3 py-1 bg-surface-container rounded-full text-primary">FY 2019-2025 DATASET</div>
+                    <div class="text-xs font-bold px-3 py-1 bg-surface-container rounded-full text-violet-600">FY 2019-2025 DATASET</div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
                     <div class="mobility-kpi-card bg-surface-container-lowest p-5 rounded-xl border border-surface-container-low flex flex-col justify-between hover:shadow-lg transition-all cursor-default group outline-none">
                         <div class="flex justify-between items-start">
-                            <span class="text-xs font-bold text-primary opacity-60 uppercase tracking-tighter">Institutional</span>
-                            <span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">military_tech</span>
+                            <span class="text-xs font-bold text-violet-600 opacity-60 uppercase tracking-tighter">Institutional</span>
+                            <span class="material-symbols-outlined text-violet-600 group-hover:scale-110 transition-transform">military_tech</span>
                         </div>
                         <div class="mt-4">
                             <div id="kpi-international-awards" class="text-3xl font-black text-on-surface leading-none">0</div>
@@ -186,8 +124,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     </div>
                     <div class="mobility-kpi-card bg-surface-container-lowest p-5 rounded-xl border border-surface-container-low flex flex-col justify-between hover:shadow-lg transition-all cursor-default group outline-none">
                         <div class="flex justify-between items-start">
-                            <span class="text-xs font-bold text-primary opacity-60 uppercase tracking-tighter">Partnerships</span>
-                            <span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">groups</span>
+                            <span class="text-xs font-bold text-violet-600 opacity-60 uppercase tracking-tighter">Partnerships</span>
+                            <span class="material-symbols-outlined text-violet-600 group-hover:scale-110 transition-transform">groups</span>
                         </div>
                         <div class="mt-4">
                             <div id="kpi-active-partnerships" class="text-3xl font-black text-on-surface leading-none">0</div>
@@ -196,8 +134,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     </div>
                     <div class="mobility-kpi-card bg-surface-container-lowest p-5 rounded-xl border border-surface-container-low flex flex-col justify-between hover:shadow-lg transition-all cursor-default group outline-none">
                         <div class="flex justify-between items-start">
-                            <span class="text-xs font-bold text-primary opacity-60 uppercase tracking-tighter">Student</span>
-                            <span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">swap_horiz</span>
+                            <span class="text-xs font-bold text-violet-600 opacity-60 uppercase tracking-tighter">Student</span>
+                            <span class="material-symbols-outlined text-violet-600 group-hover:scale-110 transition-transform">swap_horiz</span>
                         </div>
                         <div class="mt-4">
                             <div id="kpi-outgoing-exchange-students" class="text-3xl font-black text-on-surface leading-none">0</div>
@@ -206,8 +144,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     </div>
                     <div class="mobility-kpi-card bg-surface-container-lowest p-5 rounded-xl border border-surface-container-low flex flex-col justify-between hover:shadow-lg transition-all cursor-default group outline-none">
                         <div class="flex justify-between items-start">
-                            <span class="text-xs font-bold text-primary opacity-60 uppercase tracking-tighter">Student</span>
-                            <span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">flight_land</span>
+                            <span class="text-xs font-bold text-violet-600 opacity-60 uppercase tracking-tighter">Student</span>
+                            <span class="material-symbols-outlined text-violet-600 group-hover:scale-110 transition-transform">flight_land</span>
                         </div>
                         <div class="mt-4">
                             <div id="kpi-incoming-exchange-students" class="text-3xl font-black text-on-surface leading-none">0</div>
@@ -216,8 +154,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     </div>
                     <div class="mobility-kpi-card bg-surface-container-lowest p-5 rounded-xl border border-surface-container-low flex flex-col justify-between hover:shadow-lg transition-all cursor-default group outline-none">
                         <div class="flex justify-between items-start">
-                            <span class="text-xs font-bold text-primary opacity-60 uppercase tracking-tighter">Faculty</span>
-                            <span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">person_celebrate</span>
+                            <span class="text-xs font-bold text-violet-600 opacity-60 uppercase tracking-tighter">Faculty</span>
+                            <span class="material-symbols-outlined text-violet-600 group-hover:scale-110 transition-transform">person_celebrate</span>
                         </div>
                         <div class="mt-4">
                             <div id="kpi-international-faculty-experts" class="text-3xl font-black text-on-surface leading-none">0</div>
@@ -277,7 +215,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             </section>
 
             <section id="mobility-tabs-panels-section" class="space-y-4" style="display:none;">
-                <div class="overflow-x-auto pb-2 -mx-2">
+                <div class="overflow-x-auto pb-2 -mx-2" id="mobility-tab-scroller">
                     <div class="flex gap-2 px-2 min-w-max" id="mobility-tab-buttons" role="tablist">
                         <button type="button" role="tab" data-mobility-tab="awards" aria-selected="false" class="mobility-tab bg-surface-container-high text-on-surface-variant px-5 py-2.5 rounded-full text-xs font-bold transition-all hover:bg-surface-container flex items-center gap-2">List of International Awards</button>
                         <button type="button" role="tab" data-mobility-tab="memberships" aria-selected="false" class="mobility-tab bg-surface-container-high text-on-surface-variant px-5 py-2.5 rounded-full text-xs font-bold transition-all hover:bg-surface-container">Institutional Memberships</button>
@@ -304,18 +242,15 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             <p class="text-on-surface-variant text-sm">Comprehensive performance tracking and award metrics by year.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
-                            <button type="button" id="btn-add-award-record" class="bg-tertiary text-on-tertiary px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-award-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
-                            </button>
-                            <button type="button" class="bg-surface-container-highest text-secondary px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-surface-container transition-all">
-                                <span class="material-symbols-outlined text-lg">download</span>
-                                Export to Excel
                             </button>
                         </div>
                     </div>
 
-                    <div class="overflow-hidden bg-surface-container-lowest rounded-xl border border-outline-variant/10 shadow-sm">
-                        <table class="w-full text-left border-collapse">
+                    <div class="overflow-x-auto bg-surface-container-lowest rounded-xl border border-outline-variant/10 shadow-sm">
+                        <table class="w-full text-left border-collapse min-w-[720px]">
                             <thead>
                                 <tr class="bg-surface-container text-on-surface border-b border-surface-container">
                                     <th class="px-6 py-5 text-sm font-bold tracking-tight">Mobility Indicator</th>
@@ -352,7 +287,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             <button type="button" id="membership-bulk-delete-btn" class="hidden bg-surface-container-highest text-on-surface-variant px-4 py-2 rounded-full text-sm font-bold hover:bg-surface-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
                                 Delete
                             </button>
-                            <button type="button" id="btn-add-membership-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">Add New Record</button>
+                            <button type="button" id="btn-add-membership-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"><span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>Add New Record</button>
                         </div>
                     </div>
 
@@ -360,7 +295,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="grid grid-cols-2 gap-3">
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="membership-filter-type">Type</label>
-                                <select id="membership-filter-type" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="membership-filter-type" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option value="ALL" selected>All</option>
                                     <option value="INTERNATIONAL">International</option>
                                     <option value="LOCAL">Local</option>
@@ -368,7 +303,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             </div>
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="membership-filter-status">Status</label>
-                                <select id="membership-filter-status" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="membership-filter-status" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option value="ALL" selected>All</option>
                                     <option value="ANNUAL">Annual</option>
                                     <option value="LIFETIME">Lifetime</option>
@@ -380,7 +315,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             <button type="button" id="membership-filter-clear" class="px-4 py-2 rounded-lg text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors">
                                 Clear
                             </button>
-                            <button type="button" id="membership-filter-apply" class="px-5 py-2 rounded-lg text-xs font-bold bg-primary text-on-primary hover:opacity-95 transition-colors">
+                            <button type="button" id="membership-filter-apply" class="px-5 py-2 rounded-lg text-xs font-bold bg-violet-600 text-on-primary hover:opacity-95 transition-colors">
                                 Apply
                             </button>
                         </div>
@@ -391,7 +326,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                                 <tr class="text-on-surface border-b border-outline-variant/10">
                                     <th class="py-4 w-12 px-0 align-middle">
                                         <div class="flex items-center justify-center">
-                                            <input type="checkbox" id="membership-select-all" class="block m-0 p-0 w-4 h-4 rounded border-outline-variant/20 text-primary focus:ring-primary/30" aria-label="Select all membership rows" />
+                                            <input type="checkbox" id="membership-select-all" class="block m-0 p-0 w-4 h-4 rounded border-outline-variant/20 text-violet-600 focus:ring-violet-600/30" aria-label="Select all membership rows" />
                                         </div>
                                     </th>
                                     <th class="py-4 align-middle font-bold text-xs uppercase tracking-wider">Organization Name</th>
@@ -416,7 +351,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Linkages and Partnerships</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-linkage-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-linkage-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -451,7 +387,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Student Mobility and Internships</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-student-mobility-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-student-mobility-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -486,7 +423,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">International Scholarships and Fellowships</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-scholarship-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-scholarship-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -522,7 +460,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Staff Mobility and Scholarships</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-staff-mobility-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-staff-mobility-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -556,7 +495,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Full-Time Foreign Students</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-full-time-foreign-student-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-full-time-foreign-student-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -585,7 +525,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Full-Time Foreign Faculty</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-full-time-foreign-faculty-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-full-time-foreign-faculty-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -614,7 +555,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Internationalization of Research</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-internationalization-research-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-internationalization-research-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -650,7 +592,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">COIL Classes</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-coil-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-coil-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -681,7 +624,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Transnational Education Programs</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-transnational-education-program-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-transnational-education-program-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -715,7 +659,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">Collaborative Events and Activities</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-collaborative-events-activities-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-collaborative-events-activities-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -747,7 +692,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">In-house ASEAN and Internationalization Events</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-in-house-asean-internationalization-event-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-in-house-asean-internationalization-event-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -779,7 +725,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">International/Sustainability Centers</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-international-sustainability-center-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-international-sustainability-center-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -810,7 +757,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
                         <h3 class="text-xl font-bold text-on-surface">StudyPH Program</h3>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" id="btn-add-studyph-program-record" class="bg-tertiary text-on-tertiary px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity">
+                            <button type="button" id="btn-add-studyph-program-record" class="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
                                 Add New Record
                             </button>
                         </div>
@@ -848,16 +796,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             </section>
         </div>
 
-        <footer class="mt-auto px-8 py-6 border-t border-surface-container text-center bg-surface">
-            <p class="text-xs text-on-surface-variant font-medium opacity-60">
-                © 2024 Central Philippine University Mobility Systems. All rights reserved.
-                <span class="mx-2">|</span>
-                Internal Use Only
-            </p>
-        </footer>
-    </main>
+<?php include __DIR__ . '/includes/app-shell-end.php'; ?>
 
-    <!-- Floating add button removed per request -->
 
     <!-- International Awards add modal -->
     <div id="awards-add-modal" class="hidden fixed inset-0 z-[101] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="awards-add-title">
@@ -872,7 +812,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             </div>
             <div class="px-5 pt-4 pb-2">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-2" role="tablist" aria-label="International awards categories">
-                    <button type="button" id="awards-add-tab-institutional" data-awards-add-tab="institutional" class="awards-add-tab-btn px-3 py-2 rounded-lg text-xs font-bold bg-primary text-on-primary">International Institutional Awards</button>
+                    <button type="button" id="awards-add-tab-institutional" data-awards-add-tab="institutional" class="awards-add-tab-btn px-3 py-2 rounded-lg text-xs font-bold bg-violet-600 text-on-primary">International Institutional Awards</button>
                     <button type="button" id="awards-add-tab-accreditation" data-awards-add-tab="accreditation" class="awards-add-tab-btn px-3 py-2 rounded-lg text-xs font-bold bg-surface-container text-on-surface-variant hover:bg-surface-container-high">International Accreditations, Assessments and Rating</button>
                     <button type="button" id="awards-add-tab-ranking" data-awards-add-tab="ranking" class="awards-add-tab-btn px-3 py-2 rounded-lg text-xs font-bold bg-surface-container text-on-surface-variant hover:bg-surface-container-high">International Rankings and Ratings</button>
                 </div>
@@ -881,51 +821,51 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div id="awards-add-panel-institutional" class="awards-add-tab-panel grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="md:col-span-2">
                         <label for="awards-add-inst-name" class="block text-xs font-bold text-on-surface mb-1">Name of Award</label>
-                        <input id="awards-add-inst-name" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="Enter award name" />
+                        <input id="awards-add-inst-name" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="Enter award name" />
                     </div>
                     <div>
                         <label for="awards-add-inst-body" class="block text-xs font-bold text-on-surface mb-1">Award Giving Body</label>
-                        <input id="awards-add-inst-body" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="Enter giving body" />
+                        <input id="awards-add-inst-body" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="Enter giving body" />
                     </div>
                     <div>
                         <label for="awards-add-inst-year" class="block text-xs font-bold text-on-surface mb-1">Year Awarded</label>
-                        <input id="awards-add-inst-year" type="text" inputmode="numeric" maxlength="4" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="e.g. 2025" />
+                        <input id="awards-add-inst-year" type="text" inputmode="numeric" maxlength="4" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="e.g. 2025" />
                     </div>
                 </div>
 
                 <div id="awards-add-panel-accreditation" class="awards-add-tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="md:col-span-2">
                         <label for="awards-add-accred-name" class="block text-xs font-bold text-on-surface mb-1">Name of Accreditation/ Assessment</label>
-                        <input id="awards-add-accred-name" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="Enter accreditation/assessment name" />
+                        <input id="awards-add-accred-name" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="Enter accreditation/assessment name" />
                     </div>
                     <div>
                         <label for="awards-add-accred-body" class="block text-xs font-bold text-on-surface mb-1">Assessment/ Accrediting Body</label>
-                        <input id="awards-add-accred-body" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="Enter accrediting body" />
+                        <input id="awards-add-accred-body" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="Enter accrediting body" />
                     </div>
                     <div>
                         <label for="awards-add-accred-year" class="block text-xs font-bold text-on-surface mb-1">Year</label>
-                        <input id="awards-add-accred-year" type="text" inputmode="numeric" maxlength="4" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="e.g. 2019" />
+                        <input id="awards-add-accred-year" type="text" inputmode="numeric" maxlength="4" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="e.g. 2019" />
                     </div>
                 </div>
 
                 <div id="awards-add-panel-ranking" class="awards-add-tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="md:col-span-2">
                         <label for="awards-add-ranking-name" class="block text-xs font-bold text-on-surface mb-1">Name of International Ranking/ Rating</label>
-                        <input id="awards-add-ranking-name" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="Enter ranking/rating name" />
+                        <input id="awards-add-ranking-name" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="Enter ranking/rating name" />
                     </div>
                     <div>
                         <label for="awards-add-ranking-rank" class="block text-xs font-bold text-on-surface mb-1">Rank</label>
-                        <input id="awards-add-ranking-rank" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="e.g. 46th" />
+                        <input id="awards-add-ranking-rank" type="text" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="e.g. 46th" />
                     </div>
                     <div>
                         <label for="awards-add-ranking-year" class="block text-xs font-bold text-on-surface mb-1">Year</label>
-                        <input id="awards-add-ranking-year" type="text" inputmode="numeric" maxlength="4" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-primary/30" placeholder="e.g. 2025" />
+                        <input id="awards-add-ranking-year" type="text" inputmode="numeric" maxlength="4" class="w-full rounded-lg bg-surface-container-low border-0 px-3 py-2 text-sm text-on-surface focus:ring-2 focus:ring-violet-600/30" placeholder="e.g. 2025" />
                     </div>
                 </div>
             </div>
             <div class="px-5 py-4 border-t border-outline-variant/10 flex justify-end gap-2">
                 <button type="button" id="awards-add-modal-cancel" class="px-4 py-2 rounded-lg text-sm font-semibold bg-surface-container text-on-surface-variant hover:bg-surface-container-high">Cancel</button>
-                <button type="button" id="awards-add-modal-save" class="px-4 py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary hover:opacity-90">Save Record</button>
+                <button type="button" id="awards-add-modal-save" class="px-4 py-2 rounded-lg text-sm font-semibold bg-violet-600 text-on-primary hover:opacity-90">Save Record</button>
             </div>
         </div>
     </div>
@@ -973,7 +913,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
     <div id="membership-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="membership-modal-title">
         <div id="membership-modal-backdrop" class="absolute inset-0 bg-on-surface/40 backdrop-blur-md" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden">
-            <div class="bg-gradient-to-r from-primary to-primary-container px-5 py-4 text-on-primary">
+            <div class="bg-gradient-to-r from-violet-700 to-violet-600 px-5 py-4 text-on-primary">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase">Member Data Entry</span>
                     <button type="button" id="membership-modal-close" class="material-symbols-outlined text-lg text-on-primary hover:bg-white/10 rounded-full p-0.5 transition-colors shrink-0" aria-label="Close dialog">close</button>
@@ -984,12 +924,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             <div class="px-5 py-5 space-y-5">
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-on-surface tracking-tight" for="org_name">Name of Organization</label>
-                    <input class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/30 text-on-surface placeholder:text-on-surface-variant/40 transition-all" id="org_name" name="org_name" placeholder="e.g. World University Association" type="text" autocomplete="organization" />
+                    <input class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-violet-600/30 text-on-surface placeholder:text-on-surface-variant/40 transition-all" id="org_name" name="org_name" placeholder="e.g. World University Association" type="text" autocomplete="organization" />
                 </div>
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-on-surface tracking-tight">Classification</label>
                     <div class="flex bg-surface-container-low p-0.5 rounded-lg" role="group" aria-label="Classification">
-                        <button type="button" id="classification-intl" class="classification-pill flex-1 py-1.5 text-xs font-bold rounded-md bg-primary text-on-primary shadow-sm" data-value="international">International</button>
+                        <button type="button" id="classification-intl" class="classification-pill flex-1 py-1.5 text-xs font-bold rounded-md bg-violet-600 text-on-primary shadow-sm" data-value="international">International</button>
                         <button type="button" id="classification-local" class="classification-pill flex-1 py-1.5 text-xs font-bold rounded-md text-on-surface-variant hover:bg-surface-container transition-colors" data-value="local">Local</button>
                     </div>
                 </div>
@@ -997,32 +937,32 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold text-on-surface tracking-tight" for="membership_year">Year</label>
                         <div class="relative">
-                            <input class="w-full bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-sm focus:ring-2 focus:ring-primary/30 text-on-surface transition-all" id="membership_year" name="membership_year" placeholder="e.g. 2024 or 2024-2029" type="text" inputmode="numeric" />
+                            <input class="w-full bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-sm focus:ring-2 focus:ring-violet-600/30 text-on-surface transition-all" id="membership_year" name="membership_year" placeholder="e.g. 2024 or 2024-2029" type="text" inputmode="numeric" />
                             <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-lg pointer-events-none text-on-surface-variant">calendar_today</span>
                         </div>
                     </div>
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold text-on-surface tracking-tight" for="membership_status">Status</label>
                         <div class="relative">
-                            <select class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-sm focus:ring-2 focus:ring-primary/30 text-on-surface transition-all" id="membership_status" name="membership_status">
+                            <select class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-sm focus:ring-2 focus:ring-violet-600/30 text-on-surface transition-all" id="membership_status" name="membership_status">
                                 <option value="" selected>-- Select status --</option>
                                 <option>Annual</option>
                                 <option>Lifetime</option>
                                 <option>Autonomous</option>
                             </select>
                         </div>
-                        <input class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/30 text-on-surface placeholder:text-on-surface-variant/50 transition-all" id="membership_status_custom" name="membership_status_custom" placeholder="Or enter custom status" type="text" />
+                        <input class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-violet-600/30 text-on-surface placeholder:text-on-surface-variant/50 transition-all" id="membership_status_custom" name="membership_status_custom" placeholder="Or enter custom status" type="text" />
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                    <button type="button" id="membership-modal-save" class="flex-1 bg-primary text-on-primary py-2.5 rounded-lg font-bold text-sm hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
+                    <button type="button" id="membership-modal-save" class="flex-1 bg-violet-600 text-on-primary py-2.5 rounded-lg font-bold text-sm hover:shadow-lg hover:shadow-violet-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5">
                         <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">save</span>
                         Save
                     </button>
                     <button type="button" id="membership-modal-discard" class="sm:px-5 bg-surface-container-high text-on-surface-variant py-2.5 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">Discard</button>
                 </div>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1030,7 +970,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
     <div id="linkages-entry-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="linkages-entry-modal-title">
         <div id="linkages-entry-modal-backdrop" class="absolute inset-0 bg-on-surface/40 backdrop-blur-md" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[min(92vh,720px)]">
-            <div class="bg-gradient-to-r from-primary to-primary-container px-5 py-4 text-on-primary shrink-0">
+            <div class="bg-gradient-to-r from-violet-700 to-violet-600 px-5 py-4 text-on-primary shrink-0">
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase">Linkage Data Entry</span>
                     <button type="button" id="linkages-entry-modal-close" class="material-symbols-outlined text-lg text-on-primary hover:bg-white/10 rounded-full p-0.5 transition-colors shrink-0" aria-label="Close dialog">close</button>
@@ -1038,24 +978,24 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <h2 id="linkages-entry-modal-title" class="text-xl font-black leading-tight">Linkages &amp; Partnerships</h2>
                 <p class="text-on-primary-container text-xs mt-1.5 opacity-90 leading-snug">Create a new editorial record for mobility cooperation.</p>
                 <div class="mt-4 flex bg-surface-container-low p-1 rounded-xl" role="group" aria-label="Partnership scope">
-                    <button type="button" id="lp-tab-international" class="lp-tab-btn flex-1 py-2 text-xs font-bold rounded-lg bg-primary text-on-primary shadow-sm transition-colors" data-lp-tab="international">International</button>
+                    <button type="button" id="lp-tab-international" class="lp-tab-btn flex-1 py-2 text-xs font-bold rounded-lg bg-violet-600 text-on-primary shadow-sm transition-colors" data-lp-tab="international">International</button>
                     <button type="button" id="lp-tab-local-industry" class="lp-tab-btn flex-1 py-2 text-xs font-bold rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-surface-container transition-colors" data-lp-tab="local-industry">Local Industry</button>
                     <button type="button" id="lp-tab-local-academe" class="lp-tab-btn flex-1 py-2 text-xs font-bold rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-surface-container transition-colors" data-lp-tab="local-academe">Local Academe</button>
                 </div>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-5 py-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4">
                 <form id="linkages-entry-form" class="space-y-4">
                     <div id="lp-panel-international" class="lp-tab-panel space-y-3">
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="lp-partner-institution">Partner Institution</label>
-                            <input id="lp-partner-institution" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-on-surface placeholder:text-on-surface-variant/40 transition-all" placeholder="e.g. National University of Singapore" type="text"/>
+                            <input id="lp-partner-institution" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-on-surface placeholder:text-on-surface-variant/40 transition-all" placeholder="e.g. National University of Singapore" type="text"/>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="lp-type-of-partner">Type of Partner</label>
                                 <div class="relative">
-                                    <select id="lp-type-of-partner" class="w-full appearance-none px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-on-surface transition-all cursor-pointer">
+                                    <select id="lp-type-of-partner" class="w-full appearance-none px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-on-surface transition-all cursor-pointer">
                                         <option value="">-- Select partner type --</option>
                                         <option value="Foreign HEI">Foreign HEI</option>
                                         <option value="Private Org">Private Org</option>
@@ -1068,7 +1008,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="lp-country">Country</label>
                                 <div class="relative">
-                                    <select id="lp-country" class="w-full appearance-none px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-on-surface transition-all cursor-pointer">
+                                    <select id="lp-country" class="w-full appearance-none px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-on-surface transition-all cursor-pointer">
                                         <option>Singapore</option>
                                         <option>United Kingdom</option>
                                         <option>Australia</option>
@@ -1083,7 +1023,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="lp-type-of-agreement">Type of Agreement</label>
                                 <div class="relative">
-                                    <select id="lp-type-of-agreement" class="w-full appearance-none px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-on-surface transition-all cursor-pointer" style="background-image:none; -webkit-appearance:none; -moz-appearance:none; appearance:none;">
+                                    <select id="lp-type-of-agreement" class="w-full appearance-none px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-on-surface transition-all cursor-pointer" style="background-image:none; -webkit-appearance:none; -moz-appearance:none; appearance:none;">
                                         <option>MOU (Memorandum of Understanding)</option>
                                         <option>MOA (Memorandum of Agreement)</option>
                                     </select>
@@ -1091,21 +1031,21 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             </div>
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="lp-field">Field</label>
-                                <input id="lp-field" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-on-surface placeholder:text-on-surface-variant/40 transition-all" placeholder="e.g. Computer Science" type="text"/>
+                                <input id="lp-field" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-on-surface placeholder:text-on-surface-variant/40 transition-all" placeholder="e.g. Computer Science" type="text"/>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="lp-date-signed">Date Signed</label>
                                 <div class="relative">
-                                    <input id="lp-date-signed" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-on-surface transition-all" type="date"/>
+                                    <input id="lp-date-signed" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-on-surface transition-all" type="date"/>
                                     <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none">calendar_today</span>
                                 </div>
                             </div>
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="lp-end-date">End Date</label>
                                 <div class="relative">
-                                    <input id="lp-end-date" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-on-surface transition-all" type="date"/>
+                                    <input id="lp-end-date" class="w-full px-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-on-surface transition-all" type="date"/>
                                     <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none">event_busy</span>
                                 </div>
                             </div>
@@ -1113,7 +1053,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                         <div class="mt-1.5 p-3 bg-surface-container rounded-lg flex items-start gap-3">
                             <div class="p-2 bg-primary-container/10 rounded-lg shrink-0">
-                                <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">info</span>
+                                <span class="material-symbols-outlined text-violet-600" style="font-variation-settings:'FILL' 1;">info</span>
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-on-surface">Data Verification Policy</p>
@@ -1136,7 +1076,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <button type="button" id="lp-btn-discard" class="flex-1 bg-surface-container-high text-on-surface-variant py-2 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">
                         Discard Draft
                     </button>
-                    <button type="button" id="lp-btn-create-entry" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98] transition-all">
+                    <button type="button" id="lp-btn-create-entry" class="flex-1 bg-violet-600 text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-violet-600/20 active:scale-[0.98] transition-all">
                         Create Entry
                     </button>
                 </div>
@@ -1144,7 +1084,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     Save as Draft
                 </button>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1152,7 +1092,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
     <div id="student-mobility-entry-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="student-mobility-entry-modal-title">
         <div id="student-mobility-entry-modal-backdrop" class="absolute inset-0 bg-on-surface/40 backdrop-blur-md" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[min(92vh,720px)]">
-            <div class="bg-gradient-to-r from-primary to-primary-container px-5 py-4 text-on-primary shrink-0">
+            <div class="bg-gradient-to-r from-violet-700 to-violet-600 px-5 py-4 text-on-primary shrink-0">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase">Student Mobility Entry</span>
                     <button type="button" id="student-mobility-entry-modal-close" class="material-symbols-outlined text-lg text-on-primary hover:bg-white/10 rounded-full p-0.5 transition-colors shrink-0" aria-label="Close dialog">close</button>
@@ -1160,12 +1100,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <h2 id="student-mobility-entry-modal-title" class="text-xl font-black leading-tight">Student Mobility &amp; Internship Record</h2>
                 <p class="text-on-primary-container text-xs mt-1.5 opacity-90 leading-snug">Digital Curator • Institutional Data Entry</p>
                 <div class="mt-4 flex bg-surface-container-low p-1 rounded-xl" role="group" aria-label="Scope">
-                    <button type="button" id="student-scope-inbound" class="student-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-primary text-on-primary shadow-sm transition-colors">Inbound</button>
+                    <button type="button" id="student-scope-inbound" class="student-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-violet-600 text-on-primary shadow-sm transition-colors">Inbound</button>
                     <button type="button" id="student-scope-outbound" class="student-scope-btn flex-1 py-2 text-xs font-semibold rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">Outbound</button>
                 </div>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-5 py-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4">
                 <form id="student-mobility-entry-form" class="space-y-4">
                     <input type="hidden" id="student-scope-value" name="student_scope" value="inbound" />
                     <input type="hidden" id="student-duration-value" name="student_duration" value="short" />
@@ -1173,7 +1113,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="student-partner-institution">Partner Institution</label>
                         <div class="relative">
-                            <input id="student-partner-institution" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Search or enter institution name" type="text" />
+                            <input id="student-partner-institution" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Search or enter institution name" type="text" />
                             <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none">apartment</span>
                         </div>
                     </div>
@@ -1182,7 +1122,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="student-country">Country</label>
                             <div class="relative">
-                                <select id="student-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="student-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option disabled selected value="">Select country</option>
                                     <option>United Kingdom</option>
                                     <option>Germany</option>
@@ -1196,7 +1136,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="student-activity-modality">Activity Modality</label>
                             <div class="relative">
-                                <select id="student-activity-modality" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="student-activity-modality" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option>Physical</option>
                                     <option>Virtual</option>
                                     <option>Hybrid</option>
@@ -1211,7 +1151,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="flex gap-2">
                             <button type="button" id="student-duration-short" class="student-duration-btn flex-1 flex items-center justify-between p-3 rounded-xl border border-outline-variant/20 bg-surface-container-low hover:bg-surface-container transition-colors">
                                 <span class="flex items-center gap-2">
-                                    <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-primary"> 
+                                    <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-violet-600"> 
                                         <span class="material-symbols-outlined text-[18px]">airport_shuttle</span>
                                     </span>
                                     <span class="font-bold text-on-surface text-xs">Short Term</span>
@@ -1236,21 +1176,21 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="student-program-name">Name of Program</label>
-                        <input id="student-program-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g., Global Leadership Internship" type="text" />
+                        <input id="student-program-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g., Global Leadership Internship" type="text" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="student-start-year">Starting Year</label>
                             <div class="relative">
-                                <input id="student-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" type="number" value="2024" min="1900" max="2100" />
+                                <input id="student-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" type="number" value="2024" min="1900" max="2100" />
                                 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none">calendar_month</span>
                             </div>
                         </div>
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="student-end-year">End Year</label>
                             <div class="relative">
-                                <input id="student-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" type="number" value="2025" min="1900" max="2100" />
+                                <input id="student-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" type="number" value="2025" min="1900" max="2100" />
                                 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none">event_available</span>
                             </div>
                         </div>
@@ -1261,10 +1201,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             <div class="px-5 py-3 shrink-0">
                 <div class="flex flex-col sm:flex-row gap-2">
                     <button type="button" id="student-mobility-entry-cancel" class="flex-1 bg-surface-container-high text-on-surface-variant py-2 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
-                    <button type="submit" form="student-mobility-entry-form" id="student-mobility-entry-save" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98] transition-all">Log Mobility</button>
+                    <button type="submit" form="student-mobility-entry-form" id="student-mobility-entry-save" class="flex-1 bg-violet-600 text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-violet-600/20 active:scale-[0.98] transition-all">Log Mobility</button>
                 </div>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1272,7 +1212,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
     <div id="scholarships-entry-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="scholarships-entry-modal-title">
         <div id="scholarships-entry-modal-backdrop" class="absolute inset-0 bg-on-surface/40 backdrop-blur-md" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[min(92vh,720px)]">
-            <div class="bg-gradient-to-r from-primary to-primary-container px-5 py-4 text-on-primary shrink-0">
+            <div class="bg-gradient-to-r from-violet-700 to-violet-600 px-5 py-4 text-on-primary shrink-0">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase">Scholarship Entry</span>
                     <button type="button" id="scholarships-entry-modal-close" class="material-symbols-outlined text-lg text-on-primary hover:bg-white/10 rounded-full p-0.5 transition-colors shrink-0" aria-label="Close dialog">close</button>
@@ -1280,26 +1220,26 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <h2 id="scholarships-entry-modal-title" class="text-xl font-black leading-tight">International Scholarships and Fellowships</h2>
                 <p class="text-on-primary-container text-xs mt-1.5 opacity-90 leading-snug">Registry of mobility initiatives and academic collaborations.</p>
                 <div class="mt-4 flex bg-surface-container-low p-1 rounded-xl" role="group" aria-label="Classification">
-                    <button type="button" id="scholarship-scope-inbound" class="scholarship-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-primary text-on-primary shadow-sm transition-colors">Inbound</button>
+                    <button type="button" id="scholarship-scope-inbound" class="scholarship-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-violet-600 text-on-primary shadow-sm transition-colors">Inbound</button>
                     <button type="button" id="scholarship-scope-outbound" class="scholarship-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-surface-container transition-colors">Outbound</button>
                 </div>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-5 py-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4">
                 <form id="scholarships-entry-form" class="space-y-4">
                     <input type="hidden" id="scholarship-scope-value" name="scholarship_scope" value="inbound" />
                     <input type="hidden" id="scholarship-modality-value" name="scholarship_modality" value="on-site" />
 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="scholarship-partner-institution">Partner Institution</label>
-                        <input id="scholarship-partner-institution" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. University of Oxford" type="text" />
+                        <input id="scholarship-partner-institution" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. University of Oxford" type="text" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="scholarship-country">Country</label>
                             <div class="relative">
-                                <select id="scholarship-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="scholarship-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option>Select Country</option>
                                     <option>United Kingdom</option>
                                     <option>Germany</option>
@@ -1312,7 +1252,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="scholarship-program-type">Type of Program/Activity</label>
                             <div class="relative">
-                                <select id="scholarship-program-type" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="scholarship-program-type" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option>Select Type</option>
                                     <option>Full Scholarship</option>
                                     <option>Short-term Fellowship</option>
@@ -1325,18 +1265,18 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="scholarship-field">Program/Field of Specialization</label>
-                        <input id="scholarship-field" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. Advanced Bioengineering and Robotics" type="text" />
+                        <input id="scholarship-field" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. Advanced Bioengineering and Robotics" type="text" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="scholarship-faculty-count">Number of Faculty/Staff</label>
-                            <input id="scholarship-faculty-count" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" type="number" value="0" min="0" />
+                            <input id="scholarship-faculty-count" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" type="number" value="0" min="0" />
                         </div>
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Modality</label>
                             <div class="flex gap-2">
-                                <button type="button" id="scholarship-modality-onsite" class="scholarship-modality-btn flex-1 py-2 px-2 rounded-lg bg-surface-container-high text-primary font-bold text-[10px] flex items-center justify-center gap-1.5 border border-primary/20">
+                                <button type="button" id="scholarship-modality-onsite" class="scholarship-modality-btn flex-1 py-2 px-2 rounded-lg bg-surface-container-high text-violet-600 font-bold text-[10px] flex items-center justify-center gap-1.5 border border-violet-600/20">
                                     <span class="material-symbols-outlined text-base">flight_takeoff</span>
                                     On-site
                                 </button>
@@ -1355,11 +1295,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="scholarship-start-year">Starting Year</label>
-                            <input id="scholarship-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" placeholder="YYYY" type="number" min="1900" max="2100" />
+                            <input id="scholarship-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="YYYY" type="number" min="1900" max="2100" />
                         </div>
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="scholarship-end-year">End Year</label>
-                            <input id="scholarship-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" placeholder="YYYY" type="number" min="1900" max="2100" />
+                            <input id="scholarship-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="YYYY" type="number" min="1900" max="2100" />
                         </div>
                     </div>
                 </form>
@@ -1368,10 +1308,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             <div class="px-5 py-3 shrink-0">
                 <div class="flex flex-col sm:flex-row gap-2">
                     <button type="button" id="scholarships-entry-discard" class="flex-1 bg-surface-container-high text-on-surface-variant py-2 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">Discard</button>
-                    <button type="submit" form="scholarships-entry-form" id="scholarships-entry-save" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98] transition-all">Save Entry</button>
+                    <button type="submit" form="scholarships-entry-form" id="scholarships-entry-save" class="flex-1 bg-violet-600 text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-violet-600/20 active:scale-[0.98] transition-all">Save Entry</button>
                 </div>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1379,7 +1319,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
     <div id="staff-mobility-entry-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="staff-mobility-entry-modal-title">
         <div id="staff-mobility-entry-modal-backdrop" class="absolute inset-0 bg-on-surface/40 backdrop-blur-md" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[min(92vh,720px)]">
-            <div class="bg-gradient-to-r from-primary to-primary-container px-5 py-4 text-on-primary shrink-0">
+            <div class="bg-gradient-to-r from-violet-700 to-violet-600 px-5 py-4 text-on-primary shrink-0">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase">New Entry</span>
                     <button type="button" id="staff-mobility-entry-modal-close" class="material-symbols-outlined text-lg text-on-primary hover:bg-white/10 rounded-full p-0.5 transition-colors shrink-0" aria-label="Close dialog">close</button>
@@ -1387,12 +1327,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <h2 id="staff-mobility-entry-modal-title" class="text-xl font-black leading-tight">Staff Mobility and Scholarships</h2>
                 <p class="text-on-primary-container text-xs mt-1.5 opacity-90 leading-snug">Register a new international mobility record in the editorial system.</p>
                 <div class="mt-4 flex bg-surface-container-low p-1 rounded-xl" role="group" aria-label="Classification">
-                    <button type="button" id="staff-scope-inbound" class="staff-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-primary text-on-primary shadow-sm transition-colors">Inbound</button>
+                    <button type="button" id="staff-scope-inbound" class="staff-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-violet-600 text-on-primary shadow-sm transition-colors">Inbound</button>
                     <button type="button" id="staff-scope-outbound" class="staff-scope-btn flex-1 py-2 text-xs font-bold rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-surface-container transition-colors">Outbound</button>
                 </div>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-5 py-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4">
                 <form id="staff-mobility-entry-form" class="space-y-4">
                     <input type="hidden" id="staff-scope-value" name="staff_scope" value="inbound" />
                     <input type="hidden" id="staff-modality-value" name="staff_modality" value="physical" />
@@ -1400,7 +1340,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="staff-partner-institution">Partner Institution</label>
                         <div class="relative">
-                            <input id="staff-partner-institution" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. University of Oxford" type="text" />
+                            <input id="staff-partner-institution" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. University of Oxford" type="text" />
                             <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">account_balance</span>
                         </div>
                     </div>
@@ -1409,7 +1349,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="staff-country">Country</label>
                             <div class="relative">
-                                <select id="staff-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-9 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="staff-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-9 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option disabled selected value="">Select country</option>
                                     <option>United Kingdom</option>
                                     <option>Germany</option>
@@ -1424,7 +1364,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="staff-program-type">Type of Program Activity</label>
                             <div class="relative">
-                                <select id="staff-program-type" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-9 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                                <select id="staff-program-type" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-9 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                     <option disabled selected value="">Select activity</option>
                                     <option>Teaching Mobility</option>
                                     <option>Research Scholarship</option>
@@ -1440,7 +1380,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Modality</label>
                         <div class="grid grid-cols-3 gap-2">
-                            <button type="button" id="staff-modality-physical" class="staff-modality-btn flex items-center justify-center gap-1.5 py-2 border border-primary/20 bg-surface-container-high text-primary rounded-lg font-bold text-[10px] transition-colors">
+                            <button type="button" id="staff-modality-physical" class="staff-modality-btn flex items-center justify-center gap-1.5 py-2 border border-violet-600/20 bg-surface-container-high text-violet-600 rounded-lg font-bold text-[10px] transition-colors">
                                 <span class="material-symbols-outlined text-base">person</span>
                                 Physical
                             </button>
@@ -1459,14 +1399,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="staff-start-year">Starting Year</label>
                             <div class="relative">
-                                <input id="staff-start-year" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" min="2020" max="2030" type="number" value="2024" />
+                                <input id="staff-start-year" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" min="2020" max="2030" type="number" value="2024" />
                                 <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">calendar_today</span>
                             </div>
                         </div>
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="staff-end-year">End Year</label>
                             <div class="relative">
-                                <input id="staff-end-year" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" min="2020" max="2030" type="number" value="2025" />
+                                <input id="staff-end-year" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" min="2020" max="2030" type="number" value="2025" />
                                 <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">calendar_month</span>
                             </div>
                         </div>
@@ -1477,10 +1417,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             <div class="px-5 py-3 shrink-0">
                 <div class="flex flex-col sm:flex-row gap-2">
                     <button type="button" id="staff-mobility-entry-cancel" class="flex-1 bg-surface-container-high text-on-surface-variant py-2 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
-                    <button type="submit" form="staff-mobility-entry-form" id="staff-mobility-entry-save" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98] transition-all">Save Mobility Record</button>
+                    <button type="submit" form="staff-mobility-entry-form" id="staff-mobility-entry-save" class="flex-1 bg-violet-600 text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-violet-600/20 active:scale-[0.98] transition-all">Save Mobility Record</button>
                 </div>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1488,7 +1428,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
     <div id="full-time-foreign-students-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="full-time-foreign-students-title">
         <div id="full-time-foreign-students-backdrop" class="absolute inset-0 bg-on-surface/40 backdrop-blur-md" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[min(92vh,720px)]">
-            <div class="bg-gradient-to-r from-primary to-primary-container px-5 py-4 text-on-primary shrink-0">
+            <div class="bg-gradient-to-r from-violet-700 to-violet-600 px-5 py-4 text-on-primary shrink-0">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase">Student Entry</span>
                     <button type="button" id="full-time-foreign-students-close" class="material-symbols-outlined text-lg text-on-primary hover:bg-white/10 rounded-full p-0.5 transition-colors shrink-0" aria-label="Close dialog">close</button>
@@ -1497,7 +1437,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <p class="text-on-primary-container text-xs mt-1.5 opacity-90 leading-snug">Add a new student mobility record to the editorial database.</p>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-5 py-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4">
                 <form id="full-time-foreign-students-form" class="space-y-4">
                     <input type="hidden" id="full-time-modality-value" name="full_time_modality" value="on-site" />
                     <input type="hidden" id="full-time-level-value" name="full_time_level" value="undergraduate" />
@@ -1506,14 +1446,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-country">Country of Origin</label>
                             <div class="relative">
-                                <input id="full-time-country" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Search country..." type="text" />
+                                <input id="full-time-country" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Search country..." type="text" />
                                 <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">public</span>
                             </div>
                         </div>
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-count">Number of Students</label>
                             <div class="relative">
-                                <input id="full-time-count" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" min="1" type="number" value="1" />
+                                <input id="full-time-count" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" min="1" type="number" value="1" />
                                 <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">groups</span>
                             </div>
                         </div>
@@ -1522,7 +1462,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-programs">Academic Programs Enrolled</label>
                         <div class="relative">
-                            <input id="full-time-programs" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. International Business, Computer Science..." type="text" />
+                            <input id="full-time-programs" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. International Business, Computer Science..." type="text" />
                             <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">school</span>
                         </div>
                     </div>
@@ -1531,7 +1471,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Modality</label>
                             <div class="flex bg-surface-container-low p-1 rounded-xl">
-                                <button type="button" id="full-time-modality-onsite" class="full-time-modality-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-primary">On-site</button>
+                                <button type="button" id="full-time-modality-onsite" class="full-time-modality-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-violet-600">On-site</button>
                                 <button type="button" id="full-time-modality-virtual" class="full-time-modality-btn flex-1 py-2 px-2 text-[10px] font-medium rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">Virtual</button>
                                 <button type="button" id="full-time-modality-hybrid" class="full-time-modality-btn flex-1 py-2 px-2 text-[10px] font-medium rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">Hybrid</button>
                             </div>
@@ -1539,7 +1479,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Level of Study</label>
                             <div class="flex bg-surface-container-low p-1 rounded-xl">
-                                <button type="button" id="full-time-level-undergraduate" class="full-time-level-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-primary">Undergraduate</button>
+                                <button type="button" id="full-time-level-undergraduate" class="full-time-level-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-violet-600">Undergraduate</button>
                                 <button type="button" id="full-time-level-graduate" class="full-time-level-btn flex-1 py-2 px-2 text-[10px] font-medium rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">Graduate</button>
                             </div>
                         </div>
@@ -1549,7 +1489,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-start-year">Starting Year</label>
                             <div class="relative">
-                                <select id="full-time-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 appearance-none transition-all">
+                                <select id="full-time-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 appearance-none transition-all">
                                     <option>2023</option>
                                     <option selected>2024</option>
                                     <option>2025</option>
@@ -1560,7 +1500,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-end-year">Estimated End Year</label>
                             <div class="relative">
-                                <select id="full-time-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 appearance-none transition-all">
+                                <select id="full-time-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 appearance-none transition-all">
                                     <option>2026</option>
                                     <option>2027</option>
                                     <option selected>2028</option>
@@ -1576,10 +1516,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             <div class="px-5 py-3 shrink-0">
                 <div class="flex flex-col sm:flex-row gap-2">
                     <button type="button" id="full-time-foreign-students-cancel" class="flex-1 bg-surface-container-high text-on-surface-variant py-2 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
-                    <button type="submit" form="full-time-foreign-students-form" id="full-time-foreign-students-save" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98] transition-all">Save Student Record</button>
+                    <button type="submit" form="full-time-foreign-students-form" id="full-time-foreign-students-save" class="flex-1 bg-violet-600 text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-violet-600/20 active:scale-[0.98] transition-all">Save Student Record</button>
                 </div>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1659,7 +1599,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
     <div id="full-time-foreign-faculty-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="full-time-foreign-faculty-title">
         <div id="full-time-foreign-faculty-backdrop" class="absolute inset-0 bg-on-surface/40 backdrop-blur-md" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-md bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[min(92vh,720px)]">
-            <div class="bg-gradient-to-r from-primary to-primary-container px-5 py-4 text-on-primary shrink-0">
+            <div class="bg-gradient-to-r from-violet-700 to-violet-600 px-5 py-4 text-on-primary shrink-0">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                     <span class="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase">New Entry</span>
                     <button type="button" id="full-time-foreign-faculty-close" class="material-symbols-outlined text-lg text-on-primary hover:bg-white/10 rounded-full p-0.5 transition-colors shrink-0" aria-label="Close dialog">close</button>
@@ -1668,7 +1608,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <p class="text-on-primary-container text-xs mt-1.5 opacity-90 leading-snug">Enroll a new academic record into the mobility program.</p>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-5 py-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4">
                 <form id="full-time-foreign-faculty-form" class="space-y-4">
                     <input type="hidden" id="full-time-faculty-scope-value" name="full_time_faculty_scope" value="inbound" />
                     <input type="hidden" id="full-time-faculty-level-value" name="full_time_faculty_level" value="undergraduate" />
@@ -1676,7 +1616,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Classification</label>
                         <div class="flex bg-surface-container-low p-1 rounded-xl">
-                            <button type="button" id="full-time-faculty-scope-inbound" class="full-time-faculty-scope-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-primary">Inbound</button>
+                            <button type="button" id="full-time-faculty-scope-inbound" class="full-time-faculty-scope-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-violet-600">Inbound</button>
                             <button type="button" id="full-time-faculty-scope-outbound" class="full-time-faculty-scope-btn flex-1 py-2 px-2 text-[10px] font-medium rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">Outbound</button>
                         </div>
                     </div>
@@ -1684,7 +1624,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-faculty-name">FULL NAME</label>
                         <div class="relative">
-                            <input id="full-time-faculty-name" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="Dr. Julianne Sterling" type="text" />
+                            <input id="full-time-faculty-name" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="Dr. Julianne Sterling" type="text" />
                             <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">person</span>
                         </div>
                     </div>
@@ -1693,7 +1633,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-faculty-citizenship">CITIZENSHIP</label>
                             <div class="relative">
-                                <select id="full-time-faculty-citizenship" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-9 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all font-medium">
+                                <select id="full-time-faculty-citizenship" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-9 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all font-medium">
                                     <option>United States</option>
                                     <option>United Kingdom</option>
                                     <option>Germany</option>
@@ -1709,7 +1649,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="full-time-faculty-specialization">FIELD OF SPECIALIZATION</label>
                             <div class="relative">
-                                <input id="full-time-faculty-specialization" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="Quantum Mechanics" type="text" />
+                                <input id="full-time-faculty-specialization" class="w-full bg-surface-container-low border-none rounded-lg pl-9 pr-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="Quantum Mechanics" type="text" />
                                 <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none text-lg">school</span>
                             </div>
                         </div>
@@ -1719,15 +1659,15 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">CONTRACT DURATION</label>
                             <div class="flex items-center gap-2">
-                                <input id="full-time-faculty-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="Start Year" type="number" />
+                                <input id="full-time-faculty-start-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="Start Year" type="number" />
                                 <span class="text-on-surface-variant/40 font-bold">—</span>
-                                <input id="full-time-faculty-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="End Year" type="number" />
+                                <input id="full-time-faculty-end-year" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all font-medium placeholder:text-on-surface-variant/40" placeholder="End Year" type="number" />
                             </div>
                         </div>
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">TEACHING LEVEL</label>
                             <div class="flex bg-surface-container-low p-1 rounded-xl">
-                                <button type="button" id="full-time-faculty-level-undergraduate" class="full-time-faculty-level-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-primary">Undergraduate</button>
+                                <button type="button" id="full-time-faculty-level-undergraduate" class="full-time-faculty-level-btn flex-1 py-2 px-2 text-[10px] font-bold rounded-lg bg-white shadow-sm text-violet-600">Undergraduate</button>
                                 <button type="button" id="full-time-faculty-level-graduate" class="full-time-faculty-level-btn flex-1 py-2 px-2 text-[10px] font-medium rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">Graduate</button>
                             </div>
                         </div>
@@ -1739,10 +1679,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="flex flex-col sm:flex-row gap-2">
                     <button type="button" id="full-time-foreign-faculty-discard" class="flex-1 bg-surface-container-high text-tertiary py-2 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">Discard Draft</button>
                     <button type="button" id="full-time-foreign-faculty-cancel" class="flex-1 bg-surface-container-high text-on-surface-variant py-2 rounded-lg font-bold text-sm hover:bg-surface-container-highest transition-colors">Cancel</button>
-                    <button type="submit" form="full-time-foreign-faculty-form" id="full-time-foreign-faculty-save" class="flex-1 bg-primary text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98] transition-all">Save Faculty Record</button>
+                    <button type="submit" form="full-time-foreign-faculty-form" id="full-time-foreign-faculty-save" class="flex-1 bg-violet-600 text-on-primary py-2 rounded-lg font-bold text-sm hover:shadow-xl hover:shadow-violet-600/20 active:scale-[0.98] transition-all">Save Faculty Record</button>
                 </div>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1761,14 +1701,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     </button>
                 </div>
                 <div class="mt-4 flex gap-1 p-1 bg-surface-container-low rounded-xl">
-                    <button type="button" id="research-cat-collaborative" class="research-category-btn flex-1 py-2 px-2 rounded-lg text-[9px] font-bold bg-primary text-on-primary shadow-sm">COLLABORATIVE</button>
+                    <button type="button" id="research-cat-collaborative" class="research-category-btn flex-1 py-2 px-2 rounded-lg text-[9px] font-bold bg-violet-600 text-on-primary shadow-sm">COLLABORATIVE</button>
                     <button type="button" id="research-cat-sole" class="research-category-btn flex-1 py-2 px-2 rounded-lg text-[9px] font-bold text-on-surface-variant hover:bg-surface-container">SOLE AUTHOR</button>
                     <button type="button" id="research-cat-published" class="research-category-btn flex-1 py-2 px-2 rounded-lg text-[9px] font-bold text-on-surface-variant hover:bg-surface-container">PUBLISHED</button>
                     <button type="button" id="research-cat-citations" class="research-category-btn flex-1 py-2 px-2 rounded-lg text-[9px] font-bold text-on-surface-variant hover:bg-surface-container">CITATIONS</button>
                 </div>
             </div>
 
-            <form id="internationalization-research-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <form id="internationalization-research-form" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 <input type="hidden" id="research-category-value" value="collaborative" />
                 <input type="hidden" id="research-published-value" value="published" />
 
@@ -1776,7 +1716,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <label class="text-xs font-bold text-on-surface tracking-wider block">FACULTY NAME</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-primary-container">person</span>
-                        <input id="research-faculty-name" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-sm transition-all outline-none" placeholder="Search or enter faculty name" type="text" />
+                        <input id="research-faculty-name" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-sm transition-all outline-none" placeholder="Search or enter faculty name" type="text" />
                     </div>
                 </div>
 
@@ -1784,7 +1724,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <label class="text-xs font-bold text-on-surface tracking-wider block">FISCAL YEAR</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-primary-container">calendar_today</span>
-                        <select id="research-fiscal-year" class="w-full pl-9 pr-8 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-sm appearance-none outline-none">
+                        <select id="research-fiscal-year" class="w-full pl-9 pr-8 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-sm appearance-none outline-none">
                             <option>2024</option>
                             <option>2023</option>
                             <option>2022</option>
@@ -1797,7 +1737,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <label class="text-xs font-bold text-on-surface tracking-wider block">RESEARCH TITLE / TOPIC</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-2.5 top-3 text-primary-container">description</span>
-                        <textarea id="research-title-topic" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-sm outline-none resize-none" placeholder="Enter the full title of the research project..." rows="2"></textarea>
+                        <textarea id="research-title-topic" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-sm outline-none resize-none" placeholder="Enter the full title of the research project..." rows="2"></textarea>
                     </div>
                 </div>
 
@@ -1806,14 +1746,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <label class="text-xs font-bold text-on-surface tracking-wider block">PARTNER UNIVERSITY / AGENCY</label>
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-primary-container">school</span>
-                            <input id="research-partner-agency" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-sm outline-none" placeholder="Collaborating institution or journal" type="text" />
+                            <input id="research-partner-agency" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-sm outline-none" placeholder="Collaborating institution or journal" type="text" />
                         </div>
                     </div>
                     <div class="space-y-1.5">
                         <label class="text-xs font-bold text-on-surface tracking-wider block">PARTNER COUNTRY</label>
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-primary-container">public</span>
-                            <input id="research-partner-country" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-sm outline-none" placeholder="Search country" type="text" />
+                            <input id="research-partner-country" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-sm outline-none" placeholder="Search country" type="text" />
                         </div>
                     </div>
                 </div>
@@ -1822,8 +1762,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="text-xs font-bold text-on-surface tracking-wider block">PROJECT STATUS</label>
                         <div class="flex gap-4 mt-1">
-                            <label class="flex items-center gap-2 cursor-pointer"><input checked class="w-4 h-4 text-primary focus:ring-primary/30 border-outline" name="research-status" type="radio" value="ongoing" /><span class="text-sm">Ongoing</span></label>
-                            <label class="flex items-center gap-2 cursor-pointer"><input class="w-4 h-4 text-primary focus:ring-primary/30 border-outline" name="research-status" type="radio" value="completed" /><span class="text-sm">Completed</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input checked class="w-4 h-4 text-violet-600 focus:ring-violet-600/30 border-outline" name="research-status" type="radio" value="ongoing" /><span class="text-sm">Ongoing</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input class="w-4 h-4 text-violet-600 focus:ring-violet-600/30 border-outline" name="research-status" type="radio" value="completed" /><span class="text-sm">Completed</span></label>
                         </div>
                     </div>
                     <div class="space-y-1.5">
@@ -1842,7 +1782,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <label class="text-xs font-bold text-on-surface tracking-wider block">SDG FOCUS</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-primary-container">savings</span>
-                        <input id="research-sdg-focus" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/30 text-sm outline-none" placeholder="e.g. SDG 4, SDG 9" type="text" />
+                        <input id="research-sdg-focus" class="w-full pl-9 pr-3 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-violet-600/30 text-sm outline-none" placeholder="e.g. SDG 4, SDG 9" type="text" />
                     </div>
                 </div>
             </form>
@@ -1854,13 +1794,13 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <span class="material-symbols-outlined text-base">drafts</span>
                         SAVE AS DRAFT
                     </button>
-                    <button type="submit" form="internationalization-research-form" id="research-save-record" class="flex items-center gap-1 bg-primary text-on-primary font-bold text-xs px-4 py-2 rounded-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all">
+                    <button type="submit" form="internationalization-research-form" id="research-save-record" class="flex items-center gap-1 bg-violet-600 text-on-primary font-bold text-xs px-4 py-2 rounded-lg shadow-lg shadow-violet-600/20 hover:scale-[1.02] active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-base">save</span>
                         SAVE RESEARCH RECORD
                     </button>
                 </div>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1878,11 +1818,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 </div>
             </div>
 
-            <form id="coil-entry-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <form id="coil-entry-form" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="coil-partner-university">Partner University</label>
                     <div class="relative">
-                        <input id="coil-partner-university" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Search for participating institution..." type="text" />
+                        <input id="coil-partner-university" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Search for participating institution..." type="text" />
                         <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none">school</span>
                     </div>
                 </div>
@@ -1891,7 +1831,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="coil-country">Country</label>
                         <div class="relative">
-                            <select id="coil-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                            <select id="coil-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                 <option disabled selected value="">Select destination</option>
                                 <option>United Kingdom</option>
                                 <option>Japan</option>
@@ -1905,7 +1845,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="coil-year">Year</label>
                         <div class="relative">
-                            <select id="coil-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                            <select id="coil-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                 <option>Select year</option>
                                 <option>2024 / 2025</option>
                                 <option>2023 / 2024</option>
@@ -1919,7 +1859,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="coil-subject">COIL Subject</label>
                     <div class="relative">
-                        <input id="coil-subject" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. Sustainable Urban Planning & Mobility" type="text" />
+                        <input id="coil-subject" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. Sustainable Urban Planning & Mobility" type="text" />
                         <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none">subject</span>
                     </div>
                 </div>
@@ -1936,11 +1876,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <button type="button" id="coil-entry-cancel" class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg">
                     Cancel
                 </button>
-                <button type="submit" form="coil-entry-form" id="coil-entry-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-primary rounded-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <button type="submit" form="coil-entry-form" id="coil-entry-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-violet-600 rounded-lg shadow-lg shadow-violet-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
                     Save COIL Class
                 </button>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -1958,11 +1898,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 </div>
             </div>
 
-            <form id="transnational-education-program-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <form id="transnational-education-program-form" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="tn-partner-university">Partner University</label>
                     <div class="relative">
-                        <input id="tn-partner-university" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Enter institution name" type="text" />
+                        <input id="tn-partner-university" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Enter institution name" type="text" />
                         <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none">account_balance</span>
                     </div>
                 </div>
@@ -1971,7 +1911,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="tn-country">Country</label>
                         <div class="relative">
-                            <select id="tn-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                            <select id="tn-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                 <option disabled selected value="">Select country</option>
                                 <option>United Kingdom</option>
                                 <option>Australia</option>
@@ -1986,7 +1926,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="tn-year-started">Year Started</label>
                         <div class="relative">
-                            <input id="tn-year-started" class="w-full bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" min="1900" max="2099" placeholder="2024" type="number" />
+                            <input id="tn-year-started" class="w-full bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" min="1900" max="2099" placeholder="2024" type="number" />
                             <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant/40 pointer-events-none">calendar_today</span>
                         </div>
                     </div>
@@ -1994,13 +1934,13 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="tn-academic-program">Academic Program</label>
-                    <input id="tn-academic-program" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Degree name (e.g., MSc in International Business)" type="text" />
+                    <input id="tn-academic-program" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Degree name (e.g., MSc in International Business)" type="text" />
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">CHED Permit/Approval</label>
                     <label for="tn-ched-permit" class="border-2 border-dashed border-outline-variant/30 rounded-lg p-6 flex flex-col items-center justify-center bg-surface-container-low/50 hover:bg-surface-container-low transition-colors cursor-pointer group">
-                        <span class="material-symbols-outlined text-primary text-3xl mb-2 opacity-60 group-hover:opacity-100 transition-opacity">cloud_upload</span>
+                        <span class="material-symbols-outlined text-violet-600 text-3xl mb-2 opacity-60 group-hover:opacity-100 transition-opacity">cloud_upload</span>
                         <span class="text-sm font-semibold text-on-surface">Click to upload permit document</span>
                         <span class="text-xs text-on-surface-variant/60 mt-1">PDF, JPG, or PNG (Max 10MB)</span>
                     </label>
@@ -2010,13 +1950,13 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="tn-students">Number of Students</label>
-                        <input id="tn-students" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all" placeholder="0" type="number" />
+                        <input id="tn-students" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="0" type="number" />
                     </div>
 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="tn-program-status">Program Status</label>
                         <div class="relative">
-                            <select id="tn-program-status" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                            <select id="tn-program-status" class="w-full appearance-none bg-surface-container-low border-none rounded-lg pl-3 pr-9 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                 <option disabled selected value="">Select status</option>
                                 <option>Ongoing</option>
                                 <option>Completed</option>
@@ -2030,16 +1970,16 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Nationalities</label>
                     <div id="tn-nationalities" class="flex flex-wrap gap-2 p-2 bg-surface-container-low rounded-lg min-h-[44px] items-center">
-                        <span class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip">
+                        <span class="bg-violet-600/10 text-violet-600 text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip">
                             FILIPINO
-                            <button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-primary/10" aria-label="Remove nationality">
-                                <span class="material-symbols-outlined text-[12px] text-primary">close</span>
+                            <button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-violet-600/10" aria-label="Remove nationality">
+                                <span class="material-symbols-outlined text-[12px] text-violet-600">close</span>
                             </button>
                         </span>
-                        <span class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip">
+                        <span class="bg-violet-600/10 text-violet-600 text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip">
                             BRITISH
-                            <button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-primary/10" aria-label="Remove nationality">
-                                <span class="material-symbols-outlined text-[12px] text-primary">close</span>
+                            <button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-violet-600/10" aria-label="Remove nationality">
+                                <span class="material-symbols-outlined text-[12px] text-violet-600">close</span>
                             </button>
                         </span>
                         <input id="tn-nationality-input" class="bg-transparent border-none p-0 h-full text-sm w-20 focus:ring-0" placeholder="Add..." type="text" />
@@ -2052,12 +1992,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <button type="button" id="tn-program-cancel" class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg">
                     Cancel
                 </button>
-                <button type="submit" form="transnational-education-program-form" id="tn-program-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-primary rounded-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <button type="submit" form="transnational-education-program-form" id="tn-program-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-violet-600 rounded-lg shadow-lg shadow-violet-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
                     Save Program Record
                     <span class="material-symbols-outlined text-sm">save</span>
                 </button>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -2075,16 +2015,16 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 </div>
             </div>
 
-            <form id="collaborative-events-activities-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <form id="collaborative-events-activities-form" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="cea-event-name">Collaborative Event/ Activity</label>
-                    <input id="cea-event-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. International Research Symposium" type="text" />
+                    <input id="cea-event-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. International Research Symposium" type="text" />
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="cea-partner-input">Partner(s)</label>
                     <div class="relative">
-                        <input id="cea-partner-input" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 pr-11 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Add educational or institutional partners" type="text" />
+                        <input id="cea-partner-input" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 pr-11 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Add educational or institutional partners" type="text" />
                         <button type="button" id="cea-partner-add" class="absolute right-2 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant hover:bg-surface-container rounded-full p-1 transition-colors" aria-label="Add partner">
                             add_circle
                         </button>
@@ -2095,7 +2035,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="cea-country">Country(ies)</label>
-                        <select id="cea-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                        <select id="cea-country" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                             <option disabled selected value="">Select Countries</option>
                             <option>United Kingdom</option>
                             <option>Germany</option>
@@ -2106,7 +2046,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="cea-year">Year</label>
-                        <select id="cea-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                        <select id="cea-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                             <option disabled selected value="">Select year</option>
                             <option>2024</option>
                             <option>2023</option>
@@ -2120,8 +2060,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="flex items-center gap-3 bg-surface-container-low rounded-lg p-2">
                         <input id="cea-participants" class="flex-1 bg-transparent border-none rounded-lg px-2 py-2 text-on-surface focus:ring-0 outline-none" type="number" value="0" min="0" />
                         <div class="flex gap-2 pr-1">
-                            <button type="button" id="cea-participants-minus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-primary font-bold" aria-label="Decrease participants">－</button>
-                            <button type="button" id="cea-participants-plus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-primary font-bold" aria-label="Increase participants">＋</button>
+                            <button type="button" id="cea-participants-minus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-violet-600 font-bold" aria-label="Decrease participants">－</button>
+                            <button type="button" id="cea-participants-plus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-violet-600 font-bold" aria-label="Increase participants">＋</button>
                         </div>
                     </div>
                 </div>
@@ -2131,11 +2071,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <button type="button" id="cea-cancel" class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg">
                     Cancel
                 </button>
-                <button type="submit" form="collaborative-events-activities-form" id="cea-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-primary rounded-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <button type="submit" form="collaborative-events-activities-form" id="cea-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-violet-600 rounded-lg shadow-lg shadow-violet-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
                     Save Activity
                 </button>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -2153,16 +2093,16 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 </div>
             </div>
 
-            <form id="in-house-asean-internationalization-events-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <form id="in-house-asean-internationalization-events-form" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="inhouse-event-name">ASEAN and Internationalization Event</label>
-                    <input id="inhouse-event-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g., Southeast Asian Cultural Exchange Forum" type="text" />
+                    <input id="inhouse-event-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g., Southeast Asian Cultural Exchange Forum" type="text" />
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="inhouse-partner-input">Partner(s)</label>
                     <div class="relative">
-                        <input id="inhouse-partner-input" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 pr-11 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Add educational or institutional partners" type="text" />
+                        <input id="inhouse-partner-input" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 pr-11 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Add educational or institutional partners" type="text" />
                         <button type="button" id="inhouse-partner-add" class="absolute right-2 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant hover:bg-surface-container rounded-full p-1 transition-colors" aria-label="Add partner">add_circle</button>
                     </div>
                     <div id="inhouse-partners" class="flex flex-wrap gap-2 mt-2 min-h-[44px] items-center"></div>
@@ -2172,7 +2112,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Country(ies)</label>
                     <div class="flex gap-2">
-                        <select id="inhouse-country-select" class="flex-1 appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                        <select id="inhouse-country-select" class="flex-1 appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                             <option disabled selected value="">Select</option>
                             <option>Singapore</option>
                             <option>Thailand</option>
@@ -2193,8 +2133,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         <div class="flex items-center gap-2 bg-surface-container-low rounded-lg p-2">
                             <input id="inhouse-participants" class="flex-1 bg-transparent border-none rounded-lg px-2 py-2 text-on-surface focus:ring-0 outline-none" type="number" value="0" min="0" />
                             <div class="flex gap-2">
-                                <button type="button" id="inhouse-participants-minus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-primary font-bold" aria-label="Decrease participants">－</button>
-                                <button type="button" id="inhouse-participants-plus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-primary font-bold" aria-label="Increase participants">＋</button>
+                                <button type="button" id="inhouse-participants-minus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-violet-600 font-bold" aria-label="Decrease participants">－</button>
+                                <button type="button" id="inhouse-participants-plus" class="w-9 h-9 flex items-center justify-center rounded bg-surface-container hover:bg-surface-container-high transition-colors text-violet-600 font-bold" aria-label="Increase participants">＋</button>
                             </div>
                         </div>
                     </div>
@@ -2202,7 +2142,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="inhouse-year">Year</label>
                         <div class="relative">
-                            <select id="inhouse-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                            <select id="inhouse-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                 <option disabled selected value="">Select year</option>
                                 <option>2024</option>
                                 <option>2023</option>
@@ -2226,11 +2166,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <button type="button" id="inhouse-cancel" class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg">
                     Cancel
                 </button>
-                <button type="submit" form="in-house-asean-internationalization-events-form" id="inhouse-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-primary rounded-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <button type="submit" form="in-house-asean-internationalization-events-form" id="inhouse-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-violet-600 rounded-lg shadow-lg shadow-violet-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
                     Save Event
                 </button>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -2248,10 +2188,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 </div>
             </div>
 
-            <form id="international-sustainability-centers-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <form id="international-sustainability-centers-form" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="isc-center-name">International Center</label>
-                    <input id="isc-center-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. SEAMEO Regional Centre for Higher Education" type="text" />
+                    <input id="isc-center-name" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. SEAMEO Regional Centre for Higher Education" type="text" />
                 </div>
 
                 <div class="space-y-1.5">
@@ -2266,7 +2206,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">Country(ies)</label>
                     <div class="relative">
-                        <input id="isc-country-input" class="w-full bg-surface-container-low border-none rounded-xl px-3 py-2 pr-10 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all font-medium" placeholder="Select countries..." type="text" />
+                        <input id="isc-country-input" class="w-full bg-surface-container-low border-none rounded-xl px-3 py-2 pr-10 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all font-medium" placeholder="Select countries..." type="text" />
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/60 pointer-events-none">search</span>
                     </div>
                 </div>
@@ -2274,7 +2214,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <div class="grid grid-cols-1 gap-3">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="isc-year-established">Year Established</label>
-                        <select id="isc-year-established" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                        <select id="isc-year-established" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                             <option disabled selected value="">Select year</option>
                             <option>2024</option>
                             <option>2023</option>
@@ -2287,9 +2227,9 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 </div>
 
                 <div class="bg-surface-container-lowest flex gap-4 p-4 rounded-lg border border-outline-variant/10">
-                    <span class="material-symbols-outlined text-primary">info</span>
+                    <span class="material-symbols-outlined text-violet-600">info</span>
                     <div>
-                        <p class="text-[11px] font-bold text-primary uppercase tracking-tight mb-1">Categorization Guidance</p>
+                        <p class="text-[11px] font-bold text-violet-600 uppercase tracking-tight mb-1">Categorization Guidance</p>
                         <p class="text-[12px] text-on-surface-variant leading-relaxed">
                             Ensure the center is formally recognized by the host HEI and the international governing body. Documentation proof will be required in the next step.
                         </p>
@@ -2301,11 +2241,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <button type="button" id="isc-cancel" class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg">
                     Cancel
                 </button>
-                <button type="submit" form="international-sustainability-centers-form" id="isc-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-primary rounded-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <button type="submit" form="international-sustainability-centers-form" id="isc-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-violet-600 rounded-lg shadow-lg shadow-violet-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
                     Save Center
                 </button>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
@@ -2323,12 +2263,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 </div>
             </div>
 
-            <form id="studyph-program-form" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <form id="studyph-program-form" class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-year">Year</label>
                         <div class="relative">
-                            <select id="studyph-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer">
+                            <select id="studyph-year" class="w-full appearance-none bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface focus:ring-2 focus:ring-violet-600/30 transition-all cursor-pointer">
                                 <option disabled selected value="">Select year</option>
                                 <option>2024</option>
                                 <option>2023</option>
@@ -2341,25 +2281,25 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-kra">KRA</label>
                         <div class="relative">
-                            <input id="studyph-kra" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. Academic Excellence" type="text" />
+                            <input id="studyph-kra" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. Academic Excellence" type="text" />
                         </div>
                     </div>
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-project-title">Project Title</label>
-                    <input id="studyph-project-title" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Full name of the mobility project" type="text" />
+                    <input id="studyph-project-title" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Full name of the mobility project" type="text" />
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-field-area">Field/Area</label>
-                    <input id="studyph-field-area" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. Engineering, Social Sciences" type="text" />
+                    <input id="studyph-field-area" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. Engineering, Social Sciences" type="text" />
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1">UN SDG Covered</label>
                     <div class="flex flex-wrap gap-2" id="studyph-sdg-pills">
-                        <button type="button" class="studyph-sdg-pill px-3 py-1.5 rounded-full border border-primary/20 text-[10px] font-bold text-primary" data-value="SDG 4: Quality Education">SDG 4: Quality Education</button>
+                        <button type="button" class="studyph-sdg-pill px-3 py-1.5 rounded-full border border-violet-600/20 text-[10px] font-bold text-violet-600" data-value="SDG 4: Quality Education">SDG 4: Quality Education</button>
                         <button type="button" class="studyph-sdg-pill px-3 py-1.5 rounded-full border border-outline-variant/30 text-[10px] font-bold text-on-surface-variant" data-value="SDG 10: Reduced Inequalities">SDG 10: Reduced Inequalities</button>
                         <button type="button" class="studyph-sdg-pill px-3 py-1.5 rounded-full border border-outline-variant/30 text-[10px] font-bold text-on-surface-variant" data-value="SDG 17: Partnerships">SDG 17: Partnerships</button>
                     </div>
@@ -2368,36 +2308,36 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-description">Description</label>
-                    <textarea id="studyph-description" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" rows="3" placeholder="Provide a brief overview of the program objectives and impact..."></textarea>
+                    <textarea id="studyph-description" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" rows="3" placeholder="Provide a brief overview of the program objectives and impact..."></textarea>
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-amount">Amount (PHP)</label>
                     <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant text-sm">₱</span>
-                        <input id="studyph-amount" class="w-full bg-surface-container-low border-none rounded-lg pl-8 pr-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="0.00" type="number" min="0" />
+                        <input id="studyph-amount" class="w-full bg-surface-container-low border-none rounded-lg pl-8 pr-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="0.00" type="number" min="0" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-beneficiaries-qty">Beneficiaries (Qty)</label>
-                        <input id="studyph-beneficiaries-qty" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Qty" type="number" min="0" />
+                        <input id="studyph-beneficiaries-qty" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="Qty" type="number" min="0" />
                     </div>
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-beneficiaries-type">Beneficiaries Type</label>
-                        <input id="studyph-beneficiaries-type" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="student, faculty, community, IP..." type="text" />
+                        <input id="studyph-beneficiaries-type" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="student, faculty, community, IP..." type="text" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-kpi">KPI</label>
-                        <input id="studyph-kpi" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. Completion rate percentage" type="text" />
+                        <input id="studyph-kpi" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. Completion rate percentage" type="text" />
                     </div>
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant ml-1" for="studyph-kpi-value">Value (KPI Attainment)</label>
-                        <input id="studyph-kpi-value" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 transition-all" placeholder="e.g. 85%" type="text" />
+                        <input id="studyph-kpi-value" class="w-full bg-surface-container-low border-none rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-violet-600/30 transition-all" placeholder="e.g. 85%" type="text" />
                     </div>
                 </div>
             </form>
@@ -2406,17 +2346,17 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 <button type="button" id="studyph-cancel" class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors rounded-lg">
                     Cancel
                 </button>
-                <button type="submit" form="studyph-program-form" id="studyph-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-primary rounded-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <button type="submit" form="studyph-program-form" id="studyph-save" class="flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-on-primary bg-violet-600 rounded-lg shadow-lg shadow-violet-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
                     Save Entry
                 </button>
             </div>
-            <div class="h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+            <div class="h-1 bg-gradient-to-r from-violet-700 via-secondary to-tertiary"></div>
         </div>
     </div>
 
     <script>
     (function () {
-        var activeTabClasses = ['bg-primary', 'text-on-primary', 'shadow-md'];
+        var activeTabClasses = ['bg-violet-600', 'text-on-primary', 'shadow-md'];
         var inactiveTabClasses = ['bg-surface-container-high', 'text-on-surface-variant', 'hover:bg-surface-container'];
         var tabsPanelsSection = document.getElementById('mobility-tabs-panels-section');
 
@@ -2531,7 +2471,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             awardsAddActiveTab = tabName;
             document.querySelectorAll('.awards-add-tab-btn').forEach(function (btn) {
                 var on = btn.getAttribute('data-awards-add-tab') === tabName;
-                btn.classList.toggle('bg-primary', on);
+                btn.classList.toggle('bg-violet-600', on);
                 btn.classList.toggle('text-on-primary', on);
                 btn.classList.toggle('bg-surface-container', !on);
                 btn.classList.toggle('text-on-surface-variant', !on);
@@ -2628,7 +2568,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 emerald: 'bg-emerald-500',
                 pink: 'bg-pink-500'
             };
-            return map[token] || 'bg-primary';
+            return map[token] || 'bg-violet-600';
         }
 
         function closeAwardsDetailModal() {
@@ -2809,7 +2749,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     '<td class="px-4 py-4 text-center text-sm font-medium">' + normalizeCounterValue(row.y2021) + '</td>' +
                     '<td class="px-4 py-4 text-center text-sm font-medium">' + normalizeCounterValue(row.y2022) + '</td>' +
                     '<td class="px-4 py-4 text-center text-sm font-medium">' + normalizeCounterValue(row.y2023) + '</td>' +
-                    '<td class="px-4 py-4 text-center text-sm font-bold text-primary">' + normalizeCounterValue(row.y2024) + '</td>' +
+                    '<td class="px-4 py-4 text-center text-sm font-bold text-violet-600">' + normalizeCounterValue(row.y2024) + '</td>' +
                     '<td class="px-4 py-4 text-center text-sm font-medium">' + normalizeCounterValue(row.y2025_proj) + '</td>';
                 awardsTbody.appendChild(tr);
             });
@@ -2881,10 +2821,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
         // Restore active tab after refresh.
         try {
             var url = new URL(window.location.href);
-            var tabFromUrl = url.searchParams.get('mobilityTab');
+            var tabFromUrl = url.searchParams.get('mobilityTab') || url.searchParams.get('tab');
             var savedTab = tabFromUrl || localStorage.getItem('mobility_active_tab');
             if (savedTab) {
-                var savedBtn = document.querySelector('.mobility-tab[data-mobility-tab="' + savedTab + '"]');
+                var savedBtn = Array.prototype.find.call(document.querySelectorAll('.mobility-tab'), function (b) {
+                    return b.getAttribute('data-mobility-tab') === savedTab;
+                });
                 if (savedBtn) setTabActive(savedBtn);
                 else {
                     var fallbackBtn = document.querySelector('.mobility-tab[data-mobility-tab="memberships"]');
@@ -2896,6 +2838,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             }
         } catch (_) {}
         revealTabsPanelsSection();
+        // Bring the restored tab into view inside the horizontal tab strip.
+        (function () {
+            var scroller = document.getElementById('mobility-tab-scroller');
+            var activeTab = document.querySelector('.mobility-tab[aria-selected="true"]');
+            if (scroller && activeTab) scroller.scrollLeft += activeTab.getBoundingClientRect().left - scroller.getBoundingClientRect().left - 16;
+        })();
         loadMobilityCounters();
         loadAwardsRecords();
 
@@ -2920,12 +2868,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             var localBtn = document.getElementById('classification-local');
             if (!intlBtn || !localBtn) return;
             var isIntl = String(typeValue || '').trim().toLowerCase() === 'international';
-            intlBtn.classList.toggle('bg-primary', isIntl);
+            intlBtn.classList.toggle('bg-violet-600', isIntl);
             intlBtn.classList.toggle('text-on-primary', isIntl);
             intlBtn.classList.toggle('shadow-sm', isIntl);
             intlBtn.classList.toggle('text-on-surface-variant', !isIntl);
             intlBtn.classList.toggle('hover:bg-surface-container', !isIntl);
-            localBtn.classList.toggle('bg-primary', !isIntl);
+            localBtn.classList.toggle('bg-violet-600', !isIntl);
             localBtn.classList.toggle('text-on-primary', !isIntl);
             localBtn.classList.toggle('shadow-sm', !isIntl);
             localBtn.classList.toggle('text-on-surface-variant', isIntl);
@@ -3570,8 +3518,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             if (pillsWrap) {
                 Array.prototype.slice.call(pillsWrap.querySelectorAll('.studyph-sdg-pill')).forEach(function (pill, idx) {
                     var active = idx === 0;
-                    pill.classList.toggle('border-primary/20', active);
-                    pill.classList.toggle('text-primary', active);
+                    pill.classList.toggle('border-violet-600/20', active);
+                    pill.classList.toggle('text-violet-600', active);
                     pill.classList.toggle('border-outline-variant/30', !active);
                     pill.classList.toggle('text-on-surface-variant', !active);
                 });
@@ -3633,11 +3581,11 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             var outboundBtn = document.getElementById('student-scope-outbound');
             if (!inboundBtn || !outboundBtn) return;
 
-            inboundBtn.classList.toggle('bg-primary', isInbound);
+            inboundBtn.classList.toggle('bg-violet-600', isInbound);
             inboundBtn.classList.toggle('text-on-primary', isInbound);
             inboundBtn.classList.toggle('shadow-sm', isInbound);
             inboundBtn.classList.toggle('text-on-surface-variant', !isInbound);
-            outboundBtn.classList.toggle('bg-primary', !isInbound);
+            outboundBtn.classList.toggle('bg-violet-600', !isInbound);
             outboundBtn.classList.toggle('text-on-primary', !isInbound);
             outboundBtn.classList.toggle('shadow-sm', !isInbound);
             outboundBtn.classList.toggle('text-on-surface-variant', isInbound);
@@ -3649,9 +3597,9 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             if (!shortBtn || !longBtn) return;
 
             var isShort = duration === 'short';
-            shortBtn.classList.toggle('bg-primary', isShort);
+            shortBtn.classList.toggle('bg-violet-600', isShort);
             shortBtn.classList.toggle('text-on-primary', isShort);
-            longBtn.classList.toggle('bg-primary', !isShort);
+            longBtn.classList.toggle('bg-violet-600', !isShort);
             longBtn.classList.toggle('text-on-primary', !isShort);
 
             // Label color (we hardcoded text-on-surface in markup)
@@ -3685,14 +3633,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             var outboundBtn = document.getElementById('scholarship-scope-outbound');
             if (!inboundBtn || !outboundBtn) return;
 
-            inboundBtn.classList.toggle('bg-primary', isInbound);
+            inboundBtn.classList.toggle('bg-violet-600', isInbound);
             inboundBtn.classList.toggle('text-on-primary', isInbound);
             inboundBtn.classList.toggle('shadow-sm', isInbound);
             inboundBtn.classList.toggle('bg-surface-container-high', !isInbound);
             inboundBtn.classList.toggle('text-on-surface-variant', !isInbound);
             inboundBtn.classList.toggle('hover:bg-surface-container', !isInbound);
 
-            outboundBtn.classList.toggle('bg-primary', !isInbound);
+            outboundBtn.classList.toggle('bg-violet-600', !isInbound);
             outboundBtn.classList.toggle('text-on-primary', !isInbound);
             outboundBtn.classList.toggle('shadow-sm', !isInbound);
             outboundBtn.classList.toggle('bg-surface-container-high', isInbound);
@@ -3715,8 +3663,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!btn) return;
                 var on = id === modality;
                 btn.classList.toggle('bg-surface-container-high', on);
-                btn.classList.toggle('text-primary', on);
-                btn.classList.toggle('border-primary/20', on);
+                btn.classList.toggle('text-violet-600', on);
+                btn.classList.toggle('border-violet-600/20', on);
                 btn.classList.toggle('bg-surface-container-low', !on);
                 btn.classList.toggle('text-on-surface-variant', !on);
                 btn.classList.toggle('border-transparent', !on);
@@ -3730,14 +3678,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             var outboundBtn = document.getElementById('staff-scope-outbound');
             if (!inboundBtn || !outboundBtn) return;
 
-            inboundBtn.classList.toggle('bg-primary', isInbound);
+            inboundBtn.classList.toggle('bg-violet-600', isInbound);
             inboundBtn.classList.toggle('text-on-primary', isInbound);
             inboundBtn.classList.toggle('shadow-sm', isInbound);
             inboundBtn.classList.toggle('bg-surface-container-high', !isInbound);
             inboundBtn.classList.toggle('text-on-surface-variant', !isInbound);
             inboundBtn.classList.toggle('hover:bg-surface-container', !isInbound);
 
-            outboundBtn.classList.toggle('bg-primary', !isInbound);
+            outboundBtn.classList.toggle('bg-violet-600', !isInbound);
             outboundBtn.classList.toggle('text-on-primary', !isInbound);
             outboundBtn.classList.toggle('shadow-sm', !isInbound);
             outboundBtn.classList.toggle('bg-surface-container-high', isInbound);
@@ -3759,8 +3707,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!btn) return;
                 var on = key === modality;
                 btn.classList.toggle('bg-surface-container-high', on);
-                btn.classList.toggle('text-primary', on);
-                btn.classList.toggle('border-primary/20', on);
+                btn.classList.toggle('text-violet-600', on);
+                btn.classList.toggle('border-violet-600/20', on);
                 btn.classList.toggle('bg-surface-container-low', !on);
                 btn.classList.toggle('text-on-surface-variant', !on);
                 btn.classList.toggle('border-transparent', !on);
@@ -3781,7 +3729,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 var on = key === modality;
                 btn.classList.toggle('bg-white', on);
                 btn.classList.toggle('shadow-sm', on);
-                btn.classList.toggle('text-primary', on);
+                btn.classList.toggle('text-violet-600', on);
                 btn.classList.toggle('font-bold', on);
                 btn.classList.toggle('text-on-surface-variant', !on);
                 btn.classList.toggle('font-medium', !on);
@@ -3798,14 +3746,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
             under.classList.toggle('bg-white', isUnder);
             under.classList.toggle('shadow-sm', isUnder);
-            under.classList.toggle('text-primary', isUnder);
+            under.classList.toggle('text-violet-600', isUnder);
             under.classList.toggle('font-bold', isUnder);
             under.classList.toggle('text-on-surface-variant', !isUnder);
             under.classList.toggle('font-medium', !isUnder);
 
             grad.classList.toggle('bg-white', !isUnder);
             grad.classList.toggle('shadow-sm', !isUnder);
-            grad.classList.toggle('text-primary', !isUnder);
+            grad.classList.toggle('text-violet-600', !isUnder);
             grad.classList.toggle('font-bold', !isUnder);
             grad.classList.toggle('text-on-surface-variant', isUnder);
             grad.classList.toggle('font-medium', isUnder);
@@ -3822,14 +3770,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
             inboundBtn.classList.toggle('bg-white', isInbound);
             inboundBtn.classList.toggle('shadow-sm', isInbound);
-            inboundBtn.classList.toggle('text-primary', isInbound);
+            inboundBtn.classList.toggle('text-violet-600', isInbound);
             inboundBtn.classList.toggle('font-bold', isInbound);
             inboundBtn.classList.toggle('text-on-surface-variant', !isInbound);
             inboundBtn.classList.toggle('font-medium', !isInbound);
 
             outboundBtn.classList.toggle('bg-white', !isInbound);
             outboundBtn.classList.toggle('shadow-sm', !isInbound);
-            outboundBtn.classList.toggle('text-primary', !isInbound);
+            outboundBtn.classList.toggle('text-violet-600', !isInbound);
             outboundBtn.classList.toggle('font-bold', !isInbound);
             outboundBtn.classList.toggle('text-on-surface-variant', isInbound);
             outboundBtn.classList.toggle('font-medium', isInbound);
@@ -3846,14 +3794,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
             under.classList.toggle('bg-white', isUnder);
             under.classList.toggle('shadow-sm', isUnder);
-            under.classList.toggle('text-primary', isUnder);
+            under.classList.toggle('text-violet-600', isUnder);
             under.classList.toggle('font-bold', isUnder);
             under.classList.toggle('text-on-surface-variant', !isUnder);
             under.classList.toggle('font-medium', !isUnder);
 
             grad.classList.toggle('bg-white', !isUnder);
             grad.classList.toggle('shadow-sm', !isUnder);
-            grad.classList.toggle('text-primary', !isUnder);
+            grad.classList.toggle('text-violet-600', !isUnder);
             grad.classList.toggle('font-bold', !isUnder);
             grad.classList.toggle('text-on-surface-variant', isUnder);
             grad.classList.toggle('font-medium', isUnder);
@@ -3868,7 +3816,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 var btn = document.getElementById('research-cat-' + id);
                 if (!btn) return;
                 var on = id === category;
-                btn.classList.toggle('bg-primary', on);
+                btn.classList.toggle('bg-violet-600', on);
                 btn.classList.toggle('text-on-primary', on);
                 btn.classList.toggle('shadow-sm', on);
                 btn.classList.toggle('text-on-surface-variant', !on);
@@ -3932,7 +3880,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!deleteBtn) return;
                 var detailId = Number(deleteBtn.getAttribute('data-detail-id') || '0');
                 if (!detailId) return;
-                if (!window.confirm('Delete this award record?')) return;
+                if (!await showConfirm('Delete this award record?', 'Delete record', 'Delete', 'Cancel')) return;
 
                 var form = new FormData();
                 form.append('detail_id', String(detailId));
@@ -4033,7 +3981,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 var status = customStatus || selectedStatus;
 
                 // Classification buttons toggle the styling; use that as the source of truth.
-                var type = (intlBtn && intlBtn.classList && intlBtn.classList.contains('bg-primary')) ? 'International' : 'Local';
+                var type = (intlBtn && intlBtn.classList && intlBtn.classList.contains('bg-violet-600')) ? 'International' : 'Local';
 
                 var toastMembership = function (message, isError) {
                     var el = document.createElement('div');
@@ -4465,7 +4413,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     var rowId = activeLinkageRow.getAttribute('data-linkage-id');
                     if (!rowId) return;
                     var institution = activeLinkageRow.getAttribute('data-linkage-institution') || 'this record';
-                    var ok = window.confirm('Delete linkage record for "' + institution + '"?');
+                    var ok = await showConfirm('Delete linkage record for "' + institution + '"?', 'Delete record', 'Delete', 'Cancel');
                     if (!ok) return;
                     try {
                         var resp = await fetch('api/mou-moa.php?id=' + encodeURIComponent(rowId), { method: 'DELETE', credentials: 'same-origin' });
@@ -4475,7 +4423,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         }
                         await loadLinkages();
                     } catch (_) {
-                        window.alert('Failed to delete linkage from the server.');
+                        showToast('Failed to delete linkage from the server.', 'error');
                     }
                     closeLinkagesMenu();
                 });
@@ -4759,7 +4707,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     var recordId = activeStudentMobilityRow.getAttribute('data-student-mobility-id');
                     if (!recordId) return;
                     var programText = activeStudentMobilityRow.getAttribute('data-student-mobility-program') || 'this record';
-                    var ok = window.confirm('Delete student mobility record for "' + programText + '"?');
+                    var ok = await showConfirm('Delete student mobility record for "' + programText + '"?', 'Delete record', 'Delete', 'Cancel');
                     if (!ok) return;
                     try {
                         var resp = await fetch('api/student-mobility.php?id=' + encodeURIComponent(recordId), { method: 'DELETE', credentials: 'same-origin' });
@@ -4769,7 +4717,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         }
                         await loadStudentMobility();
                     } catch (_) {
-                        window.alert('Failed to delete student mobility record from the server.');
+                        showToast('Failed to delete student mobility record from the server.', 'error');
                     }
                     closeStudentMobilityMenu();
                 });
@@ -5040,7 +4988,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     var recordId = activeScholarshipRow.getAttribute('data-scholarship-id');
                     if (!recordId) return;
                     var programText = activeScholarshipRow.getAttribute('data-scholarship-program-type') || 'this record';
-                    var ok = window.confirm('Delete scholarship record for "' + programText + '"?');
+                    var ok = await showConfirm('Delete scholarship record for "' + programText + '"?', 'Delete record', 'Delete', 'Cancel');
                     if (!ok) return;
                     try {
                         var resp = await fetch('api/international-scholarships.php?id=' + encodeURIComponent(recordId), { method: 'DELETE', credentials: 'same-origin' });
@@ -5048,7 +4996,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         if (!resp.ok || !result || !result.success) throw new Error();
                         await loadScholarships();
                     } catch (_) {
-                        window.alert('Failed to delete scholarship record from the server.');
+                        showToast('Failed to delete scholarship record from the server.', 'error');
                     }
                     closeScholarshipMenu();
                 });
@@ -5290,7 +5238,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     var recordId = activeStaffRow.getAttribute('data-staff-id');
                     if (!recordId) return;
                     var label = activeStaffRow.getAttribute('data-staff-program-type') || 'this record';
-                    var ok = window.confirm('Delete staff mobility record for "' + label + '"?');
+                    var ok = await showConfirm('Delete staff mobility record for "' + label + '"?', 'Delete record', 'Delete', 'Cancel');
                     if (!ok) return;
                     try {
                         var resp = await fetch('api/staff-mobility.php?id=' + encodeURIComponent(recordId), { method: 'DELETE', credentials: 'same-origin' });
@@ -5298,7 +5246,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         if (!resp.ok || !result || !result.success) throw new Error();
                         await loadStaffMobility();
                     } catch (_) {
-                        window.alert('Failed to delete staff mobility record from the server.');
+                        showToast('Failed to delete staff mobility record from the server.', 'error');
                     }
                     closeStaffMenu();
                 });
@@ -5589,7 +5537,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 var recordId = delBtn.getAttribute('data-id') || '';
                 if (!recordId) return;
                 var label = delBtn.getAttribute('data-country') || 'this record';
-                var ok = window.confirm('Delete full-time foreign student record for "' + label + '"?');
+                var ok = await showConfirm('Delete full-time foreign student record for "' + label + '"?', 'Delete record', 'Delete', 'Cancel');
                 if (!ok) return;
                 try {
                     var resp = await fetch('api/full-time-foreign-students.php?id=' + encodeURIComponent(recordId), { method: 'DELETE', credentials: 'same-origin' });
@@ -5598,7 +5546,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     await loadFullTimeStudents();
                     if (fullTimeStudentsDetailLevel) renderFullTimeStudentsDetailRows();
                 } catch (_) {
-                    window.alert('Failed to delete full-time foreign student record from the server.');
+                    showToast('Failed to delete full-time foreign student record from the server.', 'error');
                 }
             });
         }
@@ -5891,7 +5839,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 var recordId = delBtn.getAttribute('data-id') || '';
                 if (!recordId) return;
                 var label = delBtn.getAttribute('data-name') || 'this record';
-                var ok = window.confirm('Delete full-time foreign faculty record for "' + label + '"?');
+                var ok = await showConfirm('Delete full-time foreign faculty record for "' + label + '"?', 'Delete record', 'Delete', 'Cancel');
                 if (!ok) return;
                 try {
                     var resp = await fetch('api/full-time-foreign-faculty.php?id=' + encodeURIComponent(recordId), { method: 'DELETE', credentials: 'same-origin' });
@@ -5900,7 +5848,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     await loadFullTimeFaculty();
                     if (fullTimeFacultyDetailLevel) renderFullTimeFacultyDetailRows();
                 } catch (_) {
-                    window.alert('Failed to delete full-time foreign faculty record from the server.');
+                    showToast('Failed to delete full-time foreign faculty record from the server.', 'error');
                 }
             });
         }
@@ -6153,7 +6101,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     var recordId = activeResearchRow.getAttribute('data-research-id');
                     if (!recordId) return;
                     var label = activeResearchRow.getAttribute('data-research-title') || 'this record';
-                    var ok = window.confirm('Delete research record "' + label + '"?');
+                    var ok = await showConfirm('Delete research record "' + label + '"?', 'Delete record', 'Delete', 'Cancel');
                     if (!ok) return;
                     try {
                         var resp = await fetch('api/internationalization-research.php?id=' + encodeURIComponent(recordId), { method: 'DELETE', credentials: 'same-origin' });
@@ -6161,7 +6109,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         if (!resp.ok || !result || !result.success) throw new Error();
                         await loadResearchRecords();
                     } catch (_) {
-                        window.alert('Failed to delete research record from the server.');
+                        showToast('Failed to delete research record from the server.', 'error');
                     }
                     closeResearchMenu();
                 });
@@ -6418,8 +6366,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     var natInput = document.getElementById('tn-nationality-input');
                     list.forEach(function (nat) {
                         var chip = document.createElement('span');
-                        chip.className = 'bg-primary/10 text-primary text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip';
-                        chip.innerHTML = '<span>' + escapeHtml(nat) + '</span><button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-primary/10" aria-label="Remove nationality"><span class="material-symbols-outlined text-xs">close</span></button>';
+                        chip.className = 'bg-violet-600/10 text-violet-600 text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip';
+                        chip.innerHTML = '<span>' + escapeHtml(nat) + '</span><button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-violet-600/10" aria-label="Remove nationality"><span class="material-symbols-outlined text-xs">close</span></button>';
                         natWrap.insertBefore(chip, natInput || null);
                     });
                 }
@@ -6436,14 +6384,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!activeTnRow) return;
                 var id = activeTnRow.getAttribute('data-tn-id');
                 if (!id) return;
-                if (!window.confirm('Delete this transnational education record?')) return;
+                if (!await showConfirm('Delete this transnational education record?', 'Delete record', 'Delete', 'Cancel')) return;
                 try {
                     var resp = await fetch('api/transnational-education-program.php?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' });
                     var result = await resp.json();
                     if (!resp.ok || !result || !result.success) throw new Error();
                     await loadTnRecords();
                 } catch (_) {
-                    window.alert('Failed to delete transnational education record.');
+                    showToast('Failed to delete transnational education record.', 'error');
                 }
                 closeTnMenu();
             });
@@ -6507,14 +6455,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!activeCoilRow) return;
                 var id = activeCoilRow.getAttribute('data-coil-id');
                 if (!id) return;
-                if (!window.confirm('Delete this COIL record?')) return;
+                if (!await showConfirm('Delete this COIL record?', 'Delete record', 'Delete', 'Cancel')) return;
                 try {
                     var resp = await fetch('api/coil-classes.php?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' });
                     var result = await resp.json();
                     if (!resp.ok || !result || !result.success) throw new Error();
                     await loadCoilRecords();
                 } catch (_) {
-                    window.alert('Failed to delete COIL record.');
+                    showToast('Failed to delete COIL record.', 'error');
                 }
                 closeCoilMenu();
             });
@@ -6532,14 +6480,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
         if (tnForm) {
             tnForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                saveTnToDatabase().then(function () { closeTransnationalEducationProgramModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveTnToDatabase().then(function () { closeTransnationalEducationProgramModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
         var tnSaveBtn = document.getElementById('tn-program-save');
         if (tnSaveBtn) {
             tnSaveBtn.addEventListener('click', function (e) {
                 e.preventDefault();
-                saveTnToDatabase().then(function () { closeTransnationalEducationProgramModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveTnToDatabase().then(function () { closeTransnationalEducationProgramModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
 
@@ -6698,14 +6646,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!activeCeaRow) return;
                 var id = activeCeaRow.getAttribute('data-cea-id');
                 if (!id) return;
-                if (!window.confirm('Delete this collaborative event/activity record?')) return;
+                if (!await showConfirm('Delete this collaborative event/activity record?', 'Delete record', 'Delete', 'Cancel')) return;
                 try {
                     var resp = await fetch('api/collaborative-events-activities.php?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' });
                     var result = await resp.json();
                     if (!resp.ok || !result || !result.success) throw new Error();
                     await loadCollaborativeEvents();
                 } catch (_) {
-                    window.alert('Failed to delete collaborative event record.');
+                    showToast('Failed to delete collaborative event record.', 'error');
                 }
                 closeCeaMenu();
             });
@@ -6723,14 +6671,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
         if (collabForm) {
             collabForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                saveCollaborativeEventToDatabase().then(function () { closeCollaborativeEventsActivitiesModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveCollaborativeEventToDatabase().then(function () { closeCollaborativeEventsActivitiesModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
         var ceaSaveBtn = document.getElementById('cea-save');
         if (ceaSaveBtn) {
             ceaSaveBtn.addEventListener('click', function (e) {
                 e.preventDefault();
-                saveCollaborativeEventToDatabase().then(function () { closeCollaborativeEventsActivitiesModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveCollaborativeEventToDatabase().then(function () { closeCollaborativeEventsActivitiesModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
 
@@ -6910,14 +6858,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!activeInhouseRow) return;
                 var id = activeInhouseRow.getAttribute('data-inhouse-id');
                 if (!id) return;
-                if (!window.confirm('Delete this in-house ASEAN event record?')) return;
+                if (!await showConfirm('Delete this in-house ASEAN event record?', 'Delete record', 'Delete', 'Cancel')) return;
                 try {
                     var resp = await fetch('api/in-house-asean-events.php?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' });
                     var result = await resp.json();
                     if (!resp.ok || !result || !result.success) throw new Error();
                     await loadInhouseEvents();
                 } catch (_) {
-                    window.alert('Failed to delete in-house event record.');
+                    showToast('Failed to delete in-house event record.', 'error');
                 }
                 closeInhouseMenu();
             });
@@ -6935,14 +6883,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
         if (inhouseForm) {
             inhouseForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                saveInhouseEventToDatabase().then(function () { closeInHouseAseanModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveInhouseEventToDatabase().then(function () { closeInHouseAseanModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
         var inhouseSaveBtn = document.getElementById('inhouse-save');
         if (inhouseSaveBtn) {
             inhouseSaveBtn.addEventListener('click', function (e) {
                 e.preventDefault();
-                saveInhouseEventToDatabase().then(function () { closeInHouseAseanModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveInhouseEventToDatabase().then(function () { closeInHouseAseanModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
 
@@ -6970,8 +6918,8 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             Array.prototype.slice.call(wrap.querySelectorAll('.isc-partner-chip')).forEach(function (chip) { chip.remove(); });
             String(csv || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x; }).forEach(function (value) {
                 var chip = document.createElement('span');
-                chip.className = 'bg-primary/10 text-primary text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 isc-partner-chip';
-                chip.innerHTML = '<span class="isc-partner-name">' + escapeHtml(value) + '</span><button type="button" class="isc-partner-remove p-0.5 rounded hover:bg-primary/10" aria-label="Remove partner"><span class="material-symbols-outlined text-xs">close</span></button>';
+                chip.className = 'bg-violet-600/10 text-violet-600 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 isc-partner-chip';
+                chip.innerHTML = '<span class="isc-partner-name">' + escapeHtml(value) + '</span><button type="button" class="isc-partner-remove p-0.5 rounded hover:bg-violet-600/10" aria-label="Remove partner"><span class="material-symbols-outlined text-xs">close</span></button>';
                 wrap.appendChild(chip);
             });
         }
@@ -7105,14 +7053,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!activeIscRow) return;
                 var id = activeIscRow.getAttribute('data-isc-id');
                 if (!id) return;
-                if (!window.confirm('Delete this international/sustainability center record?')) return;
+                if (!await showConfirm('Delete this international/sustainability center record?', 'Delete record', 'Delete', 'Cancel')) return;
                 try {
                     var resp = await fetch('api/international-sustainability-centers.php?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' });
                     var result = await resp.json();
                     if (!resp.ok || !result || !result.success) throw new Error();
                     await loadIscRecords();
                 } catch (_) {
-                    window.alert('Failed to delete center record.');
+                    showToast('Failed to delete center record.', 'error');
                 }
                 closeIscMenu();
             });
@@ -7130,14 +7078,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
         if (centersForm) {
             centersForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                saveIscToDatabase().then(function () { closeInternationalSustainabilityCentersModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveIscToDatabase().then(function () { closeInternationalSustainabilityCentersModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
         var iscSaveBtn = document.getElementById('isc-save');
         if (iscSaveBtn) {
             iscSaveBtn.addEventListener('click', function (e) {
                 e.preventDefault();
-                saveIscToDatabase().then(function () { closeInternationalSustainabilityCentersModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveIscToDatabase().then(function () { closeInternationalSustainabilityCentersModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
 
@@ -7313,14 +7261,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 if (!activeStudyphRow) return;
                 var id = activeStudyphRow.getAttribute('data-studyph-id');
                 if (!id) return;
-                if (!window.confirm('Delete this StudyPH record?')) return;
+                if (!await showConfirm('Delete this StudyPH record?', 'Delete record', 'Delete', 'Cancel')) return;
                 try {
                     var resp = await fetch('api/studyph-program.php?id=' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' });
                     var result = await resp.json();
                     if (!resp.ok || !result || !result.success) throw new Error();
                     await loadStudyphRecords();
                 } catch (_) {
-                    window.alert('Failed to delete StudyPH record.');
+                    showToast('Failed to delete StudyPH record.', 'error');
                 }
                 closeStudyphMenu();
             });
@@ -7332,14 +7280,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
         if (studyphForm) {
             studyphForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                saveStudyphToDatabase().then(function () { closeStudyPHProgramModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveStudyphToDatabase().then(function () { closeStudyPHProgramModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
         var studyphSaveBtn = document.getElementById('studyph-save');
         if (studyphSaveBtn) {
             studyphSaveBtn.addEventListener('click', function (e) {
                 e.preventDefault();
-                saveStudyphToDatabase().then(function () { closeStudyPHProgramModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveStudyphToDatabase().then(function () { closeStudyPHProgramModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
 
@@ -7353,14 +7301,14 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
         if (coilForm) {
             coilForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                saveCoilToDatabase().then(function () { closeCoilModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveCoilToDatabase().then(function () { closeCoilModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
         var coilSaveBtn = document.getElementById('coil-entry-save');
         if (coilSaveBtn) {
             coilSaveBtn.addEventListener('click', function (e) {
                 e.preventDefault();
-                saveCoilToDatabase().then(function () { closeCoilModal(); }).catch(function (err) { window.alert(err.message || 'Failed to save record.'); });
+                saveCoilToDatabase().then(function () { closeCoilModal(); }).catch(function (err) { showToast(err.message || 'Failed to save record.', 'error'); });
             });
         }
 
@@ -7369,7 +7317,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 var t = btn.getAttribute('data-lp-tab');
                 document.querySelectorAll('.lp-tab-btn').forEach(function (b) {
                     var isActive = b === btn;
-                    b.classList.toggle('bg-primary', isActive);
+                    b.classList.toggle('bg-violet-600', isActive);
                     b.classList.toggle('text-on-primary', isActive);
                     b.classList.toggle('shadow-sm', isActive);
                     b.classList.toggle('bg-surface-container-high', !isActive);
@@ -7482,10 +7430,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 }
 
                 var chip = document.createElement('span');
-                chip.className = 'bg-primary/10 text-primary text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip';
-                chip.innerHTML = '<span>' + value + '</span>' +
-                    '<button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-primary/10" aria-label="Remove nationality">' +
-                    '<span class="material-symbols-outlined text-[12px] text-primary">close</span>' +
+                chip.className = 'bg-violet-600/10 text-violet-600 text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 tn-nationality-chip';
+                chip.innerHTML = '<span>' + escapeHtml(value) + '</span>' +
+                    '<button type="button" class="tn-chip-remove p-0.5 rounded hover:bg-violet-600/10" aria-label="Remove nationality">' +
+                    '<span class="material-symbols-outlined text-[12px] text-violet-600">close</span>' +
                     '</button>';
 
                 tnNationContainer.insertBefore(chip, tnNationInput);
@@ -7522,7 +7470,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                 var chip = document.createElement('span');
                 chip.className = 'bg-surface-container text-[11px] font-bold text-on-surface px-3 py-1 rounded-full flex items-center gap-2 cea-partner-chip';
-                chip.innerHTML = '<span class="cea-partner-name">' + value + '</span>' +
+                chip.innerHTML = '<span class="cea-partner-name">' + escapeHtml(value) + '</span>' +
                     '<button type="button" class="cea-partner-remove p-0.5 rounded hover:bg-surface-container-high" aria-label="Remove partner">' +
                     '<span class="material-symbols-outlined text-[14px] text-on-surface">close</span>' +
                     '</button>';
@@ -7585,7 +7533,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                 var chip = document.createElement('span');
                 chip.className = 'bg-primary-container text-on-primary-container text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-2 inhouse-partner-chip';
-                chip.innerHTML = '<span class="inhouse-partner-name">' + value + '</span>' +
+                chip.innerHTML = '<span class="inhouse-partner-name">' + escapeHtml(value) + '</span>' +
                     '<button type="button" class="inhouse-partner-remove p-0.5 rounded hover:opacity-90" aria-label="Remove partner">' +
                     '<span class="material-symbols-outlined text-[14px] text-on-primary-container">close</span>' +
                     '</button>';
@@ -7627,7 +7575,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                 var chip = document.createElement('span');
                 chip.className = 'bg-secondary-container text-on-secondary-container text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-2 inhouse-country-chip';
-                chip.innerHTML = '<span class="inhouse-country-name">' + value + '</span>' +
+                chip.innerHTML = '<span class="inhouse-country-name">' + escapeHtml(value) + '</span>' +
                     '<button type="button" class="inhouse-country-remove p-0.5 rounded hover:opacity-90" aria-label="Remove country">' +
                     '<span class="material-symbols-outlined text-[14px] text-on-secondary-container">close</span>' +
                     '</button>';
@@ -7682,10 +7630,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 }
 
                 var chip = document.createElement('span');
-                chip.className = 'bg-primary/10 text-primary text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 isc-partner-chip';
-                chip.innerHTML = '<span class="isc-partner-name">' + value + '</span>' +
-                    '<button type="button" class="isc-partner-remove p-0.5 rounded hover:bg-primary/10" aria-label="Remove partner">' +
-                    '<span class="material-symbols-outlined text-[12px] text-primary">close</span>' +
+                chip.className = 'bg-violet-600/10 text-violet-600 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 isc-partner-chip';
+                chip.innerHTML = '<span class="isc-partner-name">' + escapeHtml(value) + '</span>' +
+                    '<button type="button" class="isc-partner-remove p-0.5 rounded hover:bg-violet-600/10" aria-label="Remove partner">' +
+                    '<span class="material-symbols-outlined text-[12px] text-violet-600">close</span>' +
                     '</button>';
 
                 iscPartnersContainer.appendChild(chip);
@@ -7727,7 +7675,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
                 var chip = document.createElement('span');
                 chip.className = 'bg-secondary-container text-on-secondary-fixed-variant text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 isc-country-chip';
-                chip.innerHTML = '<span class="isc-country-name">' + value + '</span>' +
+                chip.innerHTML = '<span class="isc-country-name">' + escapeHtml(value) + '</span>' +
                     '<button type="button" class="isc-country-remove p-0.5 rounded hover:opacity-90" aria-label="Remove country">' +
                     '<span class="material-symbols-outlined text-[12px] text-on-surface">close</span>' +
                     '</button>';
@@ -7760,7 +7708,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
 
             var syncHiddenValue = function () {
                 var selected = Array.prototype.slice.call(pills).filter(function (b) {
-                    return b.classList.contains('bg-primary');
+                    return b.classList.contains('bg-violet-600');
                 }).map(function (b) {
                     return b.getAttribute('data-value');
                 }).filter(Boolean);
@@ -7768,9 +7716,9 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
             };
 
             var setPillSelected = function (btn, selected) {
-                btn.classList.toggle('bg-primary', selected);
+                btn.classList.toggle('bg-violet-600', selected);
                 btn.classList.toggle('text-on-primary', selected);
-                btn.classList.toggle('border-primary/20', selected);
+                btn.classList.toggle('border-violet-600/20', selected);
 
                 // Default/unselected look
                 btn.classList.toggle('bg-transparent', !selected);
@@ -7778,13 +7726,13 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 btn.classList.toggle('border-outline-variant/30', !selected);
 
                 // Remove conflicting classes
-                btn.classList.remove('text-primary');
+                btn.classList.remove('text-violet-600');
             };
 
             pills.forEach(function (btn) {
                 setPillSelected(btn, false);
                 btn.addEventListener('click', function () {
-                    var isSelected = btn.classList.contains('bg-primary');
+                    var isSelected = btn.classList.contains('bg-violet-600');
                     setPillSelected(btn, !isSelected);
                     syncHiddenValue();
                 });
@@ -7892,12 +7840,12 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 var loc = document.getElementById('classification-local');
                 if (!intl || !loc) return;
                 var isIntl = pill.getAttribute('data-value') === 'international';
-                intl.classList.toggle('bg-primary', isIntl);
+                intl.classList.toggle('bg-violet-600', isIntl);
                 intl.classList.toggle('text-on-primary', isIntl);
                 intl.classList.toggle('shadow-sm', isIntl);
                 intl.classList.toggle('text-on-surface-variant', !isIntl);
                 intl.classList.toggle('hover:bg-surface-container', !isIntl);
-                loc.classList.toggle('bg-primary', !isIntl);
+                loc.classList.toggle('bg-violet-600', !isIntl);
                 loc.classList.toggle('text-on-primary', !isIntl);
                 loc.classList.toggle('shadow-sm', !isIntl);
                 loc.classList.toggle('text-on-surface-variant', isIntl);
@@ -8034,9 +7982,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                     if (!activeMembershipRow) return;
                     var orgCell = activeMembershipRow.querySelector('td[data-col="org"]') || activeMembershipRow.querySelector('td:nth-child(2)');
                     var orgText = (orgCell && orgCell.textContent) ? orgCell.textContent.trim() : 'this record';
-                    var ok = window.confirm('Delete membership record for "' + orgText + '"?');
+                    var targetRow = activeMembershipRow;
+                    var membershipId = targetRow.getAttribute('data-membership-id');
+                    var ok = await showConfirm('Delete membership record for "' + orgText + '"?', 'Delete record', 'Delete', 'Cancel');
                     if (!ok) return;
-                    var membershipId = activeMembershipRow.getAttribute('data-membership-id');
                     try {
                         if (membershipId) {
                             var resp = await fetch('api/mobility-memberships.php?id=' + encodeURIComponent(membershipId), { method: 'DELETE', credentials: 'same-origin' });
@@ -8049,10 +7998,10 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                             }
                         } else {
                             // Fallback: if we can't find an ID, remove the row locally.
-                            activeMembershipRow.remove();
+                            targetRow.remove();
                         }
                     } catch (_) {
-                        window.alert('Failed to delete membership from the server.');
+                        showToast('Failed to delete membership from the server.', 'error');
                     }
                     closeMenu();
                 });
@@ -8125,13 +8074,13 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 tr.innerHTML =
                     '<td class="py-4 w-12 px-0 align-middle">' +
                         '<div class="flex items-center justify-center">' +
-                            '<input type="checkbox" class="membership-row-checkbox block m-0 p-0 w-4 h-4 rounded border-outline-variant/20 text-primary focus:ring-primary/30" aria-label="Select membership row" />' +
+                            '<input type="checkbox" class="membership-row-checkbox block m-0 p-0 w-4 h-4 rounded border-outline-variant/20 text-violet-600 focus:ring-violet-600/30" aria-label="Select membership row" />' +
                         '</div>' +
                     '</td>' +
-                    '<td class="py-4 text-on-surface font-medium text-xs" data-col="org">' + (r.org_name || '') + '</td>' +
-                    '<td class="py-4 text-on-surface-variant text-xs font-medium" data-col="type">' + (r.membership_type || '') + '</td>' +
-                    '<td class="py-4" data-col="status"><span class="px-3 py-0.5 text-xs font-bold rounded-full leading-none ' + statusPillClass + '">' + statusLabel + '</span></td>' +
-                    '<td class="py-4 text-on-surface-variant text-xs font-medium" data-col="validity">' + validity + '</td>' +
+                    '<td class="py-4 text-on-surface font-medium text-xs" data-col="org">' + escapeHtml(r.org_name || '') + '</td>' +
+                    '<td class="py-4 text-on-surface-variant text-xs font-medium" data-col="type">' + escapeHtml(r.membership_type || '') + '</td>' +
+                    '<td class="py-4" data-col="status"><span class="px-3 py-0.5 text-xs font-bold rounded-full leading-none ' + statusPillClass + '">' + escapeHtml(statusLabel) + '</span></td>' +
+                    '<td class="py-4 text-on-surface-variant text-xs font-medium" data-col="validity">' + escapeHtml(validity) + '</td>' +
                     '<td class="py-4 text-right">' +
                         '<div class="flex items-center justify-end gap-1">' +
                             '<button type="button" class="membership-row-move-up-btn material-symbols-outlined text-on-surface-variant/40 hover:text-on-surface transition-colors" aria-label="Move row up">keyboard_arrow_up</button>' +
@@ -8294,7 +8243,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                 });
 
                 if (ids.length > 0) {
-                    var ok = window.confirm('Delete ' + ids.length + ' membership record(s)?');
+                    var ok = await showConfirm('Delete ' + ids.length + ' membership record(s)?', 'Delete records', 'Delete', 'Cancel');
                     if (!ok) return;
 
                     try {
@@ -8307,7 +8256,7 @@ $displayName = htmlspecialchars(!empty($user['full_name']) ? $user['full_name'] 
                         }
                         if (typeof loadMemberships === 'function') await loadMemberships();
                     } catch (_) {
-                        window.alert('Failed to delete membership records from the server.');
+                        showToast('Failed to delete membership records from the server.', 'error');
                     }
                 } else {
                     // Fallback: DOM-only removal (shouldn't happen once rows come from backend).

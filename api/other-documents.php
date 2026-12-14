@@ -105,7 +105,7 @@ function handleFileUpload($file) {
     }
 
     // Generate unique filename
-    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+    $extension = lilac_upload_extension((string) $file['name'], ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'txt', 'mp3', 'wav', 'ogg', 'webm', 'm4a', 'mp4', 'aac', 'flac']);
     $filename = uniqid('doc_') . '_' . time() . '.' . $extension;
     $filepath = $uploadDir . $filename;
 
@@ -293,8 +293,10 @@ try {
                 $fileUpdated = true;
                 
                 // Delete old file if it exists
-                if (!empty($existing['file_path']) && file_exists($existing['file_path'])) {
-                    @unlink($existing['file_path']);
+                // (path is relative to the project root, not to api/; never leave uploads/)
+                $oldPath = !empty($existing['file_path']) ? lilac_safe_path((string) $existing['file_path'], [dirname(__DIR__) . '/uploads']) : null;
+                if ($oldPath !== null) {
+                    @unlink($oldPath);
                 }
                 
                 // Get data from POST (multipart/form-data)

@@ -27,7 +27,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $userId = $_SESSION['user_id'];
-$isAdmin = (($_SESSION['user'] ?? [])['role'] ?? '') === 'admin';
+$isAdmin = lilac_is_admin();
 
 // Get database connection
 try {

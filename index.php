@@ -2,7 +2,8 @@
 /**
  * LILAC Landing Page with Login Functionality
  */
-session_start();
+require_once __DIR__ . '/api/security.php';
+lilac_session_start(); // HttpOnly + SameSite=Lax (+ Secure on HTTPS) session cookie
 
 // If already logged in, redirect to dashboard
 if (isset($_SESSION['user_id'])) {
@@ -25,30 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $pdo = getDatabaseConnection();
 
         if ($pdo instanceof FileBasedDatabase) {
-            // File-based authentication for maintenance
-            if (($username === 'admin' && $password === 'admin123') ||
-                ($username === 'user' && $password === 'user123')) {
-
-                $userId = $username === 'admin' ? 1 : 2;
-                $role = $username === 'admin' ? 'admin' : 'user';
-
-                $_SESSION['user_id'] = $userId;
-                $_SESSION['username'] = $username;
-                $_SESSION['user'] = [
-                    'id' => $userId,
-                    'username' => $username,
-                    'email' => $username . '@cpu.edu.ph',
-                    'role' => $role,
-                    'full_name' => $username === 'admin' ? 'System Administrator' : 'Regular User'
-                ];
-                $_SESSION['token'] = bin2hex(random_bytes(32));
-
-                logActivity('User logged in: ' . $username, 'INFO');
-                header('Location: dashboard.php');
-                exit();
-            } else {
-                $error = 'Invalid username or password. For maintenance: admin/admin123 or user/user123';
-            }
+            // SECURITY: the old maintenance fallback accepted hard-coded admin/admin123 whenever MySQL was
+            // unreachable (and printed those credentials in the error). Refuse to log in instead.
+            $error = 'The system is temporarily unavailable. Please try again later.';
+            logActivity('Login refused: database unavailable', 'ERROR');
         } else {
             // Database authentication: load by username first so we can show a clear
             // message when the account exists but is not active (otherwise it looks
@@ -58,12 +39,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             $userStatus = isset($user['status']) ? (string) $user['status'] : 'active';
-            if ($user && $userStatus !== 'active') {
+            // Verify the password first so the "inactive" message is only shown to the real owner
+            // (otherwise it reveals which usernames exist). Dummy hash keeps timing similar.
+            $passwordOk = password_verify((string) $password, $user ? (string) $user['password_hash'] : '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
+            if ($user && $passwordOk && $userStatus !== 'active') {
                 $error = 'This account is not active. Contact an administrator if you need access.';
                 if (function_exists('logActivity')) {
                     logActivity('Login blocked (inactive user): ' . $username, 'WARNING');
                 }
-            } elseif ($user && password_verify($password, $user['password_hash'])) {
+            } elseif ($user && $passwordOk) {
                 // Create session token
                 $token = bin2hex(random_bytes(32));
                 $expiresAt = date('Y-m-d H:i:s', strtotime($remember ? '+30 days' : '+24 hours'));
@@ -80,6 +64,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 // Log activity
                 $stmt = $pdo->prepare('INSERT INTO activity_log (user_id, action, ip_address) VALUES (?, "login", ?)');
                 $stmt->execute([$user['id'], $ipAddress]);
+
+                // Prevent session fixation: issue a fresh session id on privilege change
+                session_regenerate_id(true);
 
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['username'] = $user['username'];
@@ -103,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
         }
     } catch (Exception $e) {
-        $error = 'Login error: ' . $e->getMessage();
+        $error = 'Login failed due to a server error. Please try again later.';
         if (function_exists('logActivity')) {
             logActivity('Login exception: ' . $e->getMessage(), 'ERROR');
         }

@@ -50,7 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $isValidMime = in_array($mimeType, ALLOWED_AUDIO_TYPES);
         $isValidExt = in_array($extension, $allowedExtensions);
 
-        if (!$isValidMime && !$isValidExt) {
+        // Extension must always be an audio extension (it is kept on the stored file)
+        if (!$isValidExt) {
             throw new Exception('Invalid file type. Allowed audio formats: MP3, WAV, OGG, WebM, M4A, AAC, FLAC');
         }
 

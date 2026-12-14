@@ -93,7 +93,9 @@ function handleFormUpload($file) {
     $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     $mimeOk = in_array($mimeType, $allowedTypes);
     $extOk = in_array($ext, $allowedExt);
-    if (!$mimeOk && !$extOk) {
+    // Extension must ALWAYS be on the allow-list (it decides how the web server treats the file);
+    // previously a ".php" file passed whenever its sniffed MIME type looked harmless.
+    if (!$extOk) {
         throw new Exception('Invalid file type. Allowed: PDF, Word, Excel, images (JPG, PNG, WebP), text');
     }
     $filename = uniqid('form_') . '_' . time() . '.' . $ext;

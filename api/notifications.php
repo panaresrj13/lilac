@@ -823,11 +823,12 @@ function markAllAsRead($pdo, $userId) {
  */
 function deleteNotification($pdo, $notificationId, $userId) {
     try {
+        // Global notifications (user_id IS NULL) are shared by everyone: only admins may delete them
         $stmt = $pdo->prepare("
             DELETE FROM notifications 
-            WHERE id = ? AND (user_id = ? OR user_id IS NULL)
+            WHERE id = ? AND (user_id = ? OR (user_id IS NULL AND ? = 1))
         ");
-        $stmt->execute([$notificationId, $userId]);
+        $stmt->execute([$notificationId, $userId, lilac_is_admin() ? 1 : 0]);
         return $stmt->rowCount() > 0;
     } catch (Exception $e) {
         error_log('Error deleting notification: ' . $e->getMessage());
@@ -1101,7 +1102,8 @@ try {
     }
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['error' => $e->getMessage()]);
+    error_log('notifications.php: ' . $e->getMessage());
+    echo json_encode(['error' => 'Internal server error']);
 }
 ?>
 

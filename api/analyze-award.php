@@ -12,16 +12,15 @@ function debugLog($message) {
     file_put_contents($debugFile, date('[Y-m-d H:i:s] ') . $message . "\n", FILE_APPEND);
 }
 
-session_start(); // Start session to access user info
-
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
+require_once __DIR__ . '/config.php';
+lilac_require_login();
+
 debugLog("Request received: " . $_SERVER['REQUEST_METHOD']);
-debugLog("POST Data: " . print_r($_POST, true));
-debugLog("FILES Data: " . print_r($_FILES, true));
 
 // Only allow POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -80,13 +79,11 @@ try {
             $doc = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if ($doc) {
-                $fullPath = __DIR__ . '/../' . $doc['file_path'];
-                // Normalize path
-                $fullPath = realpath($fullPath) ?: $fullPath;
+                $fullPath = lilac_safe_path((string) $doc['file_path'], [dirname(__DIR__) . '/uploads']) ?? '';
                 
                 debugLog("Found document in DB. Path: $fullPath");
                 
-                if (file_exists($fullPath)) {
+                if ($fullPath !== '' && file_exists($fullPath)) {
                     $uploadedFile = [
                         'name' => $doc['file_name'] ?: basename($doc['file_path']),
                         'tmp_name' => $fullPath,
@@ -117,20 +114,10 @@ try {
         // Re-analysis: use existing file
         error_log("Re-analysis request for file: " . $originalFilePath);
         
-        // Convert relative path to absolute path if needed
-        $absolutePath = $originalFilePath;
-        if (!file_exists($absolutePath)) {
-            // Try relative to project root
-            $projectRoot = dirname(__DIR__);
-            $absolutePath = $projectRoot . '/' . ltrim($originalFilePath, '/');
-            
-            // Normalize path separators
-            $absolutePath = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $absolutePath);
-        }
-        
-        // Check if the original file exists
-        if (!file_exists($absolutePath)) {
-            throw new Exception('Original file not found: ' . $originalFilePath . ' (tried: ' . $absolutePath . ')');
+        // Only files inside uploads/ may be re-analyzed (prevents reading arbitrary server files)
+        $absolutePath = lilac_safe_path($originalFilePath, [dirname(__DIR__) . '/uploads']);
+        if ($absolutePath === null) {
+            throw new Exception('Original file not found');
         }
         
         $uploadedFile = [

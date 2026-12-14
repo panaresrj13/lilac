@@ -48,13 +48,20 @@ try {
         $permanent = isset($_GET['permanent']) && $_GET['permanent'] === 'true';
         
         // First, get the award details
-        $stmt = $pdo->prepare('SELECT file_path, file_name, created_at FROM awards WHERE id = ?');
+        $stmt = $pdo->prepare('SELECT user_id, file_path, file_name, created_at FROM awards WHERE id = ?');
         $stmt->execute([$awardIdInt]);
         $award = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if (!$award) {
             http_response_code(404);
             echo json_encode(['error' => 'Award not found']);
+            exit();
+        }
+
+        // Only the owner or an admin may delete an award (was: any logged-in user, any award)
+        if (!lilac_is_admin() && (int) ($award['user_id'] ?? 0) !== (int) $_SESSION['user_id']) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Forbidden']);
             exit();
         }
         
@@ -244,6 +251,6 @@ try {
 } catch (Exception $e) {
     logActivity('Delete award failed: ' . $e->getMessage(), 'ERROR');
     http_response_code(500);
-    echo json_encode(['error' => 'Failed to delete award: ' . $e->getMessage()]);
+    echo json_encode(['error' => 'Failed to delete award']);
 }
 ?>

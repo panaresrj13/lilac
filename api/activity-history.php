@@ -4,6 +4,13 @@
  * Tracks and retrieves system activity history
  */
 
+// When included as a library (comments.php, file-versions.php, bulk-actions.php only need
+// logActivityHistory()), do NOT run the endpoint below: it used to echo its own JSON and, for
+// DELETE requests, exit with "Invalid action" before the including endpoint could run.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== realpath(__FILE__)) {
+    return;
+}
+
 session_start();
 
 header('Content-Type: application/json');
@@ -70,6 +77,8 @@ try {
 
     if ($method === 'DELETE') {
         if ($action === 'clear') {
+            // Clearing the audit trail is admin-only
+            lilac_require_admin();
             // Clear all activity history
             try {
                 // Ensure table exists first

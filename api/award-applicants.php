@@ -136,6 +136,17 @@ try {
             exit();
         }
 
+        // Only the award's owner or an admin may change its criteria matches
+        if (!lilac_is_admin()) {
+            $own = $pdo->prepare("SELECT 1 FROM awards WHERE id = ? AND user_id = ?");
+            $own->execute([(int) $awardId, (int) $_SESSION['user_id']]);
+            if (!$own->fetchColumn()) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'Forbidden']);
+                exit();
+            }
+        }
+
         // Get current analysis data
         $stmt = $pdo->prepare("SELECT all_matches FROM award_analysis WHERE award_id = ?");
         $stmt->execute([$awardId]);
@@ -382,7 +393,12 @@ try {
         ]);
 
     } elseif (($method === 'POST' || $method === 'PUT') && $awardId) {
-        // Update specific user's award status
+        // Update specific user's award status (reviewer action: admin only, so users cannot approve their own awards)
+        if (!lilac_is_admin()) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Admin access required']);
+            exit();
+        }
         $data = json_decode(file_get_contents('php://input'), true);
         $newStatus = $data['status'] ?? null;
 
@@ -431,6 +447,19 @@ try {
             exit();
         }
 
+        // Non-admins may only delete their own awards (IDOR fix)
+        if (!lilac_is_admin()) {
+            $ph = str_repeat('?,', count($awardIds) - 1) . '?';
+            $own = $pdo->prepare("SELECT id FROM awards WHERE id IN ($ph) AND user_id = ?");
+            $own->execute(array_merge($awardIds, [(int) $_SESSION['user_id']]));
+            $awardIds = array_map('intval', $own->fetchAll(PDO::FETCH_COLUMN));
+            if (empty($awardIds)) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'Forbidden']);
+                exit();
+            }
+        }
+
         // Prepare placeholders for IN clause
         $placeholders = str_repeat('?,', count($awardIds) - 1) . '?';
         
@@ -452,9 +481,11 @@ try {
             $deletedCount = $stmt->rowCount();
 
             // Clean up files
+            // file_path is relative to the project root (old code resolved it against api/ and never deleted anything)
             foreach ($filesToDelete as $filePath) {
-                if ($filePath && file_exists($filePath)) {
-                    @unlink($filePath);
+                $real = $filePath ? lilac_safe_path((string) $filePath, [dirname(__DIR__) . '/uploads', dirname(__DIR__) . '/assets/awards']) : null;
+                if ($real !== null) {
+                    @unlink($real);
                 }
             }
 

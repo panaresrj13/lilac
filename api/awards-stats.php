@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 require_once 'config.php';
+lilac_require_login();
 
 try {
     // Get database connection from config

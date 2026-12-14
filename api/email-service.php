@@ -57,6 +57,14 @@ function getEmailConfig() {
  */
 function sendEmailNotification($to, $subject, $body, $html = true) {
     $config = getEmailConfig();
+
+    // Block header injection through recipient/subject
+    $to = trim(str_replace(["\r", "\n"], '', (string) $to));
+    $subject = trim(str_replace(["\r", "\n"], ' ', (string) $subject));
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        error_log('Email not sent: invalid recipient');
+        return false;
+    }
     
     if (!$config['enabled']) {
         error_log("Email disabled. Would send: To: $to, Subject: $subject");
@@ -138,7 +146,16 @@ function sendEmailNotification($to, $subject, $body, $html = true) {
  * Send password reset email
  */
 function sendPasswordResetEmail($email, $resetToken, $username) {
-    $resetLink = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/reset-password.php?token=' . $resetToken;
+    // Prefer a configured base URL (APP_BASE_URL constant or env, e.g. https://lilac.example.edu/lilac) so a forged
+    // Host header cannot redirect reset links to an attacker's domain. Falls back to the request host.
+    $base = defined('APP_BASE_URL') ? APP_BASE_URL : (getenv('APP_BASE_URL') ?: '');
+    if ($base === '') {
+        $dir = str_replace('\\', '/', dirname($_SERVER['PHP_SELF'] ?? '/'));
+        $dir = preg_replace('#/api$#', '', rtrim($dir, '/'));
+        $base = ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $dir;
+    }
+    $resetLink = htmlspecialchars(rtrim($base, '/') . '/reset-password.php?token=' . urlencode($resetToken), ENT_QUOTES, 'UTF-8');
+    $username = htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8');
     
     $subject = 'Password Reset Request - LILAC';
     $body = "
@@ -167,6 +184,10 @@ function sendPasswordResetEmail($email, $resetToken, $username) {
  * Send MOU/MOA renewal reminder email
  */
 function sendMouRenewalReminder($email, $username, $mouTitle, $expirationDate, $daysRemaining) {
+    $username = htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8');
+    $mouTitle = htmlspecialchars((string) $mouTitle, ENT_QUOTES, 'UTF-8');
+    $expirationDate = htmlspecialchars((string) $expirationDate, ENT_QUOTES, 'UTF-8');
+    $daysRemaining = (int) $daysRemaining;
     $subject = "MOU/MOA Renewal Reminder - $mouTitle";
     $body = "
         <html>
@@ -191,6 +212,8 @@ function sendMouRenewalReminder($email, $username, $mouTitle, $expirationDate, $
 
 // Handle API requests (only when accessed directly, not when included)
 if ($isDirectAccess) {
+    // Sending arbitrary e-mail is an admin-only tool (was an unauthenticated open mail relay)
+    lilac_require_admin();
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
         $action = $input['action'] ?? '';

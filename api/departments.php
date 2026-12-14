@@ -49,7 +49,7 @@ try {
 
     } elseif ($method === 'POST') {
         // Create new department (admin only)
-        $user = $_SESSION['user'];
+        $user = ['role' => lilac_current_role()];
         if ($user['role'] !== 'admin') {
             http_response_code(403);
             echo json_encode(['error' => 'Forbidden - Admin access required']);
@@ -84,7 +84,7 @@ try {
 
     } elseif ($method === 'PUT') {
         // Update department (admin only)
-        $user = $_SESSION['user'];
+        $user = ['role' => lilac_current_role()];
         if ($user['role'] !== 'admin') {
             http_response_code(403);
             echo json_encode(['error' => 'Forbidden - Admin access required']);
@@ -120,7 +120,7 @@ try {
 
     } elseif ($method === 'DELETE') {
         // Delete department (admin only)
-        $user = $_SESSION['user'];
+        $user = ['role' => lilac_current_role()];
         if ($user['role'] !== 'admin') {
             http_response_code(403);
             echo json_encode(['error' => 'Forbidden - Admin access required']);

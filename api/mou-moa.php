@@ -137,7 +137,8 @@ function handleFileUpload($file) {
     
     // Accept file if either MIME type or extension is valid
     // This handles cases where MIME detection might be inconsistent (especially for .docx files)
-    if (!$isValidMimeType && !$isValidExtension) {
+    // The extension must always be allowed (a ".php" with image magic bytes used to pass on MIME alone)
+    if (!$isValidExtension) {
         // Log the detected MIME type for debugging
         error_log("MOU file upload rejected - Detected MIME type: $mimeType, Extension: $extension, File name: " . $file['name']);
         throw new Exception('Invalid file type. Only PDF, Word, and image files (.pdf, .doc, .docx, .jpg, .jpeg, .png, .webp) are allowed. Detected type: ' . $mimeType);
@@ -152,7 +153,7 @@ function handleFileUpload($file) {
     }
 
     // Generate unique filename (use original extension to preserve case)
-    $fileName = uniqid('mou_') . '_' . time() . '.' . $originalExtension;
+    $fileName = uniqid('mou_') . '_' . time() . '.' . $extension;
     $filePath = $uploadDir . $fileName;
 
     // Move uploaded file
@@ -688,14 +689,15 @@ try {
                     throw new Exception('No file attached to this entry');
                 }
 
-                $filePath = __DIR__ . '/../' . $entry['file_path'];
-                if (!file_exists($filePath)) {
+                $filePath = lilac_safe_path((string) $entry['file_path'], [dirname(__DIR__) . '/uploads']);
+                if ($filePath === null || !file_exists($filePath)) {
                     throw new Exception('File not found');
                 }
 
                 // Set headers for file download
                 header('Content-Type: application/octet-stream');
-                header('Content-Disposition: attachment; filename="' . basename($entry['file_name']) . '"');
+                header('Content-Disposition: attachment; filename="' . str_replace(['"', "\\", "\r", "\n"], '_', basename((string) $entry['file_name'])) . '"');
+                header('X-Content-Type-Options: nosniff');
                 header('Content-Length: ' . filesize($filePath));
                 readfile($filePath);
                 exit();

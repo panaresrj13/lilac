@@ -43,11 +43,12 @@ if ($file['size'] > 5 * 1024 * 1024) {
 // Create directory
 $uploadDir = __DIR__ . '/../assets/uploads/event-images/';
 if (!file_exists($uploadDir)) {
-    mkdir($uploadDir, 0777, true);
+    mkdir($uploadDir, 0755, true);
 }
 
 // Generate unique name
-$extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+// Extension comes from the validated MIME type, never from the client file name
+$extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'][$mimeType];
 $filename = uniqid('evt_') . '_' . time() . '.' . $extension;
 $targetPath = $uploadDir . $filename;
 $relativePath = 'assets/uploads/event-images/' . $filename;
